@@ -256,12 +256,12 @@ M.forge = (c) => {
   };
   list.forEach((id, i) => {
     const y = y0 + i * rowH, who = S.heroes.filter((h) => canWear(h, id)), b = bestUser(id);
-    panel(c, r.x, y, r.w, rowH - 4, b ? 'note' : 'night');
-    c.save(); if (!b) c.globalAlpha = 0.65;
+    c.save(); if (!b) c.globalAlpha = 0.55;
+    panel(c, r.x, y, r.w, rowH - 4, 'note');
     itemTile(c, id, r.x + 4, y + 6);
-    text(c, fit(fullItemName(id), r.w - 106, 0.95, true), r.x + 32, y + 4, { color: b ? PAL.ink : PAL.natt0, bold: true, scale: 0.95 });
+    text(c, fit(fullItemName(id), r.w - 106, 0.95, true), r.x + 32, y + 4, { color: PAL.ink, bold: true, scale: 0.95 });
     const line2 = b ? `${b.h.name} · ${diffText(b.d)}` : who.length ? L(['Worse than what they have', 'Sämre än det de har']) : L(['Nobody can use it yet', 'Ingen kan använda den än']);
-    text(c, fit(line2, r.w - 106, 0.75, !!b), r.x + 32, y + 18, { color: b ? PAL.gras4 : PAL.natt0, scale: 0.75, bold: !!b });
+    text(c, fit(line2, r.w - 106, 0.75, !!b), r.x + 32, y + 18, { color: b ? PAL.gras4 : PAL.ink2, scale: 0.75, bold: !!b });
     c.restore();
     const p = itemPrice(id);
     button(c, r.x + r.w - 70, y + 5, 66, 24, fmtN(p), () => { if (buy(id, b?.h)) play(b ? 'equip' : 'coins'); }, { kind: b ? 'go' : 'gold', icon: 'coin', disabled: S.gold < p, onDisabled: () => say1(L(['Not enough gold.', 'Inte tillräckligt med guld.']), 'bad') });
