@@ -76,7 +76,7 @@ async function ettSet(lang, enh) {
   await pg.goto(url);
   await pg.waitForFunction(() => window.__sh?.ready, null, { timeout: 20000 });
   await pg.waitForTimeout(600); await stang(pg);
-  const mapp = IAP ? path.join(ROOT, 'app', 'store', 'iap') : path.join(ROOT, 'app', 'store', 'skarmbilder', lang);
+  const mapp = IAP ? path.join(ROOT, 'app', 'store', 'iap') : (process.env.SKARM_UT ? path.join(process.env.SKARM_UT, lang) : path.join(ROOT, 'app', 'store', 'skarmbilder', lang));
   fs.mkdirSync(mapp, { recursive: true });
   const ta = async (n) => { await pg.waitForTimeout(250); await pg.screenshot({ path: path.join(mapp, `${enh}-${n}.png`) }); };
   if (IAP) {
@@ -125,7 +125,7 @@ async function ettSet(lang, enh) {
 // hoppar över färdiga set (alla sex bilder finns, utan --om) och försöker en gång till vid fel
 const OM = process.argv.includes('--om');
 for (const lang of SPRAK) for (const enh of ENHETER) {
-  const mapp = path.join(ROOT, 'app', 'store', 'skarmbilder', lang);
+  const mapp = process.env.SKARM_UT ? path.join(process.env.SKARM_UT, lang) : path.join(ROOT, 'app', 'store', 'skarmbilder', lang);
   if (!IAP && !OM && [1, 2, 3, 4, 5, 6].every((n) => fs.existsSync(path.join(mapp, `${enh}-${n}.png`)))) continue;
   try { await ettSet(lang, enh); } catch (e) { console.log(`… ${lang} ${enh}: ${e.message}, försöker igen`); try { await ettSet(lang, enh); } catch (e2) { fel.push(`${lang} ${enh}: ${e2.message}`); } }
 }

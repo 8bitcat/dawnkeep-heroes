@@ -17,7 +17,10 @@ import * as CB from './combat.js';
 import { play } from './sound.js';
 
 export const BT = { on: false };
-const TOPB = 30, PANEL_H = 132;
+const TOPB = 30, PANEL_H = 160, ROW = 24;   // ROW = hjälteraden och knapparna, 24 enheter ≈ 44 punkter på en 390-telefon
+export const panelTop = () => V.H - V.bot - PANEL_H;
+export const fieldTop = () => V.top + TOPB;
+const fitT = (s, w, sc = 1, bold = false) => { s = String(s); if (textW(s, sc, bold) <= w) return s; while (s.length > 1 && textW(s + '…', sc, bold) > w) s = s.slice(0, -1); return s + '…'; };
 const field = () => { const y0 = V.top + TOPB, y1 = V.H - V.bot - PANEL_H; return { x: V.cx, y: y0, w: V.cw, h: y1 - y0 }; };
 // figurernas storlek: större på höga telefoner så att slagfältet inte blir tomt
 const BS = () => Math.max(1, Math.min(1.4, field().h / 220));
@@ -43,7 +46,8 @@ export const canAuto = () => BT.q && cleared(BT.q);
 // var figurerna står. intro = de börjar utanför och går in
 function layout(intro) {
   const F = field(), B = BT.B;
-  B.heroes.forEach((u, i) => { const L0 = look(u); const k = BS(); L0.hx = F.x + F.w - 30 * k - i * 9 * k + (i === 1 ? -14 * k : 0); const gap = Math.max(27 * k, Math.min(42 * k, F.h * 0.15)); L0.hy = F.y + F.h * 0.74 - (B.heroes.length - 1 - i) * gap; if (intro) L0.ox = 70; });
+  // sicksack: främre, bakre, främre, så att ingen hjälte står på en annan och alla går att trycka på för sig
+  B.heroes.forEach((u, i) => { const L0 = look(u); const k = BS(); L0.hx = F.x + F.w - (i % 2 === 0 ? 50 : 18) * k; const gap = Math.max(26 * k, Math.min(40 * k, F.h * 0.15)); L0.hy = F.y + F.h * 0.8 - (B.heroes.length - 1 - i) * gap; if (intro) L0.ox = 70; });
   const foes = B.foes, n = foes.length;
   const slots = foes.some((u) => u.boss) ? [[0.3, 0.97], [0.1, 0.72], [0.12, 0.98]]
     : n === 1 ? [[0.3, 0.86]] : n === 2 ? [[0.32, 0.74], [0.18, 0.96]] : n === 3 ? [[0.36, 0.7], [0.14, 0.8], [0.32, 0.99]] : [[0.38, 0.68], [0.14, 0.72], [0.3, 0.88], [0.1, 0.99]];
@@ -340,11 +344,15 @@ function drawTimeline(c) {
   rect(c, 0, 0, V.W, y + h, PAL.natt3);
   c.fillStyle = vgrad(c, y, y + h, [PAL.natt2, PAL.natt3]); c.fillRect(0, y, V.W, h); rect(c, 0, y + h - 1.2, V.W, 1.2, PAL.gul2);
   const first = BT.phase === 'menu' || BT.phase === 'wait' ? BT.actor : null;
-  const list = CB.preview(B, canAuto() ? 5 : 7, first && first.hp > 0 ? first : null);
+  const list = CB.preview(B, 7, first && first.hp > 0 ? first : null);
   let x = V.cx + 4;
-  text(c, L(['Turn order', 'Turordning']), x, y + 1.5, { color: PAL.natt0, scale: 0.72, bold: true });
+  const nx = L(['Next:', 'Nästa:']);
+  text(c, nx, x, y + 10, { color: PAL.gul1, scale: 0.85, bold: true }); x += textW(nx, 0.85, true) + 4;
+  const lim = V.cx + V.cw - 3 - (canAuto() ? 72 : 26);
   list.forEach((u, i) => {
-    const s = i === 0 ? 19 : 15, yy = y + 10 + (i === 0 ? 0 : 2);
+    const s = i === 0 ? 23 : 15, yy = y + (i === 0 ? 3 : 7);
+    if (x + s + (i === 1 ? 5 : 0) > lim) return;
+    if (i === 1) { text(c, '›', x - 1, y + 9, { color: PAL.gul1, bold: true }); x += 5; }
     c.beginPath(); c.arc(x + s / 2, yy + s / 2 - 1, s / 2, 0, Math.PI * 2); c.fillStyle = u.side === 'h' ? PAL.natt1 : PAL.rod3; c.fill(); c.strokeStyle = i === 0 ? PAL.gul0 : PAL.kontur; c.lineWidth = i === 0 ? 1.4 : 0.8; c.stroke();
     if (u.side === 'h') heroPortrait(c, u.h, x + 1, yy, s - 2);
     else { const sp = monsterSprite(u.art, u.pal, 0); c.save(); c.beginPath(); c.arc(x + s / 2, yy + s / 2 - 1, s / 2 - 1, 0, Math.PI * 2); c.clip(); const k = (s * 1.3) / Math.max(sp.w, sp.h - 4); c.drawImage(sp.cv, x + s / 2 - sp.w * k / 2, yy + s - (sp.h) * k + 2, sp.w * k, sp.h * k); c.restore(); }
@@ -366,37 +374,41 @@ function drawPanel(c) {
   rect(c, 0, y0, V.W, PANEL_H + V.bot, PAL.natt4);
   c.fillStyle = vgrad(c, y0, y0 + PANEL_H, [PAL.natt3, PAL.natt4]); c.fillRect(0, y0, V.W, PANEL_H + V.bot);
   rect(c, 0, y0, V.W, 1.4, PAL.gul2);
-  // hjältarnas rader
-  B.heroes.forEach((u, i) => {
-    const y = y0 + 4 + i * 17, on = BT.actor === u && BT.phase === 'menu', dead = u.hp <= 0;
-    if (on) fillRR(c, x0 + 2, y - 1, w - 4, 16, 4, 'rgba(255,230,160,0.16)');
-    heroPortrait(c, u.h, x0 + 4, y, 14);
-    text(c, u.name, x0 + 21, y + 1, { color: dead ? PAL.sten2 : on ? PAL.gul0 : PAL.vit, scale: 0.9, bold: true });
-    const bx = x0 + 70, bw = w - 70 - 46;
-    meter(c, bx, y + 1, bw * 0.62, 5, u.hp / u.mhp, u.hp / u.mhp > 0.5 ? 'gras' : u.hp / u.mhp > 0.25 ? 'gul' : 'rod');
-    text(c, `${u.hp}`, bx + bw * 0.62 - 1, y + 6.4, { align: 'r', color: PAL.vit, scale: 0.68, bold: true, outline: PAL.kontur });
-    meter(c, bx + bw * 0.62 + 3, y + 1, bw * 0.38 - 3, 5, u.mmp ? u.mp / u.mmp : 0, 'bla');
-    text(c, `${u.mp}`, bx + bw - 1, y + 6.4, { align: 'r', color: PAL.bla0, scale: 0.68, bold: true, outline: PAL.kontur });
+  const u = BT.actor, inMenu = BT.phase === 'menu' && u && u.side === 'h';
+  // förmågorna tar hela panelen (magikern har upp till sju), annars hjältarnas rader överst och kommandona under
+  if (inMenu && BT.menu === 'skills') { drawSkills(c, u, y0, x0, w); return; }
+  // hjältarnas rader, 24 enheter höga: går att trycka på när en läkning väljer mål
+  B.heroes.forEach((h, i) => {
+    const y = y0 + 4 + i * ROW, on = BT.actor === h && BT.phase === 'menu', dead = h.hp <= 0;
+    fillRR(c, x0 + 2, y, w - 4, ROW - 2, 5, on ? 'rgba(255,214,120,0.24)' : 'rgba(255,255,255,0.05)');
+    if (on) { rr(c, x0 + 2, y, w - 4, ROW - 2, 5); c.strokeStyle = PAL.gul1; c.lineWidth = 1; c.stroke(); }
+    heroPortrait(c, h.h, x0 + 5, y + 2, 18);
+    text(c, fitT(h.name, 46, 0.95, true), x0 + 27, y + 6, { color: dead ? PAL.sten2 : on ? PAL.gul0 : PAL.vit, scale: 0.95, bold: true });
+    const bx = x0 + 76, bw = w - 76 - 48;
+    meter(c, bx, y + 5, bw * 0.6, 6, h.hp / h.mhp, h.hp / h.mhp > 0.5 ? 'gras' : h.hp / h.mhp > 0.25 ? 'gul' : 'rod');
+    text(c, `${h.hp}`, bx + bw * 0.6 - 1, y + 12, { align: 'r', color: PAL.vit, scale: 0.72, bold: true, outline: PAL.kontur });
+    meter(c, bx + bw * 0.6 + 3, y + 5, bw * 0.4 - 3, 6, h.mmp ? h.mp / h.mmp : 0, 'bla');
+    text(c, `${h.mp}`, bx + bw - 1, y + 12, { align: 'r', color: PAL.bla0, scale: 0.72, bold: true, outline: PAL.kontur });
     // Dawnburst-mätaren
-    const full = u.burst >= CB.BURST_MAX;
-    meter(c, x0 + w - 43, y + 2, 40, 4.4, u.burst / CB.BURST_MAX, full ? 'glod' : 'ros');
-    if (full) { c.save(); c.globalAlpha = 0.5 + 0.5 * Math.sin(G.t * 8); text(c, 'DAWN', x0 + w - 23, y + 7.2, { align: 'c', color: PAL.gul0, scale: 0.62, bold: true, outline: PAL.kontur }); c.restore(); }
-    hit(x0, y - 1, w, 16, () => tapUnit(u), { quiet: true });
+    const full = h.burst >= CB.BURST_MAX;
+    meter(c, x0 + w - 45, y + 7, 40, 5, h.burst / CB.BURST_MAX, full ? 'glod' : 'ros');
+    if (full) { c.save(); c.globalAlpha = 0.5 + 0.5 * Math.sin(G.t * 8); text(c, 'DAWN', x0 + w - 25, y + 13, { align: 'c', color: PAL.gul0, scale: 0.66, bold: true, outline: PAL.kontur }); c.restore(); }
+    hit(x0, y, w, ROW, () => tapUnit(h), { quiet: true });
+    G.rects['row' + i] = { x: x0, y, w, h: ROW };
   });
   // kommandon
-  const cy = y0 + 57, ch = PANEL_H - 61, u = BT.actor;
-  if (BT.phase !== 'menu' || !u || u.side !== 'h') {
+  const cy = y0 + 4 + 3 * ROW + 4, ch = PANEL_H - (cy - y0) - 4;
+  if (!inMenu) {
     const msg = BT.auto ? L(['Auto battle', 'Automatisk strid']) : BT.phase === 'over' ? '' : u && u.side === 'm' ? L(['{0} acts…', '{0} agerar …'], L(u.name)) : '';
-    if (msg) text(c, msg, V.W / 2, cy + ch / 2 - 5, { align: 'c', color: PAL.natt0, bold: true });
-    if (BT.auto && BT.phase !== 'over') button(c, V.W / 2 - 50, cy + ch - 24, 100, 20, L(['Stop auto', 'Stoppa auto']), () => { BT.auto = false; }, { kind: 'night', small: true });
+    if (msg) text(c, msg, V.W / 2, cy + 8, { align: 'c', color: PAL.natt0, bold: true });
+    if (BT.auto && BT.phase !== 'over') button(c, V.W / 2 - 60, cy + ch - ROW - 2, 120, ROW, L(['Stop auto', 'Stoppa auto']), () => { BT.auto = false; }, { kind: 'night' });
     return;
   }
-  const sk = skillsOf(u.h);
   if (BT.menu === 'main') {
     const full = u.burst >= CB.BURST_MAX;
-    const gw = (w - 12) / 2, gh = full ? 19 : 24;
-    let yy = cy;
-    if (full) { button(c, x0 + 4, yy, w - 8, 18, `${L(['DAWNBURST', 'DAWNBURST'])}: ${L(BURSTS[u.cls].n)}`, () => choose({ kind: 'burst' }), { kind: 'go', icon: 'sun', small: true }); G.rects.cmd_burst = { x: x0 + 4, y: yy, w: w - 8, h: 18 }; yy += 21; }
+    const gw = (w - 12) / 2, gh = full ? ROW : 30;
+    let yy = full ? cy : cy + Math.max(0, (ch - 2 * gh - 4) / 2);
+    if (full) { button(c, x0 + 4, yy, w - 8, 21, `${L(['DAWNBURST', 'DAWNBURST'])}: ${L(BURSTS[u.cls].n)}`, () => choose({ kind: 'burst' }), { kind: 'go', icon: 'sun', small: true }); G.rects.cmd_burst = { x: x0 + 4, y: yy, w: w - 8, h: 21 }; yy += 24; }
     const cmds = [
       ['cmd_attack', L(['Attack', 'Anfall']), 'sword', () => choose({ kind: 'skill', id: 'attack' }), 'rose'],
       ['cmd_skills', L(['Skills', 'Förmågor']), 'wand', () => { BT.menu = 'skills'; G.onSkillsOpen?.(); }, 'lila'],
@@ -406,39 +418,51 @@ function drawPanel(c) {
     cmds.forEach(([id, lab, ic, fn, kind], i) => { const bx = x0 + 4 + (i % 2) * (gw + 4), by = yy + Math.floor(i / 2) * (gh + 4); button(c, bx, by, gw, gh, lab, fn, { kind, icon: ic }); G.rects[id] = { x: bx, y: by, w: gw, h: gh }; });
     return;
   }
-  if (BT.menu === 'skills') {
-    const list = sk, cols = 2, bw = (w - 12) / 2, bh = 18;
-    const maxRows = Math.floor((ch - 20) / (bh + 3));
-    list.slice(0, maxRows * cols).forEach((id, i) => {
-      const s = SKILLS[id], bx = x0 + 4 + (i % cols) * (bw + 4), by = cy + Math.floor(i / cols) * (bh + 3), ok = (s.mp || 0) <= u.mp;
-      const weakHint = s.el && CB.alive(B.foes).some((f) => f.weak.includes(s.el));
-      button(c, bx, by, bw, bh, `${skName(s)} ${s.mp || 0}`, () => choose({ kind: 'skill', id }), { kind: weakHint ? 'gold' : 'lila', disabled: !ok, small: true, onDisabled: () => say1(L(['Not enough MP. Guard to get some back, or use an Ether.', 'För lite MP. Försvara dig för att få tillbaka lite, eller ta en eter.'])) });
-      G.rects['skill_' + id] = { x: bx, y: by, w: bw, h: bh };
-    });
-    const info = L(['Gold = hits a weak spot. The number is the MP cost.', 'Guld = träffar en svag punkt. Siffran är vad den kostar i MP.']);
-    text(c, info, x0 + 6, cy + ch - 14, { color: PAL.natt0, scale: 0.7 });
-    button(c, x0 + w - 54, cy + ch - 19, 50, 17, L(['Back', 'Tillbaka']), () => { BT.menu = 'main'; }, { kind: 'night', small: true });
-    return;
-  }
+  const back = (to, bx, by, bw) => { button(c, bx, by, bw, ROW, L(['Back', 'Tillbaka']), () => { BT.menu = to; BT.pend = null; }, { kind: 'night', icon: 'back' }); G.rects.cmd_back = { x: bx, y: by, w: bw, h: ROW }; };
   if (BT.menu === 'items') {
     const its = [['pot', 'potion', L(['Potion', 'Dryck']), L(['Heals 45%', 'Läker 45 %'])], ['eth', 'ether', L(['Ether', 'Eter']), L(['Restores MP', 'Ger MP'])], ['fea', 'feather', L(['Dawn Feather', 'Gryningsfjäder']), L(['Revives a hero', 'Väcker en hjälte'])]];
     const bw = (w - 16) / 3;
     its.forEach(([id, ic, name, d], i) => {
       const n = B.items[id], bx = x0 + 4 + i * (bw + 4);
-      button(c, bx, cy, bw, 30, '', () => choose({ kind: 'item', id }), { kind: 'night', disabled: n <= 0, onDisabled: id === 'fea' ? () => G.show('feathers') : () => say1(L(['None left. The Chapel gives more for every quest.', 'Slut. Kapellet ger fler till varje uppdrag.'])) });
-      icon(c, ic, bx + 4, cy + 6, { size: 15 });
-      text(c, `×${n}`, bx + 21, cy + 5, { color: PAL.gul0, bold: true, scale: 0.9 });
-      text(c, name, bx + 21, cy + 15, { color: PAL.vit, scale: 0.66 });
-      text(c, d, bx + bw / 2, cy + 33, { align: 'c', color: PAL.natt0, scale: 0.62 });
+      button(c, bx, cy, bw, 34, '', () => choose({ kind: 'item', id }), { kind: 'night', disabled: n <= 0, onDisabled: id === 'fea' ? () => G.show('feathers') : () => say1(L(['None left. The Chapel gives more for every quest.', 'Slut. Kapellet ger fler till varje uppdrag.'])) });
+      icon(c, ic, bx + 4, cy + 8, { size: 16 });
+      text(c, `×${n}`, bx + 23, cy + 6, { color: PAL.gul0, bold: true, scale: 0.95 });
+      text(c, fitT(name, bw - 25, 0.7), bx + 23, cy + 18, { color: PAL.vit, scale: 0.7 });
+      text(c, fitT(d, bw, 0.68), bx + bw / 2, cy + 37, { align: 'c', color: PAL.natt0, scale: 0.68 });
+      G.rects['item_' + id] = { x: bx, y: cy, w: bw, h: 34 };
     });
-    button(c, x0 + w - 54, cy + ch - 19, 50, 17, L(['Back', 'Tillbaka']), () => { BT.menu = 'main'; }, { kind: 'night', small: true });
+    back('main', x0 + w - 94, cy + ch - ROW, 90);
     return;
   }
   if (BT.menu === 'target') {
     const tk = BT.pend.tk;
-    text(c, tk === 'enemy' ? L(['Tap a monster', 'Tryck på ett monster']) : tk === 'deadally' ? L(['Tap a fallen hero', 'Tryck på en fallen hjälte']) : L(['Tap a hero', 'Tryck på en hjälte']), V.W / 2, cy + 6, { align: 'c', color: PAL.gul0, bold: true, scale: 1.1 });
-    button(c, V.W / 2 - 40, cy + ch - 24, 80, 20, L(['Back', 'Tillbaka']), () => { BT.menu = BT.pend.kind === 'item' ? 'items' : BT.pend.id === 'attack' ? 'main' : BT.pend.kind === 'burst' ? 'main' : 'skills'; BT.pend = null; }, { kind: 'night', small: true });
+    text(c, tk === 'enemy' ? L(['Tap a monster', 'Tryck på ett monster']) : tk === 'deadally' ? L(['Tap a fallen hero', 'Tryck på en fallen hjälte']) : L(['Tap a hero', 'Tryck på en hjälte']), V.W / 2, cy + 8, { align: 'c', color: PAL.gul0, bold: true, scale: 1.1 });
+    back(BT.pend.kind === 'item' ? 'items' : BT.pend.id === 'attack' ? 'main' : BT.pend.kind === 'burst' ? 'main' : 'skills', V.W / 2 - 50, cy + ch - ROW, 100);
   }
+}
+// förmågorna: hela panelen, 24 enheter höga knappar med «Eld · 5 MP» och märket SVAG när förmågan träffar en svag punkt
+function drawSkills(c, u, y0, x0, w) {
+  const B = BT.B, list = skillsOf(u.h), cols = 2, bw = (w - 12) / 2, bh = ROW, gap = 3;
+  heroPortrait(c, u.h, x0 + 5, y0 + 4, 14);
+  text(c, u.name, x0 + 22, y0 + 6, { color: PAL.gul0, scale: 0.9, bold: true });
+  text(c, `${u.mp} MP`, x0 + w - 6, y0 + 6, { align: 'r', color: PAL.bla0, scale: 0.85, bold: true });
+  const top = y0 + 21, rows = Math.floor((PANEL_H - 21 - ROW - 8) / (bh + gap));
+  let anyWeak = false;
+  list.slice(0, rows * cols).forEach((id, i) => {
+    const s = SKILLS[id], bx = x0 + 4 + (i % cols) * (bw + 4), by = top + Math.floor(i / cols) * (bh + gap), ok = (s.mp || 0) <= u.mp;
+    const weak = !!s.el && CB.alive(B.foes).some((f) => f.weak.includes(s.el)); anyWeak ||= weak;
+    button(c, bx, by, bw, bh, '', () => choose({ kind: 'skill', id }), { kind: weak ? 'gold' : 'lila', disabled: !ok, onDisabled: () => say1(L(['Not enough MP. Guard to get some back, or use an Ether.', 'För lite MP. Försvara dig för att få tillbaka lite, eller ta en eter.'])) });
+    const mp = `${s.mp || 0} MP`, mw = textW(mp, 0.72, true);
+    const ink = !ok ? PAL.sten1 : weak ? PAL.ink : PAL.vit;
+    text(c, fitT(skName(s), bw - mw - 16, 0.95, true), bx + 6, by + 6.5, { color: ink, scale: 0.95, bold: true });
+    text(c, mp, bx + bw - 5, by + 8, { align: 'r', color: !ok ? PAL.sten1 : weak ? PAL.bla3 : PAL.bla0, scale: 0.72, bold: true });
+    if (weak) { const t = L(['WEAK', 'SVAG']), tw = textW(t, 0.55, true) + 6; fillRR(c, bx + bw - tw - 2, by - 4, tw, 8, 3, PAL.rod2); text(c, t, bx + bw - tw / 2 - 2, by - 3.2, { align: 'c', color: PAL.vit, scale: 0.55, bold: true }); }
+    G.rects['skill_' + id] = { x: bx, y: by, w: bw, h: bh };
+  });
+  const by = y0 + PANEL_H - ROW - 4;
+  if (anyWeak) para(c, L(['WEAK = double damage against this monster', 'SVAG = dubbel skada mot det här monstret']), x0 + 6, by + 2, w - 104, { color: PAL.gul1, scale: 0.82, bold: true });
+  button(c, x0 + w - 94, by, 90, ROW, L(['Back', 'Tillbaka']), () => { BT.menu = 'main'; }, { kind: 'night', icon: 'back' });
+  G.rects.cmd_back = { x: x0 + w - 94, y: by, w: 90, h: ROW };
 }
 
 // ---------------------------------------------------------------- slutet

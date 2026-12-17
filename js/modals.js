@@ -25,7 +25,7 @@ import { notisOn, setNotis, askOnce, declineAsk } from './notify.js';
 import { soundOn, musicOn, setSfx, setMusic, play } from './sound.js';
 import { APP_STORE_ID, VERSION, WEB } from './config.js';
 import { moreGames, loadMore, moreIcon, openStore } from './flerspel.js';
-import { BT, startBattle, continueWithFeather, retreat, endBattle, canAuto, setAuto, setFast } from './battle.js';
+import { BT, startBattle, continueWithFeather, retreat, endBattle, canAuto, setAuto, setFast, panelTop, fieldTop } from './battle.js';
 
 export const M = {};
 const close = () => G.close();
@@ -491,7 +491,9 @@ export function drawTips(c) {
   rr(c, tx, ty, tw, th, 6); c.strokeStyle = `rgba(255,226,140,${0.6 + 0.4 * p})`; c.lineWidth = 2; c.stroke();
   const lines = wrap(L(tip.text), Math.min(200, V.cw - 30)), w = Math.max(...lines.map((l) => textW(l))) + 16, h = lines.length * LINE + 24;
   const above = R2.y > V.H / 2;
-  const x = Math.round(Math.max(V.cx + 4, Math.min(V.cx + V.cw - w - 4, R2.x + R2.w / 2 - w / 2))), y = Math.round(above ? ty - h - 14 : ty + th + 14);
+  // i striden står lappen högst upp i fältet, så att hjältarna och deras hälsa syns (pilen pekar fortfarande på knappen)
+  const inPanel = tip.screen === 'battle' && R2.y >= panelTop();
+  const x = Math.round(Math.max(V.cx + 4, Math.min(V.cx + V.cw - w - 4, R2.x + R2.w / 2 - w / 2))), y = Math.round(inPanel ? fieldTop() + 24 : above ? ty - h - 14 : ty + th + 14);
   // en hand som pekar
   const bob = Math.sin(G.t * 6) * 2, hx = R2.x + R2.w / 2, hy = above ? ty - 6 + bob : ty + th + 6 - bob;
   c.beginPath(); if (above) { c.moveTo(hx - 5, hy - 6); c.lineTo(hx + 5, hy - 6); c.lineTo(hx, hy); } else { c.moveTo(hx - 5, hy + 6); c.lineTo(hx + 5, hy + 6); c.lineTo(hx, hy); } c.closePath(); c.fillStyle = PAL.gul1; c.fill(); c.strokeStyle = PAL.kontur; c.lineWidth = 0.8; c.stroke();
