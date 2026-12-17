@@ -19,6 +19,5 @@ enum XtoolPluginer {
         CapacitorUpdaterPlugin.self,
         NativePurchasesPlugin.self,
         SharePlugin.self,
-        GameCenterPlugin.self,   // eget, i appens modul (mall/GameCenterPlugin.swift, 1.1)
     ]
 }

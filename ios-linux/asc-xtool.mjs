@@ -71,8 +71,8 @@ async function signering(ut) {
   // App ID:ts förmågor styr vad profilen tillåter: push (aps-environment i App.entitlements) och köp i appen.
   // Utan PUSH_NOTIFICATIONS här avvisar Apple bygget med ITMS-90163 (Dawnkeep Heroes bygge 1, 13 dec).
   const har = new Set((await alla(`/v1/bundleIds/${bid.id}/bundleIdCapabilities`)).map((c) => c.attributes.capabilityType));
-  // GAME_CENTER (1.1): com.apple.developer.game-center i App.entitlements
-  for (const typ of ['PUSH_NOTIFICATIONS', 'IN_APP_PURCHASE', 'GAME_CENTER']) {
+  // Dawnkeep Heroes har inget Game Center (BESLUT.md 2026-12-17)
+  for (const typ of ['PUSH_NOTIFICATIONS', 'IN_APP_PURCHASE']) {
     if (har.has(typ)) continue;
     await call('POST', '/v1/bundleIdCapabilities', { data: { type: 'bundleIdCapabilities', attributes: { capabilityType: typ }, relationships: { bundleId: rel('bundleIds', bid.id) } } });
     console.log(`förmåga påslagen på App ID: ${typ}`);
@@ -84,7 +84,7 @@ async function signering(ut) {
     // en profil gjord innan push/Game Center slogs på saknar entitlementen → ta bort den, en ny skapas nedan
     // (annars stoppar paketera.sh: «profilen tillåter inte …»)
     const inn = Buffer.from(p.attributes.profileContent || '', 'base64').toString('latin1');
-    const saknas = ['aps-environment', 'com.apple.developer.game-center'].filter((k) => !inn.includes(k));
+    const saknas = ['aps-environment'].filter((k) => !inn.includes(k));
     if (saknas.length) {
       await call('DELETE', `/v1/profiles/${p.id}`);
       console.log(`profil utan ${saknas.join(', ')} borttagen: ${p.attributes.name} (${p.id})`);
