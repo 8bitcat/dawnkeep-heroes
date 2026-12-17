@@ -1,0 +1,12 @@
+.vscode/
+node_modules/
+shots/
+test-results/
+app/www/
+app/out/
+app/ios/App/build/
+app/ios/App/App/public/
+app/node_modules/
+*.log
+__pycache__/
+ljud-app/
