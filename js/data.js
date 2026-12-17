@@ -137,9 +137,9 @@ export const MSKILLS = {
 };
 export const MONSTERS = {
   // Gröndalen
-  glob: { n: ['Dewglob', 'Daggklump'], art: 'glob', pal: 0, hp: 119, atk: 18, def: 2, mag: 9, spd: 6, xp: 10, gold: 9, weak: ['fire'], ai: [['hit', 1]] },
-  goblin: { n: ['Thornling', 'Törnling'], art: 'goblin', pal: 0, hp: 168, atk: 25, def: 4, mag: 9, spd: 9, xp: 12, gold: 7, ai: [['hit', 1]] },
-  wolf: { n: ['Greyfang', 'Gråtand'], art: 'wolf', pal: 0, hp: 182, atk: 28, def: 4, mag: 7, spd: 13, xp: 14, gold: 8, weak: ['fire'], ai: [['hit', 3], ['bite', 2], ['howl', 1]] },
+  glob: { n: ['Dewglob', 'Daggklump'], art: 'glob', pal: 0, hp: 64, atk: 18, def: 2, mag: 9, spd: 6, xp: 10, gold: 9, weak: ['fire'], ai: [['hit', 1]] },
+  goblin: { n: ['Thornling', 'Törnling'], art: 'goblin', pal: 0, hp: 130, atk: 25, def: 4, mag: 9, spd: 9, xp: 12, gold: 7, ai: [['hit', 1]] },
+  wolf: { n: ['Greyfang', 'Gråtand'], art: 'wolf', pal: 0, hp: 150, atk: 28, def: 4, mag: 7, spd: 13, xp: 14, gold: 8, weak: ['fire'], ai: [['hit', 3], ['bite', 2], ['howl', 1]] },
   boar: { n: ['Old Tusk', 'Gamle Bete'], art: 'boar', pal: 0, hp: 1380, atk: 44, def: 8, mag: 14, spd: 8, xp: 287, gold: 102, boss: true, weak: ['frost'], ai: [['hit', 3], ['charge', 2], ['stomp', 2], ['howl', 1]] },
   // Törnskogen
   shroom: { n: ['Sporecap', 'Sporhatt'], art: 'shroom', pal: 0, hp: 182, atk: 45, def: 8, mag: 42, spd: 7, xp: 56, gold: 18, weak: ['fire'], ai: [['hit', 2], ['spores', 1]] },
@@ -167,12 +167,12 @@ export const MONSTERS = {
 // waves: listor av monster-id. par = antal turer för tredje stjärnan. lvl = rekommenderad nivå.
 export const REGIONS = [
   { id: 'greenvale', name: ['Greenvale Meadows', 'Gröndalsängarna'], bg: 'meadow', lvl: 1, quests: [
-    { n: ['Slime in the Well', 'Slem i brunnen'], lvl: 1, waves: [['glob', 'glob']], par: 6 },
-    { n: ['Thornlings at the Mill', 'Törnlingar vid kvarnen'], lvl: 2, waves: [['glob', 'goblin'], ['goblin', 'goblin']], par: 19 },
-    { n: ['Howls at Dusk', 'Ylanden i skymningen'], lvl: 3, waves: [['wolf', 'glob'], ['wolf', 'wolf']], par: 13 },
-    { n: ['The Goblin Camp', 'Törnlingarnas läger'], lvl: 4, waves: [['goblin', 'goblin', 'glob'], ['wolf', 'goblin', 'goblin']], par: 21 },
-    { n: ['Tracks of a Giant', 'Spår efter en jätte'], lvl: 5, waves: [['wolf', 'wolf', 'goblin'], ['glob', 'wolf', 'goblin', 'glob']], par: 20 },
-    { n: ['Old Tusk', 'Gamle Bete'], lvl: 6, waves: [['goblin', 'goblin'], ['boar']], par: 20, boss: true, hero: 'rogue' },
+    { n: ['Slime in the Well', 'Slem i brunnen'], lvl: 1, waves: [['glob', 'glob']], par: 7 },
+    { n: ['Thornlings at the Mill', 'Törnlingar vid kvarnen'], lvl: 2, waves: [['glob', 'goblin'], ['goblin', 'goblin']], par: 16 },
+    { n: ['Howls at Dusk', 'Ylanden i skymningen'], lvl: 3, waves: [['wolf', 'glob'], ['wolf', 'wolf']], par: 11 },
+    { n: ['The Goblin Camp', 'Törnlingarnas läger'], lvl: 4, waves: [['goblin', 'goblin', 'glob'], ['wolf', 'goblin', 'goblin']], par: 17 },
+    { n: ['Tracks of a Giant', 'Spår efter en jätte'], lvl: 5, waves: [['wolf', 'wolf', 'goblin'], ['glob', 'wolf', 'goblin', 'glob']], par: 16 },
+    { n: ['Old Tusk', 'Gamle Bete'], lvl: 6, waves: [['goblin', 'goblin'], ['boar']], par: 19, boss: true, hero: 'rogue' },
   ] },
   { id: 'thornwood', name: ['Thornwood', 'Törnskogen'], bg: 'forest', lvl: 7, quests: [
     { n: ['Spores on the Path', 'Sporer på stigen'], lvl: 7, waves: [['shroom', 'shroom'], ['mossglob', 'shroom']], par: 17 },

@@ -1,7 +1,7 @@
 // Köpen i App Store (StoreKit 2 via @capgo/native-purchases, samma tillägg som Santa Surfer och Kurvkungen).
 // Produkterna skapas i App Store Connect med asc/asc-iap.mjs (id io.eightbitcat.dawnkeep.<nyckel>).
-// Engångsköpen går att återställa. Vinterpokalen (30 dagar, icke förnyande) bokförs per transaktions-id och räknas
-// från köpdatumet, så en återställning ger bara de dagar som är kvar. Webben har inga köp ("Finns i appen"). ?testkop=1 låtsas köpa (testerna).
+// Engångsköpen går att återställa; fjädrarna är förbrukningsköp. Varje transaktion bokförs per id så att inget ges två
+// gånger. Webben har inga köp ("Köp fungerar i appen"). ?testkop=1 låtsas köpa (testerna).
 import { known } from './font.js';
 import { kop, persistKop, grantProduct, PRODUCTS } from './state.js';
 

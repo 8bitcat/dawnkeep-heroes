@@ -19,6 +19,8 @@ import { play } from './sound.js';
 export const BT = { on: false };
 const TOPB = 30, PANEL_H = 132;
 const field = () => { const y0 = V.top + TOPB, y1 = V.H - V.bot - PANEL_H; return { x: V.cx, y: y0, w: V.cw, h: y1 - y0 }; };
+// figurernas storlek: större på höga telefoner så att slagfältet inte blir tomt
+const BS = () => Math.max(1, Math.min(1.4, field().h / 220));
 const clsName = (c) => L(CLASSES[c].name);
 const skName = (sk) => L(sk.n);
 
@@ -41,7 +43,7 @@ export const canAuto = () => BT.q && cleared(BT.q);
 // var figurerna står. intro = de börjar utanför och går in
 function layout(intro) {
   const F = field(), B = BT.B;
-  B.heroes.forEach((u, i) => { const L0 = look(u); L0.hx = F.x + F.w - 30 - i * 9 + (i === 1 ? -14 : 0); L0.hy = F.y + F.h * 0.6 + i * 27; if (intro) L0.ox = 70; });
+  B.heroes.forEach((u, i) => { const L0 = look(u); const k = BS(); L0.hx = F.x + F.w - 30 * k - i * 9 * k + (i === 1 ? -14 * k : 0); const gap = Math.max(27 * k, Math.min(42 * k, F.h * 0.15)); L0.hy = F.y + F.h * 0.74 - (B.heroes.length - 1 - i) * gap; if (intro) L0.ox = 70; });
   const foes = B.foes, n = foes.length;
   const slots = foes.some((u) => u.boss) ? [[0.3, 0.97], [0.1, 0.72], [0.12, 0.98]]
     : n === 1 ? [[0.3, 0.86]] : n === 2 ? [[0.32, 0.74], [0.18, 0.96]] : n === 3 ? [[0.36, 0.7], [0.14, 0.8], [0.32, 0.99]] : [[0.38, 0.68], [0.14, 0.72], [0.3, 0.88], [0.1, 0.99]];
@@ -50,7 +52,7 @@ function layout(intro) {
 }
 function look(u) { let l = BT.look.get(u); if (!l) { l = { hx: 0, hy: 0, ox: 0, oy: 0, pose: 'idle', flash: 0, shake: 0, alpha: 1 }; BT.look.set(u, l); } return l; }
 const pos = (u) => { const l = look(u); return [l.hx + l.ox, l.hy + l.oy]; };
-const center = (u) => { const [x, y] = pos(u); return [x, y - (u.side === 'h' ? 26 : Math.min(60, (monsterSprite(u.art, u.pal, 0).h - 4) * 0.5))]; };
+const center = (u) => { const [x, y] = pos(u); return [x, y - BS() * (u.side === 'h' ? 26 : Math.min(60, (monsterSprite(u.art, u.pal, 0).h - 4) * 0.5))]; };
 
 // ---------------------------------------------------------------- uppspelning
 // ett steg: { d (sekunder), go() när det börjar, tick(f) varje bildruta }
@@ -140,6 +142,7 @@ function act(a) {
   const u = BT.actor, B = BT.B;
   BT.phase = 'anim'; BT.menu = 'main';
   if (a.kind === 'skill' && a.id !== 'attack') G.onSkill?.(a.id);
+  G.onAct?.(a, u);
   const ev = CB.heroAct(B, u, a);
   playEvents(u, ev, afterAct);
 }
@@ -255,18 +258,19 @@ export function drawBattle(c, dt) {
     const jx = l.shake ? Math.sin(G.t * 60) * 2 : 0;
     const isActor = BT.actor === u && (BT.phase === 'menu');
     if (u.side === 'h') {
-      shadow(c, x, y, 11, 2.6);
-      if (isActor) { c.save(); c.globalAlpha = 0.35 + 0.2 * Math.sin(G.t * 6); c.fillStyle = '#fff2b0'; c.beginPath(); c.ellipse(x, y, 15, 4, 0, 0, Math.PI * 2); c.fill(); c.restore(); }
+      const k = BS();
+      shadow(c, x, y, 11 * k, 2.6 * k);
+      if (isActor) { c.save(); c.globalAlpha = 0.35 + 0.2 * Math.sin(G.t * 6); c.fillStyle = '#fff2b0'; c.beginPath(); c.ellipse(x, y, 15 * k, 4 * k, 0, 0, Math.PI * 2); c.fill(); c.restore(); }
       const pose = u.hp <= 0 ? 'ko' : l.pose, f2 = pose === 'idle' || pose === 'ready' || pose === 'victory' || pose === 'walk' || pose === 'guard' ? (pose === 'walk' ? Math.floor(G.t * 6) % 2 : fr) : 0;
-      drawHero(c, u.h, x + jx, y, pose, f2, { flash: l.flash > 0 });
-      if (u.guard) { c.save(); c.globalAlpha = 0.35; c.strokeStyle = '#c8ecff'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(x - 2, y - 26, 16, 28, 0, 0, Math.PI * 2); c.stroke(); c.restore(); }
-      statusIcons(c, u, x - 10, y - 62);
-      hit(x - 16, y - 54, 32, 56, () => tapUnit(u), { quiet: true });
-      G.rects['hero' + B.heroes.indexOf(u)] = { x: x - 16, y: y - 54, w: 32, h: 56 };
+      drawHero(c, u.h, x + jx, y, pose, f2, { flash: l.flash > 0, scale: k });
+      if (u.guard) { c.save(); c.globalAlpha = 0.35; c.strokeStyle = '#c8ecff'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(x - 2 * k, y - 26 * k, 16 * k, 28 * k, 0, 0, Math.PI * 2); c.stroke(); c.restore(); }
+      statusIcons(c, u, x - 10, y - 62 * k);
+      hit(x - 16 * k, y - 54 * k, 32 * k, 56 * k, () => tapUnit(u), { quiet: true });
+      G.rects['hero' + B.heroes.indexOf(u)] = { x: x - 16 * k, y: y - 54 * k, w: 32 * k, h: 56 * k };
     } else {
-      const sp = monsterSprite(u.art, u.pal, 0), w = sp.w * 0.7, h = sp.h - 4;
-      shadow(c, x, y, Math.min(30, w * 0.45), 3);
-      drawMonster(c, u, x + jx, y, u.boss ? fr : Math.floor(G.t * 2 + x) % 2, { flash: l.flash > 0, alpha: l.alpha < 1 ? l.alpha : undefined });
+      const k = BS(), sp = monsterSprite(u.art, u.pal, 0), w = sp.w * 0.7 * k, h = (sp.h - 4) * k;
+      shadow(c, x, y, Math.min(30 * k, w * 0.45), 3 * k);
+      drawMonster(c, u, x + jx, y, u.boss ? fr : Math.floor(G.t * 2 + x) % 2, { flash: l.flash > 0, alpha: l.alpha < 1 ? l.alpha : undefined, scale: k });
       if (u.hp > 0) {
         statusIcons(c, u, x - 10, y - h - 10);
         const bw = Math.min(40, Math.max(24, w * 0.6));
@@ -279,7 +283,7 @@ export function drawBattle(c, dt) {
   // mål-pilar
   if (BT.menu === 'target' && BT.phase === 'menu') {
     const list = BT.pend.tk === 'enemy' ? CB.alive(B.foes) : BT.pend.tk === 'deadally' ? B.heroes.filter((h) => h.hp <= 0) : CB.alive(B.heroes);
-    for (const u of list) { const [x, y] = center(u), top = u.side === 'h' ? y - 36 : y - (monsterSprite(u.art, u.pal, 0).h - 4) * 0.5 - 10, b = Math.sin(G.t * 8) * 2; shape(c, poly([[x - 5, top - 9 + b], [x + 5, top - 9 + b], [x, top - 2 + b]], true), ['#fff6b0', '#f8d25a', '#c88a20'], { line: 0.9 }); }
+    for (const u of list) { const [x, y] = center(u), top = u.side === 'h' ? y - 36 * BS() : y - (monsterSprite(u.art, u.pal, 0).h - 4) * 0.5 * BS() - 10, b = Math.sin(G.t * 8) * 2; shape(c, poly([[x - 5, top - 9 + b], [x + 5, top - 9 + b], [x, top - 2 + b]], true), ['#fff6b0', '#f8d25a', '#c88a20'], { line: 0.9 }); }
   }
   drawFx(c, dt);
   drawFloats(c, dt);
@@ -444,7 +448,7 @@ function finish() {
   if (B.skillsUsed) bumpDaily('spell5', B.skillsUsed);
   if (B.bursts) { bumpDaily('burst2', B.bursts); S.stats.bursts = (S.stats.bursts | 0) + B.bursts; }
   if (B.weakHits) bumpDaily('weak4', B.weakHits);
-  S.feathers = Math.max(0, (S.feathers | 0) - B.usedFea);
+  S.feathers = Math.max(0, (S.feathers | 0) - B.usedFea); B.usedFea = 0; B.items.fea = S.feathers;
   persist();
   if (B.over === 'win') {
     const stars = CB.starsFor(B);
@@ -459,8 +463,8 @@ function finish() {
 // nederlag: Gryningsfjädern väcker alla och striden fortsätter
 export function continueWithFeather() {
   const B = BT.B;
-  if ((S.feathers | 0) - B.usedFea <= 0) return false;
-  B.usedFea++;
+  if ((S.feathers | 0) <= 0) return false;
+  S.feathers--; B.items.fea = S.feathers; persist();
   for (const u of B.heroes) { u.hp = u.mhp; u.mp = Math.max(u.mp, Math.round(u.mmp * 0.5)); u.st = {}; look(u).pose = 'idle'; }
   B.over = null; BT.result = null; BT.phase = 'idle';
   G.st8('fjader_anvand');
@@ -469,7 +473,7 @@ export function continueWithFeather() {
 }
 export function retreat() {
   const B = BT.B;
-  S.feathers = Math.max(0, (S.feathers | 0) - B.usedFea);
+  S.feathers = Math.max(0, (S.feathers | 0) - B.usedFea); B.usedFea = 0; persist();
   const r = loseRewards({ kills: B.kills, party: B.heroes.map((u) => u.id) });
   BT.on = false;
   G.st8('reträtt');
