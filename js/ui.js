@@ -125,6 +125,7 @@ export function modal(c, w, h, title, onClose, kind = 'pap') {
   for (const [cx, cy] of [[x - 2, y - 2], [x + w + 2, y - 2], [x - 2, y + h + 2], [x + w + 2, y + h + 2]]) { c.beginPath(); c.moveTo(cx, cy - 3.4); c.lineTo(cx + 3.4, cy); c.lineTo(cx, cy + 3.4); c.lineTo(cx - 3.4, cy); c.closePath(); c.fillStyle = PAL.gul1; c.fill(); c.strokeStyle = PAL.kontur; c.lineWidth = 0.7; c.stroke(); }
   panel(c, x, y, w, h, kind, 4);
   if (title) ribbon(c, V.W / 2, y - 9, title);
-  if (onClose) { iconButton(c, x + w - 14, y - 11, 'close', onClose, { size: 20, kind: 'night' }); closeRect = { x: x + w - 14, y: y - 11, w: 20, h: 20 }; }
+  // stängkrysset innanför skärmen: tryckytan (22 + 3 runtom ≈ 50 pt) slutar 1 enhet innanför rutans högra kant
+  if (onClose) { iconButton(c, x + w - 24, y - 12, 'close', onClose, { size: 22, kind: 'night' }); closeRect = { x: x + w - 24, y: y - 12, w: 22, h: 22 }; }
   return { x: x + 8, y: y + 12, w: w - 16, h: h - 18 };
 }

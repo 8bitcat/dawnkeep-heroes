@@ -25,6 +25,10 @@ const VY = {
   paus: async () => { await pg.evaluate(() => window.__sh.G.show('pause')); },
   byggnad: async () => { await pg.evaluate(() => { const { G } = window.__sh; G.go('keep'); G.show('building', { k: 'chapel' }); }); },
   gava: async () => { await pg.evaluate(() => window.__sh.G.show('gift')); },
+  skattkammare: async () => { await pg.evaluate(() => { const { G } = window.__sh; G.go('keep'); G.show('building', { k: 'treasury' }); }); },
+  erbjudande: async () => { await pg.evaluate(() => { const { G, S } = window.__sh; S.offer = Date.now(); G.show('offer'); }); },
+  fjadrar: async () => { await pg.evaluate(() => window.__sh.G.show('feathers')); },
+  uppgifter: async () => { await pg.evaluate(() => window.__sh.G.show('daily')); },
 };
 const valda = process.argv[4] ? process.argv[4].split(',') : Object.keys(VY);
 for (const k of valda) { await stang(); await VY[k](); await ta(k); }
