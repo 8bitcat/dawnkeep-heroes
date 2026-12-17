@@ -25,8 +25,15 @@
   - Bilder: `node tools/stilprov/hjaltar.mjs`, `hjaltar_ark.py <vy>` och `hjaltar_rad.mjs`. Striden: `strid3d.html?hjalte=h_rowan&monster=h_tornling`.
   - Artefakten (version 3, prov 3 överst): https://claude.ai/artifact/JR6b1vprPy6rZ5S7EBBtdi
 
+- **Grafikprov 4 (17 dec sent, Carl: «du måste ha mycket mer detaljer»):** detaljlagret `tools/blender/detalj.py` (klassen `Detaljhjalte`, som hjalte.py använder) ger fingrar, axelskal i lager med lister, nitar och filigran, räfflad bröstplåt med glödlinjer, magplåtar, knän med vingar, ledade stövlar, bälten med väskor och kedjor och mantel med foder.
+  - `tools/stilprov/linjer.js` (LinjePass) ritar innerlinjer i båda visarna. Stäng av med `?linjer=0`.
+  - `group()` i fabrik.py bakar in platsen i nätet. Vapen byggs runt origo med handtaget i origo.
+  - Glödstyrkan per hjälte: `glodstyrka` i hjaltar_data.py (Brann 2,2, Fenna 3, annars 5).
+  - Törnlingen har klohänder, taggrygg, magfjäll, barkplåtar, vårtor, kranium och svampar.
+  - Artefakten (version 4, prov 4 överst): https://claude.ai/artifact/JR6b1vprPy6rZ5S7EBBtdi
+
 ## Väntar
-1. **Carls svar på prov 3.** Vilka av de åtta ska behållas eller göras om, och ska Brann bli en ny klass? Bara Rowan och törnlingen har hugg och träff. De andra har bara vila.
+1. **Carls svar på prov 4 (och 3).** Räcker detaljnivån? Vilka av de åtta ska behållas eller göras om, och ska Brann bli en ny klass? Bara Rowan och törnlingen har hugg och träff. De andra har bara vila.
    - Bygg inte om hela spelet i ny stil innan han har sagt ja.
    - Den nya stilen släpps först efter att 1.0 är godkänd, enligt hans val.
 2. **Apples granskning av 1.0.** När 1.0 är godkänd släpps rapportvalen med självuppdatering via `tools/slapp.mjs`, och klart.mjs-notiserna skickas.
