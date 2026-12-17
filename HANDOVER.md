@@ -1,4 +1,4 @@
-# Överlämning – Dawnkeep Heroes (heroes-tycoon), 17 dec 2026
+# Överlämning – Dawnkeep Heroes (heroes-tycoon), 17 dec 2026 kl. 22 (avslutande)
 
 ## Läget nu
 - **1.0 (bygge 2) ligger hos App Review.**
@@ -39,11 +39,11 @@
 2. **Apples granskning av 1.0.** När 1.0 är godkänd släpps rapportvalen med självuppdatering via `tools/slapp.mjs`, och klart.mjs-notiserna skickas.
 
 ## Nästa steg när jag väcks
-- **Har Carl sagt ja till Blender-stilen:**
-  - Förbättra Rowan (mer detaljer på rustningen, mjukare mantel, kraftigare rörelser) och törnlingen.
-  - Bygg Mira, Pell och nästa monster (Gråtand eller Daggklump) med `lib.py`.
-  - Kör `granska.mjs` och `film3d.mjs`.
-  - Uppdatera artefakten.
+- **Har Carl svarat på prov 4:**
+  - Vill han ha mer detaljer: gravyr i plåten, fler hårslingor, mönster i tyget (i `detalj.py`).
+  - Säger han ja till stilen: ge alla åtta hugg, träff och specialanfall (som `ROWAN_EXTRA` i hjalte.py) och bygg nästa monster (Gråtand, Daggklump) i hjalte.py.
+  - Efter varje ändring: `bash tools/blender/bygg_alla.sh`, `node tools/stilprov/hjaltar.mjs`, `hjaltar_ark.py <vy>`, `hjaltar_rad.mjs`, `granska.mjs h_<namn> toon`, `film3d.mjs staende`.
+  - Uppdatera artefakten. Källan är `stilsida/` i sessionens scratchpad (head, prov4, prov3, rest, script). Är den borta: läs artefakten och bygg om från dess HTML.
 - **Annars:** fortsätt rapportvalen i ordning:
   - u5 u6 u7
   - m2 m6 m8 m9 m11 m13 m17 m19
@@ -60,7 +60,9 @@
 
 ## Bevis
 - Bilder och filmer:
-  - `shots/modell/` innehåller arken, `fore-efter.jpg`, `strid-staende.mp4` och `strid-liggande.mp4`.
+  - `shots/modell/` innehåller arken (`h_rowan-toon-ark.jpg`, `h_tornling-toon-ark.jpg`), `fore-efter.jpg`, `strid-staende.mp4` och `strid-liggande.mp4`.
+  - `shots/hjaltar/` innehåller prov 4: `rad.png` och `ark-fram/sida/bak/ansikte.jpg`.
+  - Commits för prov 4: 4c1f52a (detaljrundan) och b8fab10 (BESLUT och överlämning).
   - `shots/stilprov-alla.jpg` och `shots/stilprov-jamfor.jpg`.
-- Beslut: BESLUT.md, raden från 17 dec om grafikstilen.
+- Beslut: BESLUT.md, raderna från 17 dec om grafikprov 2, 3 och 4.
 - Rapporten: `D:\GamesProjects\kontrolltorn\app\rapporter\heroes-tycoon\index.html`.
