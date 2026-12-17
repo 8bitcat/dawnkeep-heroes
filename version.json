@@ -1,6 +1,4 @@
 {
-  "version": "1.0.1",
-  "title": "Miljöljud",
-  "zip": "app-paket/dawnkeep-1.0.1.zip",
-  "sha256": "11441679e9400babea104e009d6a885942360bb1358902330fb7d677db15f307"
+  "version": "1.0.0",
+  "title": "Första versionen"
 }

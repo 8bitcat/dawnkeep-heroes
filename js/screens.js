@@ -5,7 +5,7 @@ import { V, PAL, rect, fillRR, rr, vgrad, panel, meter, shadow, text, textW } fr
 import { para, wrap, LINE } from './font.js';
 import { hit, button, iconButton, scroll, endScroll, dot } from './ui.js';
 import { G, say1 } from './app.js';
-import { L } from './i18n.js';
+import { L, LANG } from './i18n.js';
 import { icon } from './icons.js';
 import { drawHero, heroPortrait } from './heroart.js';
 import { drawMonster, monsterSize } from './monsters.js';
@@ -42,7 +42,8 @@ export const lvLabel = (n) => L(['Lv {0}', 'Nv {0}'], n);
 export function starRow(c, x, y, n, size = 10, max = 3) { for (let i = 0; i < max; i++) icon(c, i < n ? 'star' : 'starOff', x + i * (size + 1), y, { size }); }
 // föremålets namn med nivå («Järn» + «Svärd»)
 export const tierName = (t) => L(TIERS[t - 1]);
-export const fullItemName = (id) => { const t = +String(id).slice(-1); return L(['{0} {1}', '{1} ({0})'], tierName(t), itemName(L, id)); };
+// engelska: «Iron Sword»; alla andra språk: «Svärd (Järn)», så att ingen böjning behövs
+export const fullItemName = (id) => { const t = +String(id).slice(-1), tn = tierName(t), n = itemName(L, id); return LANG === 'en' ? `${tn} ${n}` : `${n} (${tn})`; };
 const ITEM_ICON = { sword: 'sword', mace: 'hammer', staff: 'wand', daggers: 'attack', bow: 'attack', fists: 'attack', lance: 'sword', heavy: 'armor', robe: 'armor', light: 'armor', ring: 'ring', pendant: 'pendant', boots: 'boots', amulet: 'amulet', coin: 'coin', dawnstone: 'dawnstone' };
 export const itemIcon = (id) => ITEM_ICON[String(id).replace(/\d$/, '')] || 'bag';
 // liten bricka med föremålets ikon och nivåfärg
