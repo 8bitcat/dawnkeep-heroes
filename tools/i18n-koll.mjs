@@ -1,8 +1,10 @@
 // Kollar översättningarna i js/i18n/<språk>.js mot tools/texter.json (kör tools/texter.mjs först):
-// alla nycklar finns, inga extra, samma {0}{1}…, samma antal \n, varje tecken finns i pixeltypsnittet,
+// alla nycklar finns, inga extra, samma {0}{1}…, samma antal \n,
 // och korta knapptexter blir inte för breda. node tools/i18n-koll.mjs [de fr …]   → exit 1 vid fel
 import fs from 'fs';
-import { known, textW } from '../js/font.js';
+import { known } from '../js/font.js';
+// i node finns ingen canvas: bredden uppskattas (systemtypsnittet, ungefär 4,6 punkter per tecken)
+const textW = (s) => Math.round([...s].reduce((w, ch) => w + (/[mwMWÆŒ@]/.test(ch) ? 7 : /[ilIj.,:;'!|]/.test(ch) ? 2.4 : /[A-Z]/.test(ch) ? 5.6 : 4.6), 0));
 const EN = JSON.parse(fs.readFileSync('tools/texter.json', 'utf8'));
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : fs.readdirSync('js/i18n').filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3));
 const ph = (s) => (s.match(/\{[\da-z]\}/g) || []).sort().join('');

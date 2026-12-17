@@ -1,65 +1,79 @@
-<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="vy" style="image-rendering:pixelated"></canvas>
-<script src="../js/kit.js"></script>
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="vy"></canvas><canvas id="game" width="1" height="1" style="display:none"></canvas>
 <script type="module">
-// Appikonen (1024×1024 = 32×32 bildpunkter × 32) och startbilden (2732×2732) i Drömgården-stilen, med spelets egna
-// figurer ur js/art.js. tools/ikon.mjs sparar dem som RGB utan alfa.
-// Motiv: riddaren i den för stora hjälmen framför uppdragstavlan, med en lapp och brasans varma sken.
-import * as A from '../js/art.js';
+// Appikonen (1024×1024) och startbilden (2732×2732) i spelets cel-shadade sagobokstil, med spelets egna figurer
+// (js/heroart.js). tools/ikon.mjs sparar dem som RGB utan alfa.
+// Motiv: gryningen över Dawnkeep. Riddaren höjer svärdet framför solen, magikern och prästen bredvid.
+import { V } from '../js/gfx.js';
+import { shape, poly, oval, box, sparkle, INK } from '../js/vec.js';
+import { heroSprite } from '../js/heroart.js';
+import { drawSprite } from '../js/vec.js';
 import { text, textW } from '../js/font.js';
-const ARK = window.ARK, C = ARK.PAL;
-const PLUM = [0x54405a, 0x3c2a3e, 0x2a1d2e], GLOD = [0xffb070, 0xf0843c, 0xd9532b, 0x9a3420];
-const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 
-function ikonLiten() {
-  const P = ARK.Pix(32, 32);
-  // bakgrund: korkbrun tavla med träram uppe, plommon nere, varmt sken i mitten (platta band med Bayer-övergång)
-  P.rect(0, 0, 32, 32, PLUM[1]);
-  P.rect(0, 0, 32, 20, C.tra[3]);
-  P.dither(0, 18, 32, 3, C.tra[3], PLUM[1], 0.5);
-  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
-    const d = Math.hypot(x - 15.5, (y - 17) * 1.1);
-    if (d < 9) P.px(x, y, ARK.bayer(x, y) < 0.55 ? 0xb8683a : C.tra[2]);
-    else if (d < 13 && ARK.bayer(x, y) < 0.35) P.px(x, y, C.tra[2]);
+const KNIGHT = { cls: 'knight', skin: 0, hair: 0, gear: { w: 'sword4', a: 'heavy2' } };
+const MAGE = { cls: 'mage', skin: 1, hair: 2, gear: { w: 'staff5', a: 'robe5' } };
+const CLERIC = { cls: 'cleric', skin: 2, hair: 1, gear: { w: 'mace5', a: 'robe5' } };
+
+function grad(c, y0, y1, stops) { const g = c.createLinearGradient(0, y0, 0, y1); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); return g; }
+
+// scen i logiska punkter, w×h; K = punkter → pixlar
+function scen(c, w, h, K, o = {}) {
+  c.save(); c.scale(K, K); c.lineJoin = 'round'; c.lineCap = 'round';
+  V.S = K * 1.4;
+  // himmel: natt uppe, rosa och guld vid horisonten
+  c.fillStyle = grad(c, 0, h * 0.72, ['#2a2050', '#5a3a78', '#c8648a', '#ffb070', '#ffe2a0']); c.fillRect(0, 0, w, h);
+  const sx = w / 2, sy = h * 0.6;
+  // solens strålar
+  c.save(); c.globalAlpha = 0.22; c.fillStyle = '#fff2c0';
+  for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2 + 0.1; c.beginPath(); c.moveTo(sx, sy); c.arc(sx, sy, w, a, a + 0.12); c.closePath(); c.fill(); }
+  c.restore();
+  // sken och sol
+  const rg = c.createRadialGradient(sx, sy, 2, sx, sy, w * 0.42); rg.addColorStop(0, 'rgba(255,240,190,0.9)'); rg.addColorStop(1, 'rgba(255,200,120,0)');
+  c.fillStyle = rg; c.fillRect(0, 0, w, h);
+  shape(c, oval(sx, sy, w * 0.16, w * 0.16), ['#fffbe0', '#ffe27a', '#f8b84a'], { line: 1.2 });
+  // stjärnor uppe
+  for (const [x, y, r] of [[0.12, 0.1, 1.6], [0.3, 0.06, 1.1], [0.78, 0.09, 1.8], [0.9, 0.2, 1.1], [0.62, 0.04, 1.2], [0.07, 0.27, 1]]) sparkle(c, x * w, y * h, r * w / 96, '#fff6d8');
+  // borgens siluett vid horisonten
+  const hz = h * 0.66, col = ['#7a5a9a', '#5a4282', '#3e2c62'];
+  const tower = (x, tw, th, roof) => {
+    shape(c, box(x - tw / 2, hz - th, tw, th + 4, 0.6), col, { line: 1 });
+    shape(c, poly([[x - tw / 2 - 2, hz - th], [x, hz - th - roof], [x + tw / 2 + 2, hz - th]], true), ['#e07a8a', '#b8506a', '#82344e'], { line: 1 });
+    shape(c, box(x - 1.3, hz - th * 0.62, 2.6, 4, 1.3), ['#fff2b0', '#ffd860', '#e0a030'], { line: 0.6 });
+  };
+  shape(c, box(w * 0.18, hz - h * 0.11, w * 0.64, h * 0.12, 0.5), col, { line: 1 });
+  for (let x = w * 0.18; x < w * 0.82; x += w * 0.05) shape(c, box(x, hz - h * 0.11 - 3, w * 0.03, 3.4, 0.3), col, { line: 0.8 });
+  tower(w * 0.2, w * 0.1, h * 0.2, h * 0.09); tower(w * 0.8, w * 0.1, h * 0.2, h * 0.09); tower(w * 0.5, w * 0.12, h * 0.27, h * 0.11);
+  // kullar framför
+  shape(c, poly([[-4, h + 4], [-4, h * 0.74], [w * 0.3, h * 0.68], [w * 0.6, h * 0.72], [w + 4, h * 0.66], [w + 4, h + 4]]), ['#a8d878', '#78b454', '#548a3e'], { line: 1.2, sd: 0, hl: 1.6 });
+  shape(c, poly([[-4, h + 4], [-4, h * 0.86], [w * 0.4, h * 0.82], [w * 0.75, h * 0.86], [w + 4, h * 0.8], [w + 4, h + 4]]), ['#b8e080', '#8ac456', '#5e9a40'], { line: 1.2, sd: 0, hl: 1.6 });
+  // hjältarna
+  const k = o.heroK || 1, gy = o.groundY || h * 0.95;
+  const fig = (hero, pose, x, y, s, flip) => {
+    c.save(); c.globalAlpha = 0.35; c.fillStyle = INK; c.beginPath(); c.ellipse(x, y, 13 * s, 3.2 * s, 0, 0, Math.PI * 2); c.fill(); c.restore();
+    drawSprite(c, heroSprite(hero, pose, 0), x, y, { scale: s, flip });
+  };
+  fig(MAGE, 'cast', w * 0.24, gy - 4 * k, 0.78 * k, true);
+  fig(CLERIC, 'idle', w * 0.77, gy - 4 * k, 0.78 * k, false);
+  fig(KNIGHT, 'victory', w * 0.5, gy, 1.12 * k, true);
+  // glans på svärdet
+  sparkle(c, w * 0.5 - 16 * k, gy - 74 * k, 3.4 * k, '#fffbe0');
+  if (o.title) {
+    const t = 'Dawnkeep Heroes', sc = o.title;
+    text(c, t, w / 2, h * 0.12, { align: 'c', scale: sc, title: true, color: '#fff6dc', outline: '#2a1c2e' });
   }
-  P.rect(0, 0, 32, 2, C.tra[1]); P.rect(0, 2, 32, 1, C.tra[4]);
-  // lappen uppe till höger, med röd nål
-  P.rect(21, 5, 8, 9, C.papper[1]); P.rect(21, 5, 8, 1, C.papper[0]); P.rect(28, 6, 1, 8, C.papper[3]); P.rect(21, 13, 8, 1, C.papper[2]);
-  for (let y = 8; y < 13; y += 2) P.rect(23, y, 4 + (y % 4 ? 0 : -1), 1, C.papper[4]);
-  P.rect(24, 4, 2, 2, C.rod[1]); P.px(24, 4, C.rod[0]);
-  // en gyllene lapp till vänster, halvt skymd
-  P.rect(3, 7, 7, 7, C.gul[0]); P.rect(3, 7, 7, 1, 0xfff8d0); P.rect(9, 8, 1, 6, C.gul[2]); P.rect(5, 10, 3, 1, C.gul[2]); P.px(6, 6, C.rod[1]);
-  return P;
+  c.restore();
 }
+
 function ikon() {
-  const P = ikonLiten(), bg = P.canvas();
-  const c = document.createElement('canvas'); c.width = 32; c.height = 32;
-  const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-  g.drawImage(bg, 0, 0);
-  // markskugga och riddaren (hela figuren, nederkanten utanför)
-  g.fillStyle = 'rgba(42,28,30,0.45)'; g.fillRect(9, 30, 14, 2);
-  g.drawImage(A.hero({ cls: 'knight', skin: 0, hair: 0 }, 0, false), 7, 5);
-  const ut = document.createElement('canvas'); ut.width = 1024; ut.height = 1024;
-  const u = ut.getContext('2d'); u.imageSmoothingEnabled = false; u.drawImage(c, 0, 0, 1024, 1024);
-  return ut;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1024;
+  scen(cv.getContext('2d'), 96, 96, 1024 / 96, { heroK: 1, groundY: 92 });
+  return cv.toDataURL('image/png');
 }
 function splash() {
-  const N = 228, c = document.createElement('canvas'); c.width = N; c.height = N;
-  const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-  g.fillStyle = hex(PLUM[2]); g.fillRect(0, 0, N, N);
-  // varmt sken bakom gänget
-  const P = ARK.Pix(N, N);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const d = Math.hypot(x - N / 2, (y - 100) * 1.3); if (d < 34) P.px(x, y, ARK.bayer(x, y) < 0.5 ? PLUM[0] : PLUM[1]); else if (d < 48) P.px(x, y, PLUM[1]); }
-  g.drawImage(P.canvas(), 0, 0);
-  const hs = [{ cls: 'witch', skin: 1, hair: 5 }, { cls: 'knight', skin: 0, hair: 0 }, { cls: 'thief', skin: 2, hair: 2 }];
-  hs.forEach((h, i) => { const x = N / 2 - 30 + i * 21, y = 84 + (i === 1 ? -2 : 0); g.fillStyle = 'rgba(42,28,30,0.5)'; g.fillRect(x + 3, y + 27, 12, 2); g.drawImage(A.hero(h, 0, false), x, y); });
-  text(g, 'Dawnkeep', N / 2, 122, { align: 'c', color: '#efd9a7', shadow: '#2a1c1e' });
-  text(g, 'Guild', N / 2, 133, { align: 'c', color: '#d9532b', shadow: '#2a1c1e' });
-  const ut = document.createElement('canvas'); ut.width = 2732; ut.height = 2732;
-  const u = ut.getContext('2d'); u.imageSmoothingEnabled = false; u.drawImage(c, -2, -2, N * 12, N * 12);
-  return ut;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 2732;
+  scen(cv.getContext('2d'), 300, 300, 2732 / 300, { heroK: 1.15, groundY: 214, title: 3.4 });
+  return cv.toDataURL('image/png');
 }
-const vy = document.getElementById('vy'); vy.width = 1024 + 20 + 683; vy.height = 1024;
-const vg = vy.getContext('2d'); const I = ikon(), Sp = splash(); vg.drawImage(I, 0, 0); vg.drawImage(Sp, 1044, 0, 683, 683);
-window.__ut = { ikon: () => I.toDataURL('image/png'), splash: () => Sp.toDataURL('image/png') };
-void textW;
+const vy = document.getElementById('vy'); vy.width = vy.height = 512;
+const im = new Image(); im.onload = () => vy.getContext('2d').drawImage(im, 0, 0, 512, 512); im.src = ikon();
+window.__ut = { ikon, splash };
 </script>
