@@ -22,14 +22,18 @@ document.body.appendChild(ren.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#3a3050');
 const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
-scene.add(new THREE.HemisphereLight('#fff0e0', '#40304a', 1.1));
-const key = new THREE.DirectionalLight('#fff2dc', 2.6); key.position.set(-3, 6, 4); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; scene.add(key);
+scene.add(new THREE.HemisphereLight('#fff0e0', '#40304a', 0.9));
+const key = new THREE.DirectionalLight('#fff2dc', 1.9); key.position.set(-3, 6, 4); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; scene.add(key);
 const rim = new THREE.DirectionalLight('#9ac8ff', 2.2); rim.position.set(3, 3, -4); scene.add(rim);
 const floor = new THREE.Mesh(new THREE.CircleGeometry(3, 48), new THREE.MeshStandardMaterial({ color: '#5a8a3c', roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 const comp = new EffectComposer(ren); comp.addPass(new RenderPass(scene, cam));
-comp.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.55, 0.5, 0.92)); comp.addPass(new OutputPass());
+comp.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.6, 0.45, 2.0)); comp.addPass(new OutputPass());
 // toon: tre ljussteg + mörk kontur (skjuts ut längs normalen, fungerar på skelettmodeller)
 const ramp = new THREE.DataTexture(new Uint8Array([110, 110, 110, 255, 190, 190, 190, 255, 255, 255, 255, 255]), 3, 1); ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
+const ramp2 = new THREE.DataTexture(new Uint8Array([150, 150, 150, 255, 255, 255, 255, 255]), 2, 1); ramp2.minFilter = ramp2.magFilter = THREE.NearestFilter; ramp2.needsUpdate = true;
+// animekant: ett skarpt ljust band där ytan vänder sig bort från kameran
+function rimma(m, k) { m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>',
+  `{ float rf = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); outgoingLight += vec3(1.0, 0.94, 0.86) * smoothstep(0.66, 0.72, rf) * ${k.toFixed(2)}; }\n#include <opaque_fragment>`); }; }
 const lineMat = (w) => { const m = new THREE.MeshBasicMaterial({ color: '#1e1424', side: THREE.BackSide });
   m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>\n#ifdef USE_SKINNING\n transformed += normalize(objectNormal) * ${w.toFixed(4)};\n#else\n transformed += normalize(normal) * ${w.toFixed(4)};\n#endif`); }; return m; };
 function styla(root) {
@@ -39,12 +43,15 @@ function styla(root) {
     o.castShadow = o.receiveShadow = true;
     const s = o.material;
     if (STIL === 'toon') {
-      const metal = s.metalness > 0.5;
-      o.material = new THREE.MeshToonMaterial({ color: s.color.clone().multiplyScalar(metal ? 1.15 : 1), gradientMap: ramp, emissive: s.emissive, emissiveIntensity: s.emissiveIntensity || 1 });
-      if (s.emissive.getHex() === 0 && !/^d_/.test(o.name)) add.push(o);
+      const metal = s.metalness > 0.5, face = s.name === 'ansikte', har = /^har/.test(s.name);
+      const m = new THREE.MeshToonMaterial({ color: s.color.clone().multiplyScalar(metal ? 1.06 : 1), gradientMap: har || face ? ramp2 : ramp, emissive: s.emissive, emissiveIntensity: s.emissiveIntensity || 1, map: s.map || null });
+      if (face) { m.emissive = new THREE.Color('#ffffff'); m.emissiveMap = s.map; m.emissiveIntensity = 0.32; }
+      if (s.emissive.getHex() === 0 || face) rimma(m, metal ? 0.55 : 0.35);
+      m.name = s.name; o.material = m;
+      if ((s.emissive.getHex() === 0 || face) && !/^d_/.test(o.name)) add.push(o);
     }
   });
-  for (const o of add) { const l = o.clone(); l.material = lineMat(0.008 / Math.max(o.scale.x, 0.3)); l.castShadow = false; o.add(l); l.position.set(0, 0, 0); l.rotation.set(0, 0, 0); l.scale.set(1, 1, 1); if (o.isSkinnedMesh) { o.parent.add(l); l.position.copy(o.position); l.quaternion.copy(o.quaternion); l.scale.copy(o.scale); } }
+  for (const o of add) { const l = o.clone(); l.material = lineMat((/^har/.test(o.material.name) || o.userData.har ? 0.0035 : 0.007) / Math.max(o.scale.x, 0.3)); l.castShadow = false; o.add(l); l.position.set(0, 0, 0); l.rotation.set(0, 0, 0); l.scale.set(1, 1, 1); if (o.isSkinnedMesh) { o.parent.add(l); l.position.copy(o.position); l.quaternion.copy(o.quaternion); l.scale.copy(o.scale); } }
 }
 const loader = new GLTFLoader(), M = {};
 const names = (q.get('m') || 'rowan').split(',');
@@ -57,8 +64,19 @@ window.visa = ({ m = names[0], anim = 'idle', t = 0, vy = 'fram', zoom = 1, x = 
   const box = new THREE.Box3().setFromObject(o.g.scene), h = box.max.y - box.min.y, cy = box.min.y + h * 0.5;
   const d = h * 2.4 / zoom, V = { fram: [0.55, 0.12, 1], bak: [0.45, 0.25, -1], sida: [1, 0.1, 0.05] }[vy] || [0.55, 0.12, 1];
   cam.position.set(V[0] * d + x, cy + V[1] * d, V[2] * d); cam.lookAt(x, cy, 0);
-  if (vy === 'ansikte') { const hb = o.g.scene.getObjectByName('skalle') || o.g.scene.getObjectByName('head'); const p = new THREE.Vector3(); o.g.scene.updateMatrixWorld(true); new THREE.Box3().setFromObject(hb).getCenter(p); p.y -= 0.03; cam.position.set(p.x + 0.35, p.y + 0.05, p.z + 1.1); cam.lookAt(p); }
+  if (vy === 'ansikte') { const hb = o.g.scene.getObjectByName('huvud') || o.g.scene.getObjectByName('skalle') || o.g.scene.getObjectByName('head'); const p = new THREE.Vector3(); o.g.scene.updateMatrixWorld(true); new THREE.Box3().setFromObject(hb).getCenter(p); p.y -= 0.03; cam.position.set(p.x + 0.35, p.y + 0.05, p.z + 1.1); cam.lookAt(p); }
   comp.render(); return { anims: Object.keys(o.clips), h: +h.toFixed(2) };
+};
+// alla i en båge, kameran lågt som på ett omslag: window.rad({ t, avst })
+window.rad = ({ t = 0, avst = 1.25, hojd = 0.75, fov = 30 } = {}) => {
+  floor.scale.setScalar(4); const n = names.length;
+  names.forEach((k, i) => { const o = M[k], u = i - (n - 1) / 2; o.g.scene.visible = true;
+    o.g.scene.position.set(u * avst, 0, -Math.abs(u) * Math.abs(u) * 0.09); o.g.scene.rotation.y = -u * 0.07;
+    o.mixer.stopAllAction(); const c = o.clips.idle; if (c) { o.mixer.clipAction(c).play(); o.mixer.setTime(((t + i * 0.37) % 1) * c.duration); } });
+  cam.fov = fov; cam.aspect = W / H; cam.updateProjectionMatrix();
+  const span = n * avst; cam.position.set(0, hojd, 7.4); cam.lookAt(0, 1.0, 0);
+  key.shadow.camera.left = key.shadow.camera.bottom = -8; key.shadow.camera.right = key.shadow.camera.top = 8; key.shadow.camera.updateProjectionMatrix();
+  comp.render(); return true;
 };
 window.klar = true;
 </script></body></html>
