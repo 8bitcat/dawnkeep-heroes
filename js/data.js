@@ -86,7 +86,7 @@ export const goldT = (l) => Math.round(22 * Math.pow(1.175, l));
 // Sex nivåer. Föremålets id = typ + nivå, t.ex. 'sword3'. Namnet = nivåns namn + typens namn.
 export const TIERS = [['Bronze', 'Brons'], ['Iron', 'Järn'], ['Steel', 'Stål'], ['Sunsteel', 'Solstål'], ['Moonsilver', 'Månsilver'], ['Dawn', 'Gryning']];
 export const TIER_COL = [['#f0c890', '#c98e52', '#a46a3a', '#6c4024'], ['#d8d0c0', '#a8a094', '#7e776e', '#4e4844'], ['#c8dcec', '#90aec4', '#66849e', '#3e5470'], ['#fff0a0', '#f6d050', '#d8a030', '#a06a1c'], ['#f4f8ff', '#c8dcf8', '#94acd8', '#5c6ea8'], ['#ffe2cc', '#ffaa8c', '#ec6c5a', '#a43c4a']];
-export const WEAPONS = { sword: ['Sword', 'Svärd'], mace: ['Mace', 'Stav'], staff: ['Staff', 'Trollstav'], daggers: ['Daggers', 'Dolkar'], bow: ['Bow', 'Båge'], fists: ['Claws', 'Klor'], lance: ['Lance', 'Lans'] };
+export const WEAPONS = { sword: ['Sword', 'Svärd'], mace: ['Mace', 'Klubba'], staff: ['Staff', 'Trollstav'], daggers: ['Daggers', 'Dolkar'], bow: ['Bow', 'Båge'], fists: ['Claws', 'Klor'], lance: ['Lance', 'Lans'] };
 export const ARMORS = { heavy: ['Armor', 'Rustning'], robe: ['Robe', 'Mantel'], light: ['Tunic', 'Läderrock'] };
 export const CHARMS = {
   ring: { n: ['Ring of Vigor', 'Livsring'], st: 'hp', v: [25, 55, 95, 150, 230, 340] },

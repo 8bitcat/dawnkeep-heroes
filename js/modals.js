@@ -82,7 +82,7 @@ M.prep = (c) => {
   icon(c, 'potion', r.x + r.w - 76, y, { size: 13 }); text(c, String(potions()), r.x + r.w - 61, y + 2, { color: PAL.ink, scale: 0.85 });
   icon(c, 'ether', r.x + r.w - 50, y, { size: 13 }); text(c, String(ethers()), r.x + r.w - 35, y + 2, { color: PAL.ink, scale: 0.85 });
   icon(c, 'feather', r.x + r.w - 24, y, { size: 13 }); text(c, String(S.feathers | 0), r.x + r.w - 9, y + 2, { color: PAL.ink, scale: 0.85 });
-  if (first && q.boss && q.hero) { y += 14; text(c, L(['Win to free {0} the {1}!', 'Vinn för att befria {1}n {0}!'], CLASSES[q.hero].hero, clsName(q.hero).toLowerCase()), r.x + r.w / 2, y + 2, { align: 'c', color: PAL.kri3, scale: 0.85, bold: true }); }
+  if (first && q.boss && q.hero) { y += 14; text(c, L(['Win to free {0} the {1}!', 'Vinn för att befria {1}n {0}!'], CLASSES[q.hero].hero, LANG === 'de' ? clsName(q.hero) : clsName(q.hero).toLowerCase()), r.x + r.w / 2, y + 2, { align: 'c', color: PAL.kri3, scale: 0.85, bold: true }); }
   const by = r.y + r.h - 28;
   button(c, r.x + 10, by, r.w - 20, 26, L(['Fight!', 'Strid!']), () => { if (!S.party.length) return; G.close(); startBattle(q); }, { kind: 'go', icon: 'attack' });
   G.rects.go = { x: r.x + 10, y: by, w: r.w - 20, h: 26 };
@@ -135,8 +135,8 @@ M.hero = (c) => {
     text(c, L(STATN[k]), xx, yy, { color: PAL.ink2, scale: 0.8 });
     text(c, fmtN(s[k]), xx + (r.w - 92) / 2 - 6, yy, { align: 'r', color: PAL.ink, bold: true, scale: 0.85 });
   });
-  text(c, fit(L(CLASSES[h.cls].trait), r.w - 92, 0.75), sx, y + 84, { color: PAL.kri3, scale: 0.75 });
-  y += 100;
+  para(c, L(CLASSES[h.cls].trait), sx, y + 82, r.w - 92, { color: PAL.kri3, scale: 0.7 });
+  y += 102;
   // utrustning
   text(c, L(['Gear', 'Utrustning']), r.x, y, { color: PAL.ink, bold: true });
   if (['w', 'a', 'c'].some((sl) => bestFor(h, sl)) || (!h.gear.c && S.inv.some((id) => /^(ring|pendant|boots|amulet|coin|dawnstone)\d$/.test(id)))) {

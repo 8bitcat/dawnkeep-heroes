@@ -2,12 +2,12 @@
 //   node tools/storebilder.mjs [en|sv|de,fr,…] [iphone69|iphone65|ipad]   (utan språk: alla 15)
 //   → app/store/skarmbilder/<språk>/iphone69-N.png (1320×2868), iphone65-N.png (1242×2688), ipad-N.png (2064×2752)
 //   node tools/storebilder.mjs iap  → app/store/iap/granskning.jpg (butiken, 1242×2208)
-// Bilderna: 1 gillesalen med två grupper ute, 2 lappen med en vald grupp och chansen, 3 kistan och berättelsen,
-// 4 kartan med grupper på väg, 5 hjältarna med utrustning.
+// Bilderna: 1 Dawnburst mitt i bossen, 2 förmågorna i striden, 3 borgen, 4 kartan, 5 hjälten med utrustning, 6 segern.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 9100 + Math.floor(Math.random() * 300);
@@ -20,66 +20,106 @@ const DAG = '2026-12-14';
 const fel = [];
 const srv = await startServer(PORT);
 const br = await chromium.launch();
+
+// en spelare en bit in: sex hjältar på nivå 10–13 med stål- och järnutrustning, två regioner klara, en halvvägs
+function spelare(DAG) {
+  const { S, ST } = window.__sh;
+  localStorage.clear();
+  S.heroes = []; S.nextId = 1;
+  const mk = (cls, lvl, gear) => { const h = ST.addHero(cls, lvl); h.isNew = false; h.seenLvl = lvl; h.xp = Math.floor(ST.xpNeed(lvl) * 0.55); Object.assign(h.gear, gear); return h; };
+  mk('knight', 13, { w: 'sword3', a: 'heavy2', c: 'ring2' });
+  mk('cleric', 12, { w: 'mace3', a: 'robe3', c: 'pendant2' });
+  mk('mage', 13, { w: 'staff3', a: 'robe3', c: '' });
+  mk('rogue', 11, { w: 'daggers2', a: 'light2', c: '' });
+  mk('ranger', 11, { w: 'bow3', a: 'light2', c: '' });
+  mk('monk', 10, { w: 'fists2', a: 'light2', c: '' });
+  S.party = [1, 2, 3];
+  S.gold = 4820; S.feathers = 3;
+  S.inv = ['sword2', 'robe2', 'boots2', 'bow2'];
+  S.prog = [[3, 3, 3, 2, 3, 3], [3, 2, 3, 3, 3, 3], [3, 3, 2, 0], [], []];
+  S.b = { treasury: 3, forge: 3, chapel: 2, yard: 2 };
+  S.treasuryT = Date.now() - 3 * 3600e3; S.yardT = Date.now();
+  S.gift = { i: 5, last: DAG }; S.streak = { n: 6, last: DAG, best: 6 };
+  S.days = [0, 1, 2, 3, 4, 5].map((d) => ST.addDays(DAG, -d)); S.sessions = 9; S.lastSeen = Date.now();
+  S.seen = { guide: 99, notis: 1, howto: 1 }; S.firstWin = true; S.offer = 0; S.nick = 'Bold Comet';
+  S.stats = { ...S.stats, wins: 34, bosses: 2, threeStar: 24, bursts: 11 };
+  S.daily = { day: DAG, list: [], prog: {}, done: [], bonus: true };   // inga uppgiftsrutor över segern
+  ST.persist();
+}
+
+async function tap(pg, name, wait = 400) {
+  const p = await pg.evaluate((nm) => { const { G, V } = window.__sh; const r = G.rects[nm]; if (!r) return null; const k = window.innerWidth / V.W; return { x: (r.x + r.w / 2) * k, y: (r.y + r.h / 2) * k }; }, name);
+  if (!p) throw new Error('saknar ruta ' + name);
+  await pg.mouse.click(p.x, p.y); await pg.waitForTimeout(wait);
+}
+const stang = (pg) => pg.evaluate(() => { const { G } = window.__sh; G.queue.length = 0; for (let i = 0; i < 5 && G.modal; i++) G.close(); });
+const lage = (pg) => pg.evaluate(() => { const { G, BT } = window.__sh; return { screen: G.screen, modal: G.modal, phase: BT.phase, menu: BT.menu, actor: BT.actor?.cls, over: BT.B?.over, rects: Object.keys(G.rects) }; });
+// vänta tills det är en hjältes tur i menyn
+async function minTur(pg) {
+  for (let i = 0; i < 120; i++) { const s = await lage(pg); if (s.modal || s.over) return s; if (s.phase === 'menu' && s.menu === 'main') return s; await pg.waitForTimeout(150); }
+  throw new Error('ingen tur');
+}
+
 for (const lang of SPRAK) for (const enh of ENHETER) {
   const E = ENHET[enh];
   const pg = await br.newPage({ viewport: { width: E.vp[0], height: E.vp[1] }, deviceScaleFactor: E.dpr });
   pg.on('pageerror', (e) => fel.push(`${lang} ${enh}: ${e.message}`));
   await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
   await pg.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
+  await pg.route('**/8bitcat.github.io/**', (r) => r.fulfill({ status: 404, body: '' }));
   await pg.route('**/dawnkeep.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"kod":"482915","vanner":[]}' }));
-  await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&dag=${DAG}${enh.startsWith('iphone') || IAP ? '&notch' : ''}`);
+  const url = `http://127.0.0.1:${PORT}/?lang=${lang}&dag=${DAG}${enh.startsWith('iphone') || IAP ? '&notch' : ''}`;
+  await pg.goto(url);
   await pg.waitForFunction(() => window.__sh?.ready, null, { timeout: 20000 });
-  const ev = (f, a) => pg.evaluate(f, a);
-  // en spelare en bit in: sex hjältar med utrustning, Dimskogen och Saltkusten öppna, sex dagar i rad, gåvan tagen
-  await ev((DAG) => {
-    const { S, ST, G } = window.__sh;
-    S.heroes = []; S.nextId = 1; S.parties = []; S.log = [];
-    const mk = (cls, lvl, name, skin, hair, gear) => { const h = ST.addHero(cls, lvl, name, { skin, hair }); h.seenLvl = lvl; h.xp = Math.floor(ST.xpNeed(lvl) * 0.6); Object.assign(h.gear, gear); h.done = lvl * 3; return h; };
-    mk('knight', 6, 'Sir Bramwell', 0, 1, { w: 'w1a', a: 'a1b', t: 't0b' });
-    mk('witch', 5, 'Mopsy', 1, 5, { w: 'w1b', a: 'a0a', t: 't1a' });
-    mk('thief', 5, 'Nettle', 2, 2, { w: 'w0c', a: 'a1a', t: 't0c' });
-    mk('archer', 4, 'Wren', 3, 0, { w: 'w1c', a: 'a0c', t: '' });
-    mk('priest', 3, 'Orla', 4, 4, { w: '', a: 'a2a', t: 't2a' });
-    mk('knight', 2, 'Tobin', 2, 3, { w: 'w0b', a: '', t: '' });
-    Object.assign(S, { gold: 1240, rep: 74, potions: 3, horses: 0, inv: ['t1b', 'w2a'], trophies: ['beast', 'ghost', 'sneak', 'sea', 'fetch'], up: { board: 1, stable: 1, yard: 1, infirmary: 0, barracks: 0 } });
-    Object.assign(S, { gift: { i: 5, last: DAG }, streak: { n: 6, last: DAG, best: 6, freeze: '' }, days: [DAG], sessions: 9, seen: { guide: 99 }, offer: 1, hardWin: true, nick: 'Merry Badger' });
-    S.stats = { quests: 23, great: 9, fails: 2, today: { d: DAG, n: 2 } };
-    S.board = { day: '', notes: [], refill: [] }; S.qn = 3;
-    ST.refreshBoard();
-    // två grupper ute: Dimskogen och Saltkusten
-    const qs = S.board.notes.slice().sort((a, b) => b.r - a.r);
-    const q1 = qs.find((q) => q.r === 2) || qs[0], q2 = qs.find((q) => q.r === 1 && q !== q1) || qs[1];
-    ST.send(q1, [4, 5, 6]);
-    S.parties[0].t1 = ST.now() + 47 * 60e3; S.parties[0].t0 = ST.now() - 30 * 60e3; void q2;
-    S.board.refill = []; ST.refreshBoard();
-    ST.persist(); G.go('guild');
-  }, DAG);
-  await pg.waitForTimeout(900);
+  await pg.evaluate(spelare, DAG);
+  await pg.goto(url);
+  await pg.waitForFunction(() => window.__sh?.ready, null, { timeout: 20000 });
+  await pg.waitForTimeout(600); await stang(pg);
   const mapp = IAP ? path.join(ROOT, 'app', 'store', 'iap') : path.join(ROOT, 'app', 'store', 'skarmbilder', lang);
   fs.mkdirSync(mapp, { recursive: true });
+  const ta = async (n) => { await pg.waitForTimeout(250); await pg.screenshot({ path: path.join(mapp, `${enh}-${n}.png`) }); };
   if (IAP) {
-    await ev(() => { const t = window.__sh; t.G.modal = null; t.G.go('shop'); });
-    await pg.waitForTimeout(900); await pg.screenshot({ path: path.join(mapp, 'granskning.jpg'), type: 'jpeg', quality: 92 });
-    console.log('✓ app/store/iap/granskning.jpg'); await pg.close(); continue;
+    await pg.evaluate(() => window.__sh.G.go('shop')); await pg.waitForTimeout(900);
+    const png = path.join(mapp, 'granskning.png'); await pg.screenshot({ path: png });
+    execFileSync('python', ['-c', `from PIL import Image\nImage.open(r'${png}').convert('RGB').save(r'${path.join(mapp, 'granskning.jpg')}', quality=92)`]);
+    fs.rmSync(png); console.log('✓ app/store/iap/granskning.jpg'); await pg.close(); continue;
   }
-  let n = 0;
-  const bild = async (vanta = 400) => { await pg.waitForTimeout(vanta); await pg.screenshot({ path: path.join(mapp, `${enh}-${++n}.png`) }); };
-  // 1. gillesalen
-  await bild(1500);
-  // 2. lappen: riddaren, häxan och tjuven valda mot ett svårare uppdrag
-  await ev(() => { const { S, G } = window.__sh; const q = S.board.notes.filter((x) => !x.chain).sort((a, b) => b.d * 10 + b.r - a.d * 10 - a.r)[0]; G.show('quest', { q, ids: [1, 2, 3], guest: null }); });
-  await bild(600);
-  // 3. kistan och berättelsen
-  await ev(() => { const { S, ST, G } = window.__sh; G.close(); const q = S.board.notes.find((x) => x.r === 1) || S.board.notes[0]; const p = { id: 'x1', q, heroes: [1, 2, 3], guest: null, t0: ST.now() - 6e5, t1: ST.now() - 1, res: 'great', seed: 4242 }; S.parties.push(p); G.openHome(p); });
-  await bild(3800);
-  // 4. kartan
-  await ev(() => { const { G, S } = window.__sh; G.modal = null; G.queue.length = 0; G.bark = null; G.go('map'); });
-  await bild(1200);
-  // 5. hjältarna
-  await ev(() => { const { G } = window.__sh; G.go('heroes'); });
-  await bild(700);
-  console.log(`✓ ${lang} ${enh}: ${n} bilder`);
+  // 3 borgen
+  await pg.evaluate(() => window.__sh.G.go('keep')); await pg.waitForTimeout(1400); await ta(3);
+  // 4 kartan (rulla så att den öppna regionen syns)
+  await pg.evaluate(() => window.__sh.G.go('map')); await pg.waitForTimeout(900); await ta(4);
+  // 5 riddaren med utrustning
+  await pg.evaluate(() => window.__sh.G.go('heroes')); await pg.waitForTimeout(500); await tap(pg, 'hero_row0', 700); await ta(5);
+  await stang(pg);
+  // striden: Törnskogens boss
+  await pg.evaluate(() => { const { G, ST } = window.__sh; G.go('keep'); G.show('prep', { q: ST.storyQuest(1, 5) }); }); await pg.waitForTimeout(600);
+  await tap(pg, 'go', 1200);
+  // 2 magikerns förmågor
+  let gjort2 = false, gjort1 = false;
+  for (let i = 0; i < 40 && !(gjort1 && gjort2); i++) {
+    const s = await minTur(pg); if (s.modal || s.over) break;
+    if (!gjort2 && s.actor === 'mage') {
+      await tap(pg, 'cmd_skills', 500); await ta(2); gjort2 = true;
+      const r = (await lage(pg)).rects.find((x) => /^skill_(firestorm|blizzard|thunder)$/.test(x)) || (await lage(pg)).rects.find((x) => /^skill_/.test(x));
+      await tap(pg, r, 300);
+      const t = (await lage(pg)).rects.find((x) => /^foe\d$/.test(x)); if (t && (await lage(pg)).menu === 'target') await tap(pg, t, 300);
+      continue;
+    }
+    if (!gjort1 && gjort2 && s.actor === 'knight') {
+      await pg.evaluate(() => { window.__sh.BT.actor.burst = 100; }); await pg.waitForTimeout(250);
+      await tap(pg, 'cmd_burst', 650); await ta(1); gjort1 = true; continue;
+    }
+    await tap(pg, 'cmd_attack', 250);
+    const t = (await lage(pg)).rects.find((x) => /^foe\d$/.test(x)); if (t) await tap(pg, t, 250);
+  }
+  // resten automatiskt, sedan 6 segern
+  await pg.evaluate(() => { const { BT } = window.__sh; BT.auto = true; BT.fast = true; });
+  for (let i = 0; i < 400; i++) { const s = await lage(pg); if (s.modal === 'result' || s.modal === 'defeat') break; await pg.waitForTimeout(200); }
+  const slut = await lage(pg);
+  if (slut.modal !== 'result') fel.push(`${lang} ${enh}: ingen seger (${slut.modal})`);
+  await pg.waitForTimeout(3200); await ta(6);
+  console.log(`✓ ${lang} ${enh}${gjort1 && gjort2 ? '' : ' (saknar ' + (gjort1 ? '' : 'burst ') + (gjort2 ? '' : 'förmågor') + ')'}`);
   await pg.close();
 }
 await br.close(); srv.close();
-console.log(fel.length ? fel.join('\n') : 'inga fel');
+if (fel.length) { console.log(fel.join('\n')); process.exit(1); }

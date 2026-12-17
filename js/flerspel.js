@@ -46,9 +46,9 @@ export function moreIcon(a) {
   return null;
 }
 export function openStore(g) { try { window.stats8?.h('flerspel_tryck'); } catch { /* ok */ } try { window.open(storeUrl(g.id), '_blank'); } catch { /* ok */ } }
-// «Bjud in»: delar appens riktiga App Store-länk, med gilleskoden i texten
+// «Bjud in»: delar appens riktiga App Store-länk, med borgkoden i texten
 export async function shareGame(kod) {
   if (!window.flerspel8) return 'avbruten';
-  const text = kod ? L(['Run an adventurers’ guild with me in Dawnkeep Heroes! Add my guild code {0} and we can borrow each other’s heroes.', 'Driv ett äventyrargille med mig i Dawnkeep Heroes! Lägg till min gilleskod {0}, så kan vi låna varandras hjältar.'], kod.slice(0, 3) + ' ' + kod.slice(3)) : L(['Run an adventurers’ guild with me in Dawnkeep Heroes!', 'Driv ett äventyrargille med mig i Dawnkeep Heroes!']);
+  const text = kod ? L(['Defend a keep with me in Dawnkeep Heroes! Add my keep code {0} and we can follow each other’s adventures.', 'Försvara en borg med mig i Dawnkeep Heroes! Lägg till min borgkod {0}, så kan vi följa varandras äventyr.'], kod.slice(0, 3) + ' ' + kod.slice(3)) : L(['Defend a keep with me in Dawnkeep Heroes!', 'Försvara en borg med mig i Dawnkeep Heroes!']);
   return window.flerspel8.dela({ id: APP_STORE_ID, titel: 'Dawnkeep Heroes', text });
 }
