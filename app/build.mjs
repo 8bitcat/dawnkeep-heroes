@@ -44,4 +44,4 @@ if (cdn.length) console.warn(`⚠ spelkoden hämtar från CDN (fungerar inte uta
 
 const antal = (function n(d) { let k = 0; for (const e of fs.readdirSync(d, { withFileTypes: true })) k += e.isDirectory() ? n(path.join(d, e.name)) : 1; return k; })(WWW);
 const ver = fs.readFileSync(path.join(ROOT, 'js', 'config.js'), 'utf8').match(/VERSION = '([^']+)'/)?.[1];
-console.log(`✓ app/www byggd${OTA ? ' (självuppdatering, utan Sonniss-ljud)' : ''}: ${antal} filer, spelversion ${ver}`);
+console.log(`✓ app/www byggd: ${antal} filer, spelversion ${ver}`);
