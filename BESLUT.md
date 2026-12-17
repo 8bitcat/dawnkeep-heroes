@@ -16,3 +16,4 @@
 - 2026-12-17 Fem köp (G3: $0.99 och $19.99 finns): Dawn Feathers $0.99 (förbrukning), Starter Pack $1.99 (G2), Sunlancer Aurelia $2.99, Royal Treasury $4.99 (Populärast), Dawn Crown $19.99 (Bäst värde).
 - 2026-12-17 Identitet: bundle io.eightbitcat.dawnkeep, server dawnkeep.8bitcat.io, GitHub 8bitcat/dawnkeep-heroes (Pages för integritet, support och självuppdatering), statistiknamn `dawnkeep`, sparnycklar `dawnkeep.*`.
 - 2026-12-17 Stående läge, iPhone och iPad, 15 språk (en sv de fr es it pt nl da nb fi pl tr id ms) som Bramblegate.
+- 2026-12-17 Ljudet tas ur ljudbiblioteket, bara CC0 (tools/ljud.py, audio/CREDITS.md): 33 effekter och 8 musikslingor (borgen: The Old Tower Inn, strid: Fast Fight, boss: Boss Battle #2, regionerna: JRPG Pack/Bard's Tale/Creepy). Ingen GPU-kö behövs; Bramblegates miljölager och Sonniss-hanteringen är borttagna.

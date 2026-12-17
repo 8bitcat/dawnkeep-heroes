@@ -1,0 +1,45 @@
+# Ljud i Dawnkeep Heroes
+
+Allt är CC0 1.0 (public domain) ur 8bitcats ljudbibliotek. Erkännande krävs inte, men tack ändå:
+
+- `music/keep.m4a`: Medieval: The Old Tower Inn – Loop_The_Old_Tower_Inn.wav, RandomMind (OpenGameArt.org) https://opengameart.org/content/medieval-the-old-tower-inn
+- `music/battle.m4a`: Fast fight / battle music (looped) – fight_looped.wav, XCVG (OpenGameArt.org) https://opengameart.org/content/fast-fight-battle-music-looped
+- `music/boss.m4a`: Boss Battle #2 [Symphonic Metal] – boss_battle_#2_metal_loop.wav, nene (OpenGameArt.org) https://opengameart.org/content/boss-battle-2-symphonic-metal
+- `music/meadow.m4a`: JRPG Pack 1 Exploration – Exploration1 - Grasslands.ogg, SubspaceAudio (OpenGameArt.org) https://opengameart.org/content/jrpg-pack-1-exploration
+- `music/forest.m4a`: Medieval: The Bard's Tale – Loop_The_Bards_Tale.wav, RandomMind (OpenGameArt.org) https://opengameart.org/content/medieval-the-bards-tale
+- `music/crypt.m4a`: Creepy – CrEEP.ogg, TokyoGeisha (OpenGameArt.org) https://opengameart.org/content/creepy
+- `music/ember.m4a`: JRPG Pack 1 Exploration – Exploration3 - Tha'el Mines.ogg, SubspaceAudio (OpenGameArt.org) https://opengameart.org/content/jrpg-pack-1-exploration
+- `music/dusk.m4a`: JRPG Pack 1 Exploration – Exploration4 - Prairie Nights.ogg, SubspaceAudio (OpenGameArt.org) https://opengameart.org/content/jrpg-pack-1-exploration
+- `sfx/tap.m4a`: ui-audio/click3, Kenney Vleugels (kenney.nl) (Kenney (kenney.nl)) https://kenney.nl/assets/ui-audio
+- `sfx/oppna.m4a`: interface-sounds/open_002, Kenney Vleugels (kenney.nl) (Kenney (kenney.nl)) https://kenney.nl/assets/interface-sounds
+- `sfx/stang.m4a`: interface-sounds/close_002, Kenney Vleugels (kenney.nl) (Kenney (kenney.nl)) https://kenney.nl/assets/interface-sounds
+- `sfx/coins.m4a`: rpg-audio/handleCoins2, Kenney Vleugels (kenney.nl) (Kenney (kenney.nl)) https://kenney.nl/assets/rpg-audio
+- `sfx/equip.m4a`: rpg-audio/clothBelt, Kenney Vleugels (kenney.nl) (Kenney (kenney.nl)) https://kenney.nl/assets/rpg-audio
+- `sfx/levelup.m4a`: music-jingles/jingles_PIZZI03, Kenney Vleugels (kenney.nl) (Kenney (kenney.nl)) https://kenney.nl/assets/music-jingles
+- `sfx/victory.m4a`: Cozy Puzzle Jingle & Result – Cozy Puzzle Clear (Jingle).ogg, MintoDog (OpenGameArt.org) https://opengameart.org/content/cozy-puzzle-jingle-result
+- `sfx/defeat.m4a`: Cozy Puzzle Jingle & Result – Cozy Puzzle Failure (Jingle).ogg, MintoDog (OpenGameArt.org) https://opengameart.org/content/cozy-puzzle-jingle-result
+- `sfx/heal.m4a`: cartoon_wink_magic_sparkle.wav, MLaudio (freesound.org) https://freesound.org/people/MLaudio/sounds/511485/
+- `sfx/revive.m4a`: Magic Spell SFX – magical_3.ogg, JaggedStone (OpenGameArt.org) https://opengameart.org/content/magic-spell-sfx
+- `sfx/buff.m4a`: Magic Spell SFX – magical_5.ogg, JaggedStone (OpenGameArt.org) https://opengameart.org/content/magic-spell-sfx
+- `sfx/debuff.m4a`: Magic Spell SFX – magical_2.ogg, JaggedStone (OpenGameArt.org) https://opengameart.org/content/magic-spell-sfx
+- `sfx/your_turn.m4a`: Interface Sounds – confirmation_001.ogg, Kenney (OpenGameArt.org) https://opengameart.org/content/interface-sounds
+- `sfx/wave.m4a`: 80 CC0 RPG SFX – creature_roar_01.ogg, rubberduck (OpenGameArt.org) https://opengameart.org/content/80-cc0-rpg-sfx
+- `sfx/potion.m4a`: 202 More Sound Effects – Drink_01.wav, OwlishMedia (OpenGameArt.org) https://opengameart.org/content/202-more-sound-effects
+- `sfx/poison.m4a`: 80 CC0 RPG SFX – creature_slime_01.ogg, rubberduck (OpenGameArt.org) https://opengameart.org/content/80-cc0-rpg-sfx
+- `sfx/guard.m4a`: impact-sounds/impactPlate_medium_000, Kenney Vleugels (kenney.nl) (Kenney (kenney.nl)) https://kenney.nl/assets/impact-sounds
+- `sfx/charge.m4a`: Dark Ambiences – ambience-2.wav, Ogrebane (OpenGameArt.org) https://opengameart.org/content/dark-ambiences
+- `sfx/burst.m4a`: Magic Spell SFX – magical_4.ogg, JaggedStone (OpenGameArt.org) https://opengameart.org/content/magic-spell-sfx
+- `sfx/battle_start.m4a`: rpg-audio/drawKnife1, Kenney Vleugels (kenney.nl) (Kenney (kenney.nl)) https://kenney.nl/assets/rpg-audio
+- `sfx/hit_weak.m4a`: impact-sounds/impactPunch_heavy_000, Kenney Vleugels (kenney.nl) (Kenney (kenney.nl)) https://kenney.nl/assets/impact-sounds
+- `sfx/hit_crit.m4a`: impact-sounds/impactMetal_heavy_000, Kenney Vleugels (kenney.nl) (Kenney (kenney.nl)) https://kenney.nl/assets/impact-sounds
+- `sfx/slash.m4a`: 80 CC0 RPG SFX – blade_01.ogg, rubberduck (OpenGameArt.org) https://opengameart.org/content/80-cc0-rpg-sfx
+- `sfx/claw.m4a`: rpg-audio/knifeSlice, Kenney Vleugels (kenney.nl) (Kenney (kenney.nl)) https://kenney.nl/assets/rpg-audio
+- `sfx/punch.m4a`: impact-sounds/impactPunch_medium_000, Kenney Vleugels (kenney.nl) (Kenney (kenney.nl)) https://kenney.nl/assets/impact-sounds
+- `sfx/arrow.m4a`: rpg-audio/knifeSlice2, Kenney Vleugels (kenney.nl) (Kenney (kenney.nl)) https://kenney.nl/assets/rpg-audio
+- `sfx/fire.m4a`: Magic Spell SFX – magical_1_0.ogg, JaggedStone (OpenGameArt.org) https://opengameart.org/content/magic-spell-sfx
+- `sfx/frost.m4a`: impact-sounds/impactGlass_medium_000, Kenney Vleugels (kenney.nl) (Kenney (kenney.nl)) https://kenney.nl/assets/impact-sounds
+- `sfx/spark.m4a`: digital-audio/zap1, Kenney Vleugels (kenney.nl) (Kenney (kenney.nl)) https://kenney.nl/assets/digital-audio
+- `sfx/holy.m4a`: 100 CC0 SFX – bell_02.ogg, rubberduck (OpenGameArt.org) https://opengameart.org/content/100-cc0-sfx
+- `sfx/dark.m4a`: Magic Spell SFX – magical_7_0.ogg, JaggedStone (OpenGameArt.org) https://opengameart.org/content/magic-spell-sfx
+- `sfx/ko.m4a`: 80 CC0 RPG SFX – creature_die_01.ogg, rubberduck (OpenGameArt.org) https://opengameart.org/content/80-cc0-rpg-sfx
+- `sfx/ko_hero.m4a`: impact-sounds/impactSoft_heavy_000, Kenney Vleugels (kenney.nl) (Kenney (kenney.nl)) https://kenney.nl/assets/impact-sounds
