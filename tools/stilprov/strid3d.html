@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dawnkeep – strid i 3D med Blender-modeller</title>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<style>
+html,body{margin:0;height:100%;background:#1c1430;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff8ec;text-shadow:0 1px 2px #000a}
+.top{position:absolute;top:58px;right:12px;width:190px;text-align:right}
+.top b{font-size:15px}
+.bar{height:6px;border-radius:3px;background:#2a1c2ecc;border:1px solid #fff8ec55;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%}
+.dmg{position:absolute;font:900 34px/1 system-ui;color:#ffd060;-webkit-text-stroke:1.6px #3a2416;text-shadow:0 3px 0 #3a241688;transform:translate(-50%,-50%);opacity:0}
+.panel{position:absolute;left:8px;right:8px;bottom:34px;display:flex;gap:8px;align-items:flex-end}
+.cmd{display:flex;flex-direction:column;gap:6px;width:122px}
+.cmd div{background:linear-gradient(#4a6ab8,#2e4884);border:1.5px solid #b8d8ff;border-radius:14px;padding:8px 12px;font:700 14px system-ui}
+.cmd div.on{background:linear-gradient(#f6d050,#d89a30);color:#3a2416;text-shadow:none;border-color:#fff4dc}
+.party{flex:1;background:#2a1c2ee0;border:1.5px solid #d8a03088;border-radius:14px;padding:6px 10px}
+.row{display:grid;grid-template-columns:1fr auto;align-items:center;padding:4px 0}
+.row b{font-size:13px}.row span{font:700 13px system-ui;color:#c8f0a0}
+.row .bar{grid-column:1/3;height:5px;margin-top:2px}
+.row .atb{grid-column:1/3;height:4px;margin-top:2px;background:#2a1c2e;border:none}
+.row.akt b{color:#ffd060}
+.lbl{position:absolute;left:12px;bottom:230px;background:#2a1c2ee0;border-left:3px solid #ffd060;padding:6px 12px;border-radius:0 10px 10px 0;opacity:0}
+.lbl b{display:block;font-size:14px}.lbl small{color:#ffd060;font-weight:700;letter-spacing:1px;font-size:10px}
+@media (orientation:landscape){
+.top{top:12px;right:16px;width:200px}.top b{font-size:13px}
+.panel{left:14px;right:14px;bottom:12px;justify-content:space-between}
+.cmd{width:108px;gap:4px}.cmd div{padding:4px 10px;font-size:11px;border-radius:10px}
+.party{flex:0 0 230px;padding:3px 9px;border-radius:10px}.row{padding:1px 0}.row b,.row span{font-size:11px}.row .bar{height:4px}.row .atb{height:3px}
+.lbl{left:50%;transform:translateX(-50%);top:14px;bottom:auto;border-left:none;border-bottom:3px solid #ffd060;border-radius:10px;text-align:center}
+.dmg{font-size:28px}
+}
+</style></head>
+<body>
+<div id="hud">
+<div class="top"><b>Törnling</b><div class="bar"><i id="mhp" style="width:100%;background:linear-gradient(90deg,#c23e3a,#ff9a84)"></i></div><div id="mhpt" style="font:700 11px system-ui;margin-top:2px;color:#ffd060">130 / 130</div></div>
+<div class="lbl" id="lbl"><small>ROWAN</small><b>Kraftslag</b></div>
+<div class="dmg" id="d1">82</div>
+<div class="panel">
+ <div class="cmd"><div class="on">⚔ Anfall</div><div>✦ Förmågor</div><div>🧪 Saker</div><div>⛨ Försvar</div></div>
+ <div class="party">
+  <div class="row akt"><b>Rowan</b><span>118</span><div class="bar"><i style="width:82%;background:#86c04a"></i></div><div class="bar atb"><i id="atb" style="width:100%;background:#f6d050"></i></div></div>
+  <div class="row"><b>Mira</b><span>44</span><div class="bar"><i style="width:46%;background:#f6d050"></i></div><div class="bar atb"><i style="width:55%;background:#5a90dc"></i></div></div>
+  <div class="row"><b>Pell</b><span>61</span><div class="bar"><i style="width:71%;background:#86c04a"></i></div><div class="bar atb"><i style="width:30%;background:#5a90dc"></i></div></div>
+ </div>
+</div>
+</div>
+<script type="module">
+// Stridsprov med Blender-modellerna. window.steg(t) ritar bilden vid tiden t (sekunder), deterministiskt.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+const q = new URLSearchParams(location.search), STIL = q.get('stil') || 'toon';
+const W = innerWidth, H = innerHeight, BRED = W > H;
+const ren = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+ren.setPixelRatio(devicePixelRatio); ren.setSize(W, H); ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap;
+ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.0;
+document.body.prepend(ren.domElement);
+const scene = new THREE.Scene();
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+// himmel
+const sky = document.createElement('canvas'); sky.width = 512; sky.height = 512; const sg = sky.getContext('2d');
+const gr = sg.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#3a6cc8'); gr.addColorStop(0.55, '#86b4e8'); gr.addColorStop(1, '#f0e0d0'); sg.fillStyle = gr; sg.fillRect(0, 0, 512, 512);
+for (let i = 0; i < 26; i++) { const x = rnd() * 512, y = 120 + rnd() * 200, r = 18 + rnd() * 40; const cg = sg.createRadialGradient(x, y, 0, x, y, r); cg.addColorStop(0, '#ffffffd0'); cg.addColorStop(1, '#ffffff00'); sg.fillStyle = cg; sg.beginPath(); sg.ellipse(x, y, r * 2.2, r * 0.7, 0, 0, 7); sg.fill(); }
+const skyT = new THREE.CanvasTexture(sky); skyT.colorSpace = THREE.SRGBColorSpace; scene.background = skyT;
+scene.fog = new THREE.Fog('#c8d8ec', 18, 60);
+const cam = new THREE.PerspectiveCamera(BRED ? 36 : 52, W / H, 0.1, 200);
+scene.add(new THREE.HemisphereLight('#fff4e0', '#4a6a3a', 1.0));
+const sun = new THREE.DirectionalLight('#fff0d0', 2.6); sun.position.set(-7, 12, -3); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, far: 40 }); sun.shadow.bias = -0.0004; scene.add(sun);
+const rim = new THREE.DirectionalLight('#a8c8ff', 1.6); rim.position.set(4, 4, 8); scene.add(rim);
+// mark
+const tx = document.createElement('canvas'); tx.width = tx.height = 512; const tg = tx.getContext('2d');
+tg.fillStyle = '#5e9a3a'; tg.fillRect(0, 0, 512, 512);
+for (let i = 0; i < 70; i++) { const x = rnd() * 512, y = rnd() * 512, r = 20 + rnd() * 60; const c = tg.createRadialGradient(x, y, 0, x, y, r); c.addColorStop(0, rnd() < 0.3 ? '#9a8452aa' : '#467e32aa'); c.addColorStop(1, '#0000'); tg.fillStyle = c; tg.fillRect(x - r, y - r, r * 2, r * 2); }
+for (let i = 0; i < 9000; i++) { const x = rnd() * 512, y = rnd() * 512, l = 3 + rnd() * 6; tg.strokeStyle = ['#7cb446', '#467e32', '#9cc858', '#56903a', '#34642c'][i % 5]; tg.beginPath(); tg.moveTo(x, y); tg.lineTo(x + (rnd() - 0.5) * 3, y - l); tg.stroke(); }
+const gT = new THREE.CanvasTexture(tx); gT.wrapS = gT.wrapT = THREE.RepeatWrapping; gT.repeat.set(14, 14); gT.colorSpace = THREE.SRGBColorSpace; gT.anisotropy = 8;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ map: gT, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+{ const blade = new THREE.ConeGeometry(0.03, 0.34, 3); blade.translate(0, 0.17, 0);
+  const N = 5000, im = new THREE.InstancedMesh(blade, new THREE.MeshStandardMaterial({ color: '#fff', roughness: 1 }), N); const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3(), C = new THREE.Color();
+  for (let i = 0; i < N; i++) { const x = (rnd() - 0.5) * 16, z = -7 + rnd() * 11; if (Math.abs(x - 0.5) < 1.2 && z > -2 && z < 3) { i--; continue; } E.set((rnd() - 0.5) * 0.5, rnd() * 6, (rnd() - 0.5) * 0.5); Q.setFromEuler(E); const s = 0.6 + rnd() * 0.9; S.set(s, s * (0.7 + rnd() * 0.8), s); P.set(x, 0, z); M.compose(P, Q, S); im.setMatrixAt(i, M); im.setColorAt(i, C.set(['#7cb446', '#5e9a3a', '#9cc858', '#467e32'][i % 4])); }
+  im.receiveShadow = true; scene.add(im); }
+function rock(x, y, z, sx, sy, sz, col) {
+  const geo = new THREE.IcosahedronGeometry(1, 2); const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(p, i); const n = 1 + Math.sin(v.x * 5.1 + v.y * 3.3) * 0.12 + Math.sin(v.z * 7.7 - v.y * 4.1) * 0.08; v.multiplyScalar(n); p.setXYZ(i, v.x, v.y, v.z); }
+  geo.computeVertexNormals(); const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: col, flatShading: true, roughness: 0.9 })); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = m.receiveShadow = true; scene.add(m);
+}
+rock(-14, 2, -24, 9, 7, 5, '#9a8a78'); rock(-3, 1.5, -30, 8, 8, 5, '#a89480'); rock(10, 2, -26, 10, 6, 5, '#9a8a78'); rock(20, 1, -20, 6, 9, 5, '#8c7c6a');
+for (let i = 0; i < 7; i++) { const s = 0.2 + rnd() * 0.4; rock(-6 + rnd() * 12, 0, -6 + rnd() * 4, s, s * 0.7, s, '#a8a094'); }
+const tree = (x, z, s) => { const g = new THREE.Group(); const t = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.32, 2, 7), new THREE.MeshStandardMaterial({ color: '#7a5030' })); t.position.y = 1; g.add(t);
+  [[0, 2.6, 0, 1.3], [0.7, 2.3, 0.3, 0.9], [-0.6, 2.4, -0.2, 1], [0.1, 3.3, 0, 0.85]].forEach(([a, b, c, r], k) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), new THREE.MeshStandardMaterial({ color: k % 2 ? '#5ea43e' : '#4c8a36', flatShading: true })); m.position.set(a, b, c); m.castShadow = true; g.add(m); });
+  g.position.set(x, 0, z); g.scale.setScalar(s); scene.add(g); };
+[[-9, -10, 1.4], [-6, -15, 1.2], [7, -13, 1.5], [11, -8, 1.3], [14, -14, 1.6]].forEach((a) => tree(...a));
+// toon + kontur på figurerna
+const ramp = new THREE.DataTexture(new Uint8Array([110, 110, 110, 255, 190, 190, 190, 255, 255, 255, 255, 255]), 3, 1); ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
+const lineMat = (w) => { const m = new THREE.MeshBasicMaterial({ color: '#1e1424', side: THREE.BackSide });
+  m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>\n#ifdef USE_SKINNING\n transformed += normalize(objectNormal) * ${w.toFixed(4)};\n#else\n transformed += normalize(normal) * ${w.toFixed(4)};\n#endif`); }; return m; };
+function styla(root) {
+  const add = [];
+  root.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const s = o.material;
+    if (STIL === 'toon') { o.material = new THREE.MeshToonMaterial({ color: s.color.clone().multiplyScalar(s.metalness > 0.5 ? 1.15 : 1), gradientMap: ramp, emissive: s.emissive, emissiveIntensity: s.emissiveIntensity || 1 });
+      if (s.emissive.getHex() === 0 && !/^d_/.test(o.name)) add.push(o); } });
+  for (const o of add) { const l = o.clone(); l.material = lineMat(0.009 / Math.max(o.scale.x, 0.3)); l.castShadow = false;
+    if (o.isSkinnedMesh) { o.parent.add(l); l.position.copy(o.position); l.quaternion.copy(o.quaternion); l.scale.copy(o.scale); } else { o.add(l); l.position.set(0, 0, 0); l.rotation.set(0, 0, 0); l.scale.set(1, 1, 1); } }
+}
+const comp = new EffectComposer(ren); comp.addPass(new RenderPass(scene, cam));
+comp.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.6, 0.45, 0.9)); comp.addPass(new OutputPass());
+const loader = new GLTFLoader();
+async function figur(fil, x, z, ry, s = 1) {
+  const g = await loader.loadAsync(`./modeller/${fil}.glb`); styla(g.scene); g.scene.position.set(x, 0, z); g.scene.rotation.y = ry; g.scene.scale.setScalar(s); scene.add(g.scene);
+  const mixer = new THREE.AnimationMixer(g.scene), A = Object.fromEntries(g.animations.map((a) => { const act = mixer.clipAction(a); return [a.name, act]; }));
+  return { root: g.scene, mixer, A, home: new THREE.Vector3(x, 0, z), clips: Object.fromEntries(g.animations.map((a) => [a.name, a])) };
+}
+const ROW = await figur('rowan', 0.9, 2.2, Math.PI + 0.12, 1);
+const T1 = await figur('tornling', -0.3, -1.3, 0.35, 1.4);
+const T2 = await figur('tornling', -2.6, -3.2, 0.6, 1.25);
+// sätter en figur i ett klipp vid tiden tc (sekunder in i klippet)
+function satt(f, clip, tc) { f.mixer.stopAllAction(); const c = f.clips[clip], a = f.A[clip]; a.reset(); a.play(); f.mixer.setTime(clip === 'idle' ? ((tc % c.duration) + c.duration) % c.duration : Math.min(Math.max(tc, 0), c.duration - 1e-3)); }
+// svärdsspetsen: längsta axeln i svärdets geometri
+const svard = ROW.root.getObjectByName('svard'), bb = new THREE.Box3();
+svard.traverse((o) => { if (o.isMesh) { o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox.clone(); if (o !== svard) b.applyMatrix4(o.matrix); bb.union(b); } });
+const dims = bb.max.clone().sub(bb.min), ax = dims.x > dims.y ? (dims.x > dims.z ? 'x' : 'z') : (dims.y > dims.z ? 'y' : 'z');
+const pA = new THREE.Vector3(), pB = new THREE.Vector3(); pA[ax] = Math.abs(bb.max[ax]) > Math.abs(bb.min[ax]) ? bb.max[ax] : bb.min[ax]; pB[ax] = pA[ax] * 0.12;
+// ljusspår efter svärdet
+const NT = 14, trailGeo = new THREE.BufferGeometry(), tpos = new Float32Array(NT * 2 * 3), tcol = new Float32Array(NT * 2 * 4);
+trailGeo.setAttribute('position', new THREE.BufferAttribute(tpos, 3)); trailGeo.setAttribute('color', new THREE.BufferAttribute(tcol, 4));
+const idx = []; for (let i = 0; i < NT - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } trailGeo.setIndex(idx);
+const trail = new THREE.Mesh(trailGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }));
+trail.frustumCulled = false; scene.add(trail);
+// gnistor och blixt
+const sp = document.createElement('canvas'); sp.width = sp.height = 128; const spg = sp.getContext('2d'); const rg = spg.createRadialGradient(64, 64, 0, 64, 64, 64); rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.25, '#fff0a0'); rg.addColorStop(0.6, '#ffb04088'); rg.addColorStop(1, '#ff800000'); spg.fillStyle = rg; spg.fillRect(0, 0, 128, 128);
+for (let i = 0; i < 12; i++) { spg.save(); spg.translate(64, 64); spg.rotate(i * 0.52); spg.fillStyle = '#ffffffcc'; spg.beginPath(); spg.moveTo(0, -3); spg.lineTo(62, 0); spg.lineTo(0, 3); spg.fill(); spg.restore(); }
+const spMat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(sp), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
+const flash = new THREE.Sprite(spMat.clone()); scene.add(flash);
+const sparks = []; for (let i = 0; i < 40; i++) { const s = new THREE.Sprite(spMat.clone()); s.userData.v = new THREE.Vector3((rnd() - 0.5) * 5, 1 + rnd() * 4, (rnd() - 0.2) * 4); s.userData.s = 0.05 + rnd() * 0.12; scene.add(s); sparks.push(s); }
+const ring = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.75, 48), new THREE.MeshBasicMaterial({ color: '#fff0a0', transparent: true, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })); scene.add(ring);
+// tidslinje (s): 0–0.5 vila, 0.5–0.9 rusar fram, 0.9 hugget börjar, träff vid 0.9+14/30, 2.2–2.6 tillbaka
+const TA = 0.9, HIT = TA + 14 / 30, ease = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+const target = T1.home.clone().add(new THREE.Vector3(0.7, 0, 1.05));
+const hitPos = new THREE.Vector3(-0.05, 1.3, -0.85);
+function steg(t) {
+  // Rowan: rusar fram, hugger, går tillbaka
+  const go = ease((t - 0.5) / 0.4) - ease((t - 2.2) / 0.45);
+  ROW.root.position.lerpVectors(ROW.home, target, go);
+  // svärdsspårets historik: posa bakåt i tiden
+  const hist = [];
+  for (let k = NT - 1; k >= 0; k--) {
+    const tk = t - k * 0.018;
+    if (tk >= TA) satt(ROW, 'attack', tk - TA); else satt(ROW, 'idle', tk);
+    ROW.root.updateMatrixWorld(true);
+    hist.push([svard.localToWorld(pA.clone()), svard.localToWorld(pB.clone()), tk]);
+  }
+  const on = t > TA + 0.3 && t < TA + 0.9;
+  hist.forEach(([a, b, tk], i) => { const f = i / (NT - 1), al = on && tk > TA + 0.3 ? f * f * 0.65 : 0;
+    tpos.set([a.x, a.y, a.z], i * 6); tpos.set([b.x, b.y, b.z], i * 6 + 3);
+    tcol.set([1.5, 1.3, 0.7, al], i * 8); tcol.set([0.4, 0.8, 1.4, al * 0.15], i * 8 + 4); });
+  trailGeo.attributes.position.needsUpdate = true; trailGeo.attributes.color.needsUpdate = true;
+  // törnlingarna
+  if (t >= HIT && t < HIT + 0.55) satt(T1, 'hit', t - HIT); else satt(T1, 'idle', t + 0.4);
+  satt(T2, 'idle', t + 1.1);
+  const knock = t > HIT ? Math.exp(-(t - HIT) * 6) * 0.25 : 0;
+  T1.root.position.set(T1.home.x - knock * 0.5, 0, T1.home.z - knock);
+  // träffeffekter
+  const dt = t - HIT;
+  flash.visible = dt > 0 && dt < 0.25; flash.position.copy(hitPos); flash.scale.setScalar(0.6 + dt * 12); flash.material.opacity = 1 - dt * 4;
+  for (const s of sparks) { s.visible = dt > 0 && dt < 0.7; const v = s.userData.v; s.position.set(hitPos.x + v.x * dt, hitPos.y + v.y * dt - 4.9 * dt * dt, hitPos.z + v.z * dt); s.scale.setScalar(s.userData.s * (1 - dt * 1.2)); }
+  ring.visible = dt > 0 && dt < 0.35; ring.position.copy(hitPos); ring.lookAt(cam.position); ring.scale.setScalar(0.4 + dt * 5); ring.material.opacity = 1 - dt / 0.35;
+  // kamera: bakom Rowan, glider in under anfallet, skakar vid träffen
+  const zoom = ease((t - 0.5) / 0.5) - ease((t - 2.0) / 0.6);
+  const shake = dt > 0 && dt < 0.3 ? (1 - dt / 0.3) * 0.08 : 0;
+  if (BRED) { const A = new THREE.Vector3(3.0, 3.6, 8.6), Bp = new THREE.Vector3(-3.6, 1.9, 2.4), LA = new THREE.Vector3(0.2, 1.2, -1.2), LB = new THREE.Vector3(0.1, 1.15, -0.8);
+    cam.position.lerpVectors(A, Bp, zoom); cam.position.x += Math.sin(t * 90) * shake; cam.position.y += Math.cos(t * 77) * shake; cam.lookAt(new THREE.Vector3().lerpVectors(LA, LB, zoom)); }
+  else { const A = new THREE.Vector3(2.2, 5.2, 10.5), Bp = new THREE.Vector3(-3.4, 2.2, 2.6), LA = new THREE.Vector3(0.1, 0.9, -1.6), LB = new THREE.Vector3(0.1, 1.15, -0.8);
+    cam.position.lerpVectors(A, Bp, zoom); cam.position.x += Math.sin(t * 90) * shake; cam.position.y += Math.cos(t * 77) * shake; cam.lookAt(new THREE.Vector3().lerpVectors(LA, LB, zoom)); }
+  // HUD
+  const lbl = document.getElementById('lbl'); lbl.style.opacity = t > 0.4 && t < 2.4 ? 1 : 0;
+  const d1 = document.getElementById('d1'); const dd = t - HIT;
+  if (dd > 0 && dd < 1.4) { const v = T1.root.position.clone(); v.y += 2.3; v.project(cam); const sc = dd < 0.12 ? 0.4 + dd / 0.12 * 1.0 : dd < 0.25 ? 1.4 - (dd - 0.12) / 0.13 * 0.4 : 1;
+    d1.style.left = ((v.x + 1) / 2 * W + 30) + 'px'; d1.style.top = ((1 - v.y) / 2 * H - dd * 30) + 'px'; d1.style.opacity = dd > 1.0 ? 1 - (dd - 1.0) / 0.4 : 1; d1.style.transform = `translate(-50%,-50%) scale(${sc})`; } else d1.style.opacity = 0;
+  const hp = t > HIT + 0.1 ? 48 : 130; document.getElementById('mhp').style.width = (hp / 1.3) + '%'; document.getElementById('mhpt').textContent = `${hp} / 130`;
+  document.getElementById('atb').style.width = t > TA ? '0%' : '100%';
+  comp.render();
+}
+window.steg = steg; window.HIT = HIT; window.klar = true;
+steg(0);
+</script>
+</body></html>
