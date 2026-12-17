@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { startServer } from './serve.mjs';
 
 const lang = process.argv[2] || 'sv', W = +(process.argv[3] || 390), H = +(process.argv[4] || 844);
-const OUT = new URL(`../shots/spela-${lang}-${W}-${Date.now() % 100000}/`, import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1');
+const OUT = new URL(`../shots/spela-${lang}-${W}-${Date.now() % 100000}/`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 console.log('bilder:', OUT);
 fs.mkdirSync(OUT, { recursive: true });
 const port = 8990 + Math.floor(Math.random() * 9);

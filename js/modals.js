@@ -68,7 +68,7 @@ M.prep = (c) => {
       text(c, fit(h.name, sw - 8, 0.8, true), px + sw / 2, y + 41, { align: 'c', color: PAL.ink, scale: 0.8, bold: true });
       text(c, lvLabel(h.lvl), px + sw - 6, y + 3, { align: 'r', color: h.lvl < q.lvl - 1 ? PAL.rod2 : PAL.ink2, scale: 0.75, bold: true });
     } else icon(c, 'plus', px + sw / 2 - 8, y + 18);
-    hit(px + 2, y, sw - 4, 52, () => G.show('pick', { slot: k, back: G.mdata }));
+    G.rects['party_' + k] = { x: px + 2, y, w: sw - 4, h: 52 }; hit(px + 2, y, sw - 4, 52, () => { const back = G.mdata; G.close(); G.show('pick', { slot: k, back }); });
   }
   y += 56;
   const weak = S.party.map(heroById).filter(Boolean).some((h) => h.lvl < q.lvl - 1);
@@ -151,7 +151,7 @@ M.hero = (c) => {
     text(c, fit(id ? fullItemName(id) : L(['Empty', 'Tom']), r.w - 70, 0.95, true), r.x + 32, y + 15, { color: id ? PAL.ink : PAL.pap4, bold: true, scale: 0.95 });
     if (bestFor(h, sl)) icon(c, 'up', r.x + r.w - 32, y + 8, { size: 12 });
     icon(c, 'back', r.x + r.w - 16, y + 8, { size: 12, alpha: 0.4 });
-    hit(r.x, y, r.w, 30, () => G.show('gear', { id: h.id, slot: sl }));
+    G.rects['slot_' + sl] = { x: r.x, y, w: r.w, h: 30 }; hit(r.x, y, r.w, 30, () => { G.close(); G.show('gear', { id: h.id, slot: sl }); });
     y += 33;
   });
   y += 6;
@@ -407,7 +407,7 @@ M.more = (c) => {
     [musicOn() ? L(['Music: on', 'Musik: på']) : L(['Music: off', 'Musik: av']), 'music', () => setMusic(!musicOn()), 'teal'],
     [soundOn() ? L(['Sounds: on', 'Ljud: på']) : L(['Sounds: off', 'Ljud: av']), 'sound', () => setSfx(!soundOn()), 'teal'],
     [notisOn() ? L(['Notifications: on', 'Notiser: på']) : L(['Notifications: off', 'Notiser: av']), 'bell', () => setNotis(!notisOn()), 'teal'],
-    [`${L(['Language', 'Språk'])}: ${langName(LANG)}`, 'globe', () => G.show('lang'), 'teal'],
+    [`${L(['Language', 'Språk'])}: ${langName(LANG)}`, 'globe', () => { G.close(); G.show('lang'); }, 'teal'],
     [L(['How to play', 'Så spelar du']), 'book', () => { G.guideStep = 0; G.close(); G.show('howto'); }, 'pap'],
     [L(['Play the guide again', 'Spela guiden igen']), 'play', () => { S.seen.guide = 0; persist(); G.close(); G.go('keep'); }, 'pap'],
     [L(['More games from 8bitcat', 'Fler spel från 8bitcat']), 'star', () => { G.close(); G.show('flerspel'); }, 'pap'],
