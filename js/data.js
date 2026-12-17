@@ -1,274 +1,242 @@
-// Spelets innehåll: hjälteklasser, områden, uppdrag, utrustning, berättelser, gåvor och gillets uppgraderingar.
-// All text är par [engelska, svenska]; övriga språk i js/i18n/<id>.js med engelskan som nyckel.
+// Spelets innehåll i Dawnkeep Heroes: klasser och förmågor, monster, områden och berättelseuppdrag, utrustning,
+// borgens byggnader, dagens gåvor och uppgifter. All text är par [engelska, svenska]; övriga språk i js/i18n/<id>.js.
 
-// ---------- hjälteklasser ----------
-// base = grundstyrka, reg = området som öppnar klassen, kinds = uppdragstyper klassen är bra på
+// ---------- element ----------
+export const ELEM = {
+  phys: ['Physical', 'Fysisk'], fire: ['Fire', 'Eld'], frost: ['Frost', 'Frost'], spark: ['Lightning', 'Blixt'], light: ['Light', 'Ljus'], dark: ['Dark', 'Mörker'],
+};
+
+// ---------- förmågor ----------
+// kind: 'phys' | 'mag' | 'heal' | 'buff' | 'revive' | 'special'
+// tgt: 'enemy' | 'enemies' | 'ally' | 'allies' | 'self' | 'deadally'
+// pow = multiplikator på atk (phys) eller mag (mag/heal); hits = antal slag; st = status som läggs på
+export const SKILLS = {
+  attack: { n: ['Attack', 'Anfall'], kind: 'phys', tgt: 'enemy', pow: 1, mp: 0, fx: 'slash' },
+  // riddaren
+  provoke: { n: ['Provoke', 'Utmana'], d: ['Monsters attack you for 3 turns. You take less damage.', 'Monstren anfaller dig i 3 turer. Du tar mindre skada.'], kind: 'buff', tgt: 'self', mp: 4, st: ['taunt', 'barrier'], fx: 'shield' },
+  powerslash: { n: ['Power Slash', 'Kraftslag'], d: ['A heavy blow to one monster.', 'Ett tungt slag mot ett monster.'], kind: 'phys', tgt: 'enemy', pow: 1.9, mp: 6, fx: 'bigslash' },
+  shieldwall: { n: ['Shield Wall', 'Sköldmur'], d: ['Barrier on the whole party: less physical damage.', 'Barriär på hela gruppen: mindre fysisk skada.'], kind: 'buff', tgt: 'allies', mp: 10, st: ['barrier'], fx: 'shield' },
+  cleave: { n: ['Cleave', 'Svep'], d: ['Hits every monster.', 'Träffar alla monster.'], kind: 'phys', tgt: 'enemies', pow: 1.15, mp: 12, fx: 'sweep' },
+  // prästen
+  heal: { n: ['Heal', 'Läka'], d: ['Heals one hero.', 'Läker en hjälte.'], kind: 'heal', tgt: 'ally', pow: 2.6, mp: 5, fx: 'heal' },
+  barrier: { n: ['Barrier', 'Barriär'], d: ['One hero takes half physical damage.', 'En hjälte tar halv fysisk skada.'], kind: 'buff', tgt: 'ally', mp: 5, st: ['barrier'], fx: 'shield' },
+  ward: { n: ['Ward', 'Skydd'], d: ['The party takes half magic damage.', 'Gruppen tar halv magisk skada.'], kind: 'buff', tgt: 'allies', mp: 9, st: ['ward'], fx: 'ward' },
+  healall: { n: ['Heal All', 'Läka alla'], d: ['Heals the whole party.', 'Läker hela gruppen.'], kind: 'heal', tgt: 'allies', pow: 1.6, mp: 12, fx: 'heal' },
+  revive: { n: ['Revive', 'Återuppliva'], d: ['Brings a fallen hero back with half health.', 'Väcker en fallen hjälte med halv hälsa.'], kind: 'revive', tgt: 'deadally', pow: 0.5, mp: 14, fx: 'revive' },
+  holy: { n: ['Holy Light', 'Heligt ljus'], d: ['Light magic on one monster.', 'Ljusmagi mot ett monster.'], kind: 'mag', tgt: 'enemy', pow: 2.4, mp: 9, el: 'light', fx: 'holy' },
+  // magikern
+  fire: { n: ['Fire', 'Eld'], d: ['Fire on one monster.', 'Eld mot ett monster.'], kind: 'mag', tgt: 'enemy', pow: 2.1, mp: 5, el: 'fire', fx: 'fire' },
+  frost: { n: ['Frost', 'Frost'], d: ['Frost on one monster.', 'Frost mot ett monster.'], kind: 'mag', tgt: 'enemy', pow: 2.1, mp: 5, el: 'frost', fx: 'frost' },
+  spark: { n: ['Lightning', 'Blixt'], d: ['Lightning on one monster.', 'Blixt mot ett monster.'], kind: 'mag', tgt: 'enemy', pow: 2.1, mp: 5, el: 'spark', fx: 'spark' },
+  haste: { n: ['Haste', 'Hastighet'], d: ['One hero gets turns more often.', 'En hjälte får turer oftare.'], kind: 'buff', tgt: 'ally', mp: 8, st: ['haste'], fx: 'haste' },
+  firestorm: { n: ['Firestorm', 'Eldstorm'], d: ['Fire on every monster.', 'Eld mot alla monster.'], kind: 'mag', tgt: 'enemies', pow: 1.35, mp: 14, el: 'fire', fx: 'fire' },
+  blizzard: { n: ['Blizzard', 'Snöstorm'], d: ['Frost on every monster.', 'Frost mot alla monster.'], kind: 'mag', tgt: 'enemies', pow: 1.35, mp: 14, el: 'frost', fx: 'frost' },
+  thunder: { n: ['Thunder', 'Åska'], d: ['Lightning on every monster.', 'Blixt mot alla monster.'], kind: 'mag', tgt: 'enemies', pow: 1.35, mp: 14, el: 'spark', fx: 'spark' },
+  // tjuven
+  quickstab: { n: ['Twin Stab', 'Dubbelhugg'], d: ['Two quick stabs.', 'Två snabba hugg.'], kind: 'phys', tgt: 'enemy', pow: 0.85, hits: 2, mp: 4, fx: 'stab' },
+  steal: { n: ['Pickpocket', 'Ficktjuv'], d: ['A light hit that also steals gold.', 'Ett lätt slag som också stjäl guld.'], kind: 'phys', tgt: 'enemy', pow: 0.7, mp: 3, steal: true, fx: 'stab' },
+  poisonblade: { n: ['Venom Blade', 'Giftklinga'], d: ['A hit that poisons the monster.', 'Ett hugg som förgiftar monstret.'], kind: 'phys', tgt: 'enemy', pow: 1.1, mp: 6, st: ['poison'], fx: 'stab' },
+  assassinate: { n: ['Shadow Strike', 'Skuggslag'], d: ['A deadly strike that always hits hard.', 'Ett dödligt slag som alltid träffar hårt.'], kind: 'phys', tgt: 'enemy', pow: 2.7, mp: 10, crit: 1, fx: 'bigslash' },
+  // jägaren
+  aimedshot: { n: ['Aimed Shot', 'Siktat skott'], d: ['A careful shot, often critical.', 'Ett noga skott, ofta kritiskt.'], kind: 'phys', tgt: 'enemy', pow: 1.6, mp: 4, crit: 0.4, fx: 'arrow' },
+  arrowrain: { n: ['Arrow Rain', 'Pilregn'], d: ['Arrows on every monster.', 'Pilar över alla monster.'], kind: 'phys', tgt: 'enemies', pow: 0.95, mp: 8, fx: 'arrows' },
+  might: { n: ['Battle Song', 'Stridssång'], d: ['One hero hits harder for 3 turns.', 'En hjälte slår hårdare i 3 turer.'], kind: 'buff', tgt: 'ally', mp: 6, st: ['might'], fx: 'might' },
+  frostarrow: { n: ['Frost Arrow', 'Frostpil'], d: ['An arrow of frost.', 'En pil av frost.'], kind: 'phys', tgt: 'enemy', pow: 1.7, mp: 7, el: 'frost', fx: 'arrow' },
+  // munken
+  flurry: { n: ['Flurry', 'Slagserie'], d: ['Three fast punches.', 'Tre snabba slag.'], kind: 'phys', tgt: 'enemy', pow: 0.62, hits: 3, mp: 5, fx: 'punch' },
+  chiheal: { n: ['Inner Calm', 'Inre lugn'], d: ['Heals yourself and removes poison.', 'Läker dig själv och tar bort gift.'], kind: 'heal', tgt: 'self', pow: 0, pct: 0.38, mp: 5, cleanse: true, fx: 'heal' },
+  focus: { n: ['Focus', 'Fokus'], d: ['You hit harder and act sooner.', 'Du slår hårdare och agerar snabbare.'], kind: 'buff', tgt: 'self', mp: 4, st: ['might', 'haste'], fx: 'might' },
+  quake: { n: ['Earthshaker', 'Jordskalv'], d: ['Shakes every monster.', 'Skakar alla monster.'], kind: 'phys', tgt: 'enemies', pow: 1.3, mp: 12, fx: 'quake' },
+  // sollansiären
+  leap: { n: ['Sky Leap', 'Himmelssprång'], d: ['Leaps high and lands on one monster.', 'Hoppar högt och landar på ett monster.'], kind: 'phys', tgt: 'enemy', pow: 2.3, mp: 6, fx: 'leap' },
+  sunspear: { n: ['Sun Spear', 'Solspjut'], d: ['A spear of light.', 'Ett spjut av ljus.'], kind: 'phys', tgt: 'enemy', pow: 1.7, mp: 7, el: 'light', fx: 'holy' },
+  rally: { n: ['Rally', 'Samla'], d: ['The whole party hits harder.', 'Hela gruppen slår hårdare.'], kind: 'buff', tgt: 'allies', mp: 10, st: ['might'], fx: 'might' },
+  skyfall: { n: ['Skyfall', 'Himmelsfall'], d: ['Comet strikes on every monster.', 'Kometer över alla monster.'], kind: 'phys', tgt: 'enemies', pow: 1.5, mp: 14, el: 'light', fx: 'holy' },
+};
+
+// Dawnburst: en per klass. Mätaren fylls av skada (mest den man tar). Full = specialattacken.
+export const BURSTS = {
+  knight: { n: ['Dawnbreaker', 'Gryningsslag'], kind: 'phys', tgt: 'enemies', pow: 3.2, fx: 'b_knight', d: ['A sweeping blade of sunrise hits every monster.', 'Ett svep av soluppgång träffar alla monster.'] },
+  cleric: { n: ['Sunrise Grace', 'Soluppgångens nåd'], kind: 'heal', tgt: 'allies', pow: 99, revive: true, st: ['regen'], fx: 'b_cleric', d: ['Revives and fully heals the whole party.', 'Väcker och läker hela gruppen helt.'] },
+  mage: { n: ['Solar Flare', 'Solstorm'], kind: 'mag', tgt: 'enemies', pow: 3.6, el: 'fire', fx: 'b_mage', d: ['A second sun burns every monster.', 'En andra sol bränner alla monster.'] },
+  rogue: { n: ['Thousand Cuts', 'Tusen hugg'], kind: 'phys', tgt: 'random', pow: 0.95, hits: 7, crit: 0.3, fx: 'b_rogue', d: ['Seven lightning-fast cuts on random monsters.', 'Sju blixtsnabba hugg på slumpade monster.'] },
+  ranger: { n: ['Starfall Volley', 'Stjärnfall'], kind: 'phys', tgt: 'enemies', pow: 2.8, el: 'spark', fx: 'b_ranger', d: ['Arrows fall like stars on every monster.', 'Pilar faller som stjärnor över alla monster.'] },
+  monk: { n: ['Hundred Fists', 'Hundra nävar'], kind: 'phys', tgt: 'enemy', pow: 0.75, hits: 9, fx: 'b_monk', d: ['Nine blows on one monster.', 'Nio slag mot ett monster.'] },
+  sunlancer: { n: ['Solaris Dive', 'Solarisdyk'], kind: 'phys', tgt: 'enemies', pow: 3.4, el: 'light', fx: 'b_sunlancer', d: ['Dives from the sun onto every monster.', 'Dyker från solen över alla monster.'] },
+};
+
+// ---------- klasser ----------
+// base = stats på nivå 1, grow = per nivå. skills = [nivå, id]. wpn = vapentyp, arm = rustningstyp
 export const CLASSES = {
-  knight: { name: ['Knight', 'Riddare'], base: 6, reg: 0, kinds: ['beast', 'escort', 'sea'], trait: ['Brave, loud, helmet two sizes too big.', 'Modig, högljudd, hjälmen två nummer för stor.'] },
-  witch: { name: ['Witch', 'Häxa'], base: 6, reg: 0, kinds: ['ghost', 'fire', 'fetch'], trait: ['Sleepy, wise, patchwork cloak.', 'Sömnig, klok, mantel av lapptäcke.'] },
-  thief: { name: ['Thief', 'Tjuv'], base: 5, reg: 0, kinds: ['sneak', 'hunt', 'fetch'], trait: ['Quick hands, kind heart, big hood.', 'Snabba händer, gott hjärta, stor luva.'] },
-  archer: { name: ['Archer', 'Bågskytt'], base: 6, reg: 1, kinds: ['hunt', 'beast'], trait: ['Never misses, often whistles.', 'Missar aldrig, visslar ofta.'] },
-  priest: { name: ['Tide Priest', 'Tidvattenspräst'], base: 6, reg: 2, kinds: ['sea', 'ghost', 'escort'], trait: ['Calms storms and grumpy sailors.', 'Lugnar stormar och sura sjömän.'] },
-  smith: { name: ['Ember Smith', 'Glödsmed'], base: 8, reg: 3, kinds: ['fire', 'beast'], trait: ['Hits hard, hums softly.', 'Slår hårt, nynnar mjukt.'] },
-  // 1.1 Frostfjällen
-  skald: { name: ['Rune Skald', 'Runskald'], base: 9, reg: 4, kinds: ['ghost', 'escort', 'hunt'], trait: ['Sings to wolves. The wolves sing back.', 'Sjunger för vargar. Vargarna sjunger tillbaka.'] },
+  knight: { name: ['Knight', 'Riddare'], hero: 'Rowan', wpn: 'sword', arm: 'heavy', base: { hp: 120, mp: 20, atk: 14, def: 12, mag: 4, spd: 8 }, grow: { hp: 15, mp: 2, atk: 2.3, def: 2.1, mag: 0.4, spd: 0.45 }, skills: [[1, 'provoke'], [3, 'powerslash'], [8, 'shieldwall'], [13, 'cleave']], trait: ['Strong and tough. Protects the others.', 'Stark och tålig. Skyddar de andra.'] },
+  cleric: { name: ['Cleric', 'Präst'], hero: 'Mira', wpn: 'mace', arm: 'robe', base: { hp: 88, mp: 52, atk: 8, def: 8, mag: 13, spd: 9 }, grow: { hp: 10, mp: 5, atk: 1.1, def: 1.2, mag: 2.1, spd: 0.5 }, skills: [[1, 'heal'], [2, 'barrier'], [5, 'healall'], [8, 'revive'], [11, 'ward'], [15, 'holy']], trait: ['Heals and protects the party.', 'Läker och skyddar gruppen.'] },
+  mage: { name: ['Mage', 'Magiker'], hero: 'Pell', wpn: 'staff', arm: 'robe', base: { hp: 76, mp: 60, atk: 6, def: 6, mag: 16, spd: 10 }, grow: { hp: 8.5, mp: 6, atk: 0.8, def: 1, mag: 2.6, spd: 0.55 }, skills: [[1, 'fire'], [2, 'frost'], [4, 'spark'], [6, 'haste'], [9, 'firestorm'], [12, 'blizzard'], [16, 'thunder']], trait: ['Fire, frost and lightning. Find the weak spot!', 'Eld, frost och blixt. Hitta den svaga punkten!'] },
+  rogue: { name: ['Rogue', 'Tjuv'], hero: 'Kit', wpn: 'daggers', arm: 'light', base: { hp: 92, mp: 30, atk: 13, def: 7, mag: 6, spd: 15 }, grow: { hp: 11, mp: 2.5, atk: 2.2, def: 1.3, mag: 0.6, spd: 0.8 }, skills: [[1, 'quickstab'], [3, 'steal'], [7, 'poisonblade'], [12, 'assassinate']], trait: ['Fast and sly. Steals gold in battle.', 'Snabb och listig. Stjäl guld i striden.'] },
+  ranger: { name: ['Ranger', 'Jägare'], hero: 'Fenna', wpn: 'bow', arm: 'light', base: { hp: 96, mp: 34, atk: 13, def: 8, mag: 8, spd: 12 }, grow: { hp: 11.5, mp: 3, atk: 2.2, def: 1.4, mag: 0.9, spd: 0.65 }, skills: [[1, 'aimedshot'], [4, 'arrowrain'], [7, 'might'], [10, 'frostarrow']], trait: ['Arrows that hit every monster at once.', 'Pilar som träffar alla monster på en gång.'] },
+  monk: { name: ['Monk', 'Munk'], hero: 'Bodo', wpn: 'fists', arm: 'light', base: { hp: 112, mp: 30, atk: 15, def: 9, mag: 7, spd: 11 }, grow: { hp: 14, mp: 2.5, atk: 2.4, def: 1.6, mag: 0.7, spd: 0.6 }, skills: [[1, 'flurry'], [3, 'chiheal'], [6, 'focus'], [11, 'quake']], trait: ['Many quick blows. Heals himself.', 'Många snabba slag. Läker sig själv.'] },
+  sunlancer: { name: ['Sunlancer', 'Sollansiär'], hero: 'Aurelia', wpn: 'lance', arm: 'heavy', base: { hp: 118, mp: 32, atk: 16, def: 11, mag: 6, spd: 10 }, grow: { hp: 14.5, mp: 2.5, atk: 2.5, def: 1.9, mag: 0.6, spd: 0.55 }, skills: [[1, 'leap'], [4, 'sunspear'], [8, 'rally'], [12, 'skyfall']], trait: ['Leaps from the sky with a lance of light.', 'Hoppar från himlen med en lans av ljus.'] },
 };
-export const CLS_ORDER = ['knight', 'witch', 'thief', 'archer', 'priest', 'smith', 'skald'];
+export const CLS_ORDER = ['knight', 'cleric', 'mage', 'rogue', 'ranger', 'monk', 'sunlancer'];
+export const START_CLASSES = ['knight', 'cleric', 'mage'];
+export const MAX_LVL = 30;
 
-// ---------- områden (öppnas av gillets rykte) ----------
+// ---------- utrustning ----------
+// Sex nivåer. Föremålets id = typ + nivå, t.ex. 'sword3'. Namnet = nivåns namn + typens namn.
+export const TIERS = [['Bronze', 'Brons'], ['Iron', 'Järn'], ['Steel', 'Stål'], ['Sunsteel', 'Solstål'], ['Moonsilver', 'Månsilver'], ['Dawn', 'Gryning']];
+export const TIER_COL = [['#f0c890', '#c98e52', '#a46a3a', '#6c4024'], ['#d8d0c0', '#a8a094', '#7e776e', '#4e4844'], ['#c8dcec', '#90aec4', '#66849e', '#3e5470'], ['#fff0a0', '#f6d050', '#d8a030', '#a06a1c'], ['#f4f8ff', '#c8dcf8', '#94acd8', '#5c6ea8'], ['#ffe2cc', '#ffaa8c', '#ec6c5a', '#a43c4a']];
+export const WEAPONS = { sword: ['Sword', 'Svärd'], mace: ['Mace', 'Stav'], staff: ['Staff', 'Trollstav'], daggers: ['Daggers', 'Dolkar'], bow: ['Bow', 'Båge'], fists: ['Claws', 'Klor'], lance: ['Lance', 'Lans'] };
+export const ARMORS = { heavy: ['Armor', 'Rustning'], robe: ['Robe', 'Mantel'], light: ['Tunic', 'Läderrock'] };
+export const CHARMS = {
+  ring: { n: ['Ring of Vigor', 'Livsring'], st: 'hp', v: [25, 55, 95, 150, 230, 340] },
+  pendant: { n: ['Sage Pendant', 'Visdomssmycke'], st: 'mag', v: [3, 6, 10, 15, 21, 28], mp: [8, 16, 26, 38, 52, 70] },
+  boots: { n: ['Swift Boots', 'Snabba stövlar'], st: 'spd', v: [2, 3, 5, 7, 9, 12] },
+  amulet: { n: ['Guard Amulet', 'Skyddsamulett'], st: 'def', v: [3, 6, 10, 15, 21, 28] },
+  coin: { n: ['Lucky Coin', 'Lyckoslant'], st: 'gold', v: [6, 10, 15, 20, 26, 33] },
+  dawnstone: { n: ['Dawnstone', 'Gryningssten'], st: 'burst', v: [12, 20, 30, 40, 50, 65] },
+};
+export const W_ATK = [4, 9, 16, 25, 36, 50], A_DEF = [3, 7, 12, 18, 26, 36];
+export const ITEM_PRICE = [60, 220, 650, 1600, 3800, 8000];
+export const SLOTS = { w: ['Weapon', 'Vapen'], a: ['Armor', 'Rustning'], c: ['Charm', 'Smycke'] };
+// föremålets id → { slot, type, t (1–6) }
+export function itemInfo(id) {
+  const m = /^([a-z]+)(\d)$/.exec(id || '');
+  if (!m) return null;
+  const type = m[1], t = +m[2];
+  const slot = WEAPONS[type] ? 'w' : ARMORS[type] ? 'a' : CHARMS[type] ? 'c' : null;
+  return slot ? { id, slot, type, t } : null;
+}
+
+// ---------- monster ----------
+// art = ritfunktion i monsters.js, pal = färgvariant. ai = [förmåga, vikt]. size = höjd i bildpunkter (ungefär)
+// weak/res = element. boss = true ger större figur och egen musik.
+export const MSKILLS = {
+  hit: { n: ['Attack', 'Anfall'], kind: 'phys', tgt: 'hero', pow: 1, fx: 'claw' },
+  bite: { n: ['Bite', 'Bett'], kind: 'phys', tgt: 'hero', pow: 1.25, fx: 'bite' },
+  howl: { n: ['Howl', 'Yl'], kind: 'buff', tgt: 'self', st: ['might'], fx: 'might' },
+  charge: { n: ['Charge', 'Rusning'], kind: 'phys', tgt: 'hero', pow: 1.7, fx: 'charge' },
+  stomp: { n: ['Stomp', 'Stamp'], kind: 'phys', tgt: 'heroes', pow: 0.75, fx: 'quake' },
+  spores: { n: ['Spore Cloud', 'Spormoln'], kind: 'mag', tgt: 'heroes', pow: 0.5, st: ['poison'], fx: 'spores' },
+  drain: { n: ['Drain', 'Sug'], kind: 'mag', tgt: 'hero', pow: 1.2, drain: true, fx: 'drain' },
+  vines: { n: ['Vine Lash', 'Rankpiska'], kind: 'phys', tgt: 'heroes', pow: 0.85, fx: 'vines' },
+  root: { n: ['Entangle', 'Snärja'], kind: 'phys', tgt: 'hero', pow: 0.8, st: ['stun'], fx: 'vines' },
+  regrow: { n: ['Regrow', 'Växa åter'], kind: 'heal', tgt: 'self', pct: 0.1, fx: 'heal' },
+  icebolt: { n: ['Ice Bolt', 'Isbult'], kind: 'mag', tgt: 'hero', pow: 1.3, el: 'frost', fx: 'frost' },
+  curse: { n: ['Grave Curse', 'Gravens förbannelse'], kind: 'mag', tgt: 'heroes', pow: 0.6, st: ['poison'], el: 'dark', fx: 'dark' },
+  bonecleave: { n: ['Bone Cleave', 'Benklyv'], kind: 'phys', tgt: 'heroes', pow: 0.95, fx: 'sweep' },
+  firebreath: { n: ['Fire Breath', 'Eldande andedräkt'], kind: 'mag', tgt: 'heroes', pow: 0.85, el: 'fire', fx: 'fire' },
+  fireball: { n: ['Fireball', 'Eldklot'], kind: 'mag', tgt: 'hero', pow: 1.4, el: 'fire', fx: 'fire' },
+  slam: { n: ['Slam', 'Dunk'], kind: 'phys', tgt: 'hero', pow: 1.5, st: ['stun'], stc: 0.35, fx: 'charge' },
+  tail: { n: ['Tail Swipe', 'Svansslag'], kind: 'phys', tgt: 'heroes', pow: 0.9, fx: 'sweep' },
+  dive: { n: ['Sky Dive', 'Störtdyk'], kind: 'phys', tgt: 'hero', pow: 1.9, fx: 'charge' },
+  darkwave: { n: ['Dusk Wave', 'Skymningsvåg'], kind: 'mag', tgt: 'heroes', pow: 0.9, el: 'dark', fx: 'dark' },
+  gather: { n: ['Gathers darkness…', 'Samlar mörker …'], kind: 'charge', tgt: 'self', next: 'eclipse', fx: 'gather' },
+  eclipse: { n: ['Eclipse', 'Förmörkelse'], kind: 'mag', tgt: 'heroes', pow: 2.2, el: 'dark', fx: 'eclipse' },
+  shadowblade: { n: ['Shadow Blade', 'Skuggklinga'], kind: 'phys', tgt: 'hero', pow: 1.5, el: 'dark', fx: 'bigslash' },
+};
+export const MONSTERS = {
+  // Gröndalen
+  glob: { n: ['Dewglob', 'Daggklump'], art: 'glob', pal: 0, hp: 34, atk: 8, def: 2, mag: 4, spd: 6, xp: 6, gold: 4, weak: ['fire'], ai: [['hit', 1]] },
+  goblin: { n: ['Thornling', 'Törnling'], art: 'goblin', pal: 0, hp: 48, atk: 11, def: 4, mag: 4, spd: 9, xp: 9, gold: 7, ai: [['hit', 1]] },
+  wolf: { n: ['Greyfang', 'Gråtand'], art: 'wolf', pal: 0, hp: 52, atk: 12, def: 4, mag: 3, spd: 13, xp: 10, gold: 6, weak: ['fire'], ai: [['hit', 3], ['bite', 2], ['howl', 1]] },
+  boar: { n: ['Old Tusk', 'Gamle Bete'], art: 'boar', pal: 0, hp: 460, atk: 19, def: 8, mag: 6, spd: 8, xp: 90, gold: 120, boss: true, weak: ['frost'], ai: [['hit', 3], ['charge', 2], ['stomp', 2], ['howl', 1]] },
+  // Törnskogen
+  shroom: { n: ['Sporecap', 'Sporhatt'], art: 'shroom', pal: 0, hp: 96, atk: 15, def: 8, mag: 14, spd: 7, xp: 18, gold: 12, weak: ['fire'], ai: [['hit', 2], ['spores', 1]] },
+  bat: { n: ['Duskbat', 'Skymningsfladdermus'], art: 'bat', pal: 0, hp: 74, atk: 16, def: 6, mag: 12, spd: 17, xp: 17, gold: 11, weak: ['spark'], ai: [['hit', 2], ['drain', 1]] },
+  mossglob: { n: ['Mossglob', 'Mossklump'], art: 'glob', pal: 1, hp: 120, atk: 17, def: 9, mag: 10, spd: 7, xp: 19, gold: 13, weak: ['fire'], res: ['frost'], ai: [['hit', 1]] },
+  treant: { n: ['Elder Thornback', 'Äldste Törnrygg'], art: 'treant', pal: 0, hp: 1250, atk: 29, def: 15, mag: 18, spd: 7, xp: 260, gold: 340, boss: true, weak: ['fire'], res: ['frost'], ai: [['hit', 3], ['vines', 2], ['root', 1], ['regrow', 1]] },
+  // Den sjunkna kryptan
+  skeleton: { n: ['Bonewalker', 'Bengångare'], art: 'skeleton', pal: 0, hp: 170, atk: 27, def: 15, mag: 8, spd: 10, xp: 32, gold: 20, weak: ['light'], ai: [['hit', 1]] },
+  wraith: { n: ['Hollow Wraith', 'Tomhetsande'], art: 'wraith', pal: 0, hp: 150, atk: 18, def: 22, mag: 26, spd: 12, xp: 34, gold: 22, weak: ['light', 'fire'], res: ['frost'], ai: [['hit', 1], ['icebolt', 2]] },
+  gloomglob: { n: ['Gloomglob', 'Dysterklump'], art: 'glob', pal: 2, hp: 200, atk: 25, def: 12, mag: 18, spd: 8, xp: 30, gold: 19, weak: ['light'], ai: [['hit', 2], ['drain', 1]] },
+  warden: { n: ['Bone Warden', 'Benväktaren'], art: 'warden', pal: 0, hp: 2700, atk: 40, def: 20, mag: 30, spd: 9, xp: 620, gold: 800, boss: true, weak: ['light'], res: ['dark'], ai: [['hit', 3], ['bonecleave', 2], ['curse', 2]] },
+  // Glödtopparna
+  salamander: { n: ['Cinderkin', 'Glödödla'], art: 'salamander', pal: 0, hp: 280, atk: 35, def: 18, mag: 30, spd: 12, xp: 52, gold: 32, weak: ['frost'], res: ['fire'], ai: [['hit', 2], ['firebreath', 1]] },
+  golem: { n: ['Basalt Golem', 'Basaltgolem'], art: 'golem', pal: 0, hp: 460, atk: 42, def: 34, mag: 10, spd: 5, xp: 62, gold: 40, weak: ['spark'], res: ['fire'], ai: [['hit', 2], ['slam', 1]] },
+  imp: { n: ['Ember Imp', 'Glödimp'], art: 'imp', pal: 0, hp: 210, atk: 26, def: 14, mag: 38, spd: 18, xp: 50, gold: 34, weak: ['frost'], res: ['fire'], ai: [['hit', 1], ['fireball', 2]] },
+  wyvern: { n: ['Cinder Wyvern', 'Glödwyvern'], art: 'wyvern', pal: 0, hp: 4800, atk: 52, def: 26, mag: 44, spd: 13, xp: 1300, gold: 1700, boss: true, weak: ['frost'], res: ['fire'], ai: [['hit', 2], ['firebreath', 2], ['tail', 2], ['dive', 1]] },
+  // Skymningstornet
+  duskknight: { n: ['Dusk Knight', 'Skymningsriddare'], art: 'duskknight', pal: 0, hp: 560, atk: 54, def: 36, mag: 20, spd: 11, xp: 90, gold: 55, weak: ['light'], res: ['dark'], ai: [['hit', 2], ['shadowblade', 1]] },
+  gloomwolf: { n: ['Gloomfang', 'Dystertand'], art: 'wolf', pal: 1, hp: 440, atk: 50, def: 22, mag: 12, spd: 20, xp: 80, gold: 48, weak: ['light', 'fire'], ai: [['hit', 2], ['bite', 2], ['howl', 1]] },
+  shade: { n: ['Dusk Shade', 'Skymningsskugga'], art: 'wraith', pal: 1, hp: 380, atk: 30, def: 30, mag: 50, spd: 15, xp: 84, gold: 50, weak: ['light'], res: ['dark', 'frost'], ai: [['hit', 1], ['darkwave', 1], ['drain', 1]] },
+  dusking: { n: ['The Dusk King', 'Skymningskungen'], art: 'dusking', pal: 0, hp: 9200, atk: 62, def: 32, mag: 58, spd: 12, xp: 3000, gold: 4000, boss: true, weak: ['light'], res: ['dark'], ai: [['hit', 2], ['darkwave', 2], ['shadowblade', 2], ['gather', 1], ['drain', 1]] },
+};
+
+// ---------- områden och berättelseuppdrag ----------
+// waves: listor av monster-id. par = antal turer för tredje stjärnan. lvl = rekommenderad nivå.
 export const REGIONS = [
-  { id: 'vale', name: ['Bramble Vale', 'Björnbärsdalen'], rep: 0, music: 'vale' },
-  { id: 'mist', name: ['Mistwood', 'Dimskogen'], rep: 20, music: 'mistwood' },
-  { id: 'salt', name: ['Saltcoast', 'Saltkusten'], rep: 80, music: 'saltcoast' },
-  { id: 'ash', name: ['Ashpeaks', 'Askbergen'], rep: 220, music: 'ashpeaks' },
-  // 1.1: den nya världen bortom norra passet (egen kartsida)
-  { id: 'frost', name: ['Frostfell', 'Frostfjällen'], rep: 400, music: 'frostfell' },
+  { id: 'greenvale', name: ['Greenvale Meadows', 'Gröndalsängarna'], bg: 'meadow', lvl: 1, quests: [
+    { n: ['Slime in the Well', 'Slem i brunnen'], lvl: 1, waves: [['glob', 'glob']], par: 6 },
+    { n: ['Thornlings at the Mill', 'Törnlingar vid kvarnen'], lvl: 2, waves: [['glob', 'goblin'], ['goblin', 'goblin']], par: 10 },
+    { n: ['Howls at Dusk', 'Ylanden i skymningen'], lvl: 3, waves: [['wolf', 'glob'], ['wolf', 'wolf']], par: 11 },
+    { n: ['The Goblin Camp', 'Törnlingarnas läger'], lvl: 4, waves: [['goblin', 'goblin', 'glob'], ['wolf', 'goblin', 'goblin']], par: 13 },
+    { n: ['Tracks of a Giant', 'Spår efter en jätte'], lvl: 5, waves: [['wolf', 'wolf', 'goblin'], ['glob', 'wolf', 'goblin', 'glob']], par: 14 },
+    { n: ['Old Tusk', 'Gamle Bete'], lvl: 6, waves: [['goblin', 'goblin'], ['boar']], par: 16, boss: true, hero: 'rogue' },
+  ] },
+  { id: 'thornwood', name: ['Thornwood', 'Törnskogen'], bg: 'forest', lvl: 7, quests: [
+    { n: ['Spores on the Path', 'Sporer på stigen'], lvl: 7, waves: [['shroom', 'shroom'], ['mossglob', 'shroom']], par: 11 },
+    { n: ['Wings in the Dark', 'Vingar i mörkret'], lvl: 8, waves: [['bat', 'bat'], ['bat', 'shroom', 'bat']], par: 12 },
+    { n: ['The Mossy Hollow', 'Mosshålan'], lvl: 9, waves: [['mossglob', 'mossglob'], ['shroom', 'mossglob', 'bat']], par: 13 },
+    { n: ['Lost Woodcutters', 'Vilsna vedhuggare'], lvl: 10, waves: [['bat', 'shroom', 'bat'], ['mossglob', 'mossglob', 'shroom']], par: 14 },
+    { n: ['Heart of the Wood', 'Skogens hjärta'], lvl: 11, waves: [['shroom', 'bat', 'shroom'], ['bat', 'mossglob', 'bat', 'shroom']], par: 15 },
+    { n: ['Elder Thornback', 'Äldste Törnrygg'], lvl: 12, waves: [['shroom', 'mossglob'], ['treant']], par: 18, boss: true, hero: 'ranger' },
+  ] },
+  { id: 'crypt', name: ['The Sunken Crypt', 'Den sjunkna kryptan'], bg: 'crypt', lvl: 13, quests: [
+    { n: ['Rattling Bones', 'Skramlande ben'], lvl: 13, waves: [['skeleton', 'skeleton'], ['skeleton', 'gloomglob']], par: 12 },
+    { n: ['Cold Whispers', 'Kalla viskningar'], lvl: 14, waves: [['wraith', 'skeleton'], ['wraith', 'wraith']], par: 13 },
+    { n: ['The Flooded Hall', 'Den översvämmade salen'], lvl: 15, waves: [['gloomglob', 'gloomglob'], ['skeleton', 'wraith', 'gloomglob']], par: 14 },
+    { n: ['Tomb of the Nameless', 'De namnlösas grav'], lvl: 16, waves: [['skeleton', 'skeleton', 'wraith'], ['wraith', 'gloomglob', 'skeleton']], par: 15 },
+    { n: ['The Bone Gate', 'Benporten'], lvl: 17, waves: [['wraith', 'skeleton', 'wraith'], ['skeleton', 'gloomglob', 'skeleton', 'wraith']], par: 16 },
+    { n: ['Bone Warden', 'Benväktaren'], lvl: 18, waves: [['skeleton', 'wraith'], ['warden']], par: 19, boss: true, hero: 'monk' },
+  ] },
+  { id: 'ember', name: ['Ember Peaks', 'Glödtopparna'], bg: 'volcano', lvl: 19, quests: [
+    { n: ['Ash on the Wind', 'Aska i vinden'], lvl: 19, waves: [['salamander', 'imp'], ['salamander', 'salamander']], par: 12 },
+    { n: ['Stone That Walks', 'Sten som går'], lvl: 20, waves: [['golem', 'imp'], ['golem', 'salamander']], par: 14 },
+    { n: ['The Lava Bridge', 'Lavabron'], lvl: 21, waves: [['imp', 'imp', 'salamander'], ['golem', 'imp', 'imp']], par: 15 },
+    { n: ['Forge of the Old Kings', 'De gamla kungarnas smedja'], lvl: 22, waves: [['salamander', 'golem', 'imp'], ['golem', 'golem', 'salamander']], par: 16 },
+    { n: ['The Burning Nest', 'Det brinnande boet'], lvl: 23, waves: [['imp', 'salamander', 'imp'], ['salamander', 'golem', 'imp', 'salamander']], par: 17 },
+    { n: ['Cinder Wyvern', 'Glödwyvern'], lvl: 24, waves: [['salamander', 'imp'], ['wyvern']], par: 20, boss: true },
+  ] },
+  { id: 'duskspire', name: ['Duskspire', 'Skymningstornet'], bg: 'dusk', lvl: 25, quests: [
+    { n: ['The Grey Stair', 'Den grå trappan'], lvl: 25, waves: [['duskknight', 'gloomwolf'], ['gloomwolf', 'gloomwolf']], par: 13 },
+    { n: ['Shades of Evening', 'Kvällens skuggor'], lvl: 26, waves: [['shade', 'duskknight'], ['shade', 'shade']], par: 14 },
+    { n: ['The Hall of Echoes', 'Ekonas sal'], lvl: 27, waves: [['gloomwolf', 'shade', 'gloomwolf'], ['duskknight', 'duskknight']], par: 15 },
+    { n: ['The Last Watch', 'Den sista vakten'], lvl: 28, waves: [['duskknight', 'shade', 'duskknight'], ['gloomwolf', 'shade', 'gloomwolf', 'duskknight']], par: 17 },
+    { n: ['Where Light Ends', 'Där ljuset tar slut'], lvl: 29, waves: [['shade', 'duskknight', 'shade'], ['duskknight', 'gloomwolf', 'shade', 'gloomwolf']], par: 18 },
+    { n: ['The Dusk King', 'Skymningskungen'], lvl: 30, waves: [['duskknight', 'shade'], ['dusking']], par: 24, boss: true, hero: 'sunlancer' },
+  ] },
 ];
-export const FROST = 4;
+// jaktuppdragen på tavlan: monster per område (de vanliga)
+export const BOUNTY_POOL = [['glob', 'goblin', 'wolf'], ['shroom', 'bat', 'mossglob'], ['skeleton', 'wraith', 'gloomglob'], ['salamander', 'golem', 'imp'], ['duskknight', 'gloomwolf', 'shade']];
+export const BOUNTY_NAMES = [
+  [['Bounty: {0}', 'Jakt: {0}'], ['Clear the road of {0}', 'Rensa vägen från {0}'], ['{0} in the fields', '{0} på fälten']],
+];
+export const CLIENTS = [['the miller', 'mjölnaren'], ['the shepherd', 'herden'], ['the abbess', 'abbedissan'], ['the town guard', 'stadsvakten'], ['a lost merchant', 'en vilsen köpman'], ['the old smith', 'den gamle smeden']];
 
-// ---------- uppdrag per område: [titel, typ, uppdragsgivare] ----------
-export const CLIENTS = {
-  farmer: ['a farmer', 'en bonde'], miller: ['the miller', 'mjölnaren'], baker: ['the baker', 'bagaren'], priest: ['a priest', 'en präst'],
-  sailor: ['a sailor', 'en sjöman'], mayor: ['the mayor', 'borgmästaren'], granny: ['a grandmother', 'en farmor'], kid: ['a brave child', 'ett modigt barn'],
-  keeper: ['the lighthouse keeper', 'fyrvaktaren'], fisher: ['a fisher', 'en fiskare'], miner: ['a miner', 'en gruvarbetare'], hermit: ['a hermit', 'en eremit'],
-  trapper: ['a trapper', 'en pälsjägare'], jarl: ['the jarl', 'jarlen'], innkeep: ['the innkeeper', 'värdshusvärden'],
+// ---------- borgens byggnader ----------
+export const BUILDINGS = {
+  treasury: { n: ['Treasury', 'Skattkammare'], d: ['Earns gold every hour, even while you are away.', 'Tjänar guld varje timme, även när du är borta.'], cost: [180, 600, 1800, 4800, 12000], rate: [24, 45, 80, 130, 190, 270], cap: [6, 8, 10, 12, 14, 16] },
+  forge: { n: ['Forge', 'Smedja'], d: ['Sells better weapons and armor at every level.', 'Säljer bättre vapen och rustningar för varje nivå.'], cost: [300, 1300, 3800, 9500, 22000] },
+  chapel: { n: ['Chapel', 'Kapell'], d: ['Potions and ethers for every quest.', 'Drycker och etrar till varje uppdrag.'], cost: [220, 900, 2700, 6500, 15000], pot: [2, 3, 4, 5, 6, 7], eth: [0, 1, 1, 2, 2, 3] },
+  yard: { n: ['Training Yard', 'Övningsgård'], d: ['Heroes below your strongest hero train here and earn XP every hour.', 'Hjältar under din starkaste hjälte tränar här och får erfarenhet varje timme.'], cost: [260, 950, 3100, 7800, 17000], xp: [12, 28, 55, 95, 155, 240], cap: [8, 10, 12, 14, 16, 18] },
 };
-export const QUESTS = [
-  // Bramble Vale
-  [['Wolves in the Barn', 'Vargar i ladan'], 'beast', 'farmer', 0],
-  [['The Runaway Goat', 'Geten som rymde'], 'hunt', 'farmer', 0],
-  [['Rats in the Mill', 'Råttor i kvarnen'], 'beast', 'miller', 0],
-  [['A Ghost in the Bakery', 'Ett spöke i bageriet'], 'ghost', 'baker', 0],
-  [['Find the Lost Ring', 'Hitta den borttappade ringen'], 'fetch', 'granny', 0],
-  [['Guard the Market Cart', 'Vakta marknadsvagnen'], 'escort', 'mayor', 0],
-  [['The Locked Cellar', 'Den låsta källaren'], 'sneak', 'baker', 0],
-  [['Bees in the Belfry', 'Bin i klocktornet'], 'hunt', 'priest', 0],
-  [['A Bonfire Gone Wild', 'En brasa som skenat'], 'fire', 'farmer', 0],
-  [['The Scarecrow Walks', 'Fågelskrämman går'], 'ghost', 'kid', 0],
-  // Mistwood
-  [['Lights in the Mist', 'Ljus i dimman'], 'ghost', 'hermit', 1],
-  [['The Talking Owl', 'Ugglan som pratar'], 'fetch', 'kid', 1],
-  [['Boar at the Bridge', 'Vildsvin vid bron'], 'beast', 'farmer', 1],
-  [['Stolen Mushrooms', 'Stulna svampar'], 'sneak', 'granny', 1],
-  [['The Lost Woodcutter', 'Den vilsna vedhuggaren'], 'escort', 'miller', 1],
-  [['Crows Took the Crown', 'Kråkorna tog kronan'], 'hunt', 'mayor', 1],
-  [['A Witch-Light Fire', 'En irrbloss-brand'], 'fire', 'hermit', 1],
-  [['Moss Troll Toll', 'Mosstrollets bro'], 'beast', 'priest', 1],
-  [['The Whispering Well', 'Brunnen som viskar'], 'ghost', 'granny', 1],
-  [['Herbs for the Healer', 'Örter till läkaren'], 'fetch', 'priest', 1],
-  // Saltcoast
-  [['Ghost in the Lighthouse', 'Spöke i fyren'], 'ghost', 'keeper', 2],
-  [['Crab Trouble', 'Krabbtrubbel'], 'beast', 'fisher', 2],
-  [['Smugglers in the Cove', 'Smugglare i viken'], 'sneak', 'sailor', 2],
-  [['The Missing Fishing Boat', 'Den försvunna fiskebåten'], 'sea', 'fisher', 2],
-  [['Gulls Stole the Map', 'Måsarna stal kartan'], 'hunt', 'sailor', 2],
-  [['Storm at the Harbour', 'Storm i hamnen'], 'sea', 'keeper', 2],
-  [['The Sea Witch’s Kettle', 'Havshäxans kittel'], 'fire', 'fisher', 2],
-  [['Escort the Pearl Merchant', 'Följ pärlhandlaren'], 'escort', 'mayor', 2],
-  [['A Song from the Waves', 'En sång från vågorna'], 'ghost', 'sailor', 2],
-  [['Barnacle Beast', 'Havstulpanbesten'], 'beast', 'keeper', 2],
-  // Ashpeaks
-  [['Dragon Egg?!', 'Drakägg?!'], 'fire', 'miner', 3],
-  [['The Lava Golem', 'Lavagolemen'], 'beast', 'miner', 3],
-  [['Ash Wolves', 'Askvargar'], 'beast', 'hermit', 3],
-  [['Lost in the Mine', 'Vilse i gruvan'], 'escort', 'miner', 3],
-  [['The Ember Vault', 'Glödvalvet'], 'sneak', 'mayor', 3],
-  [['Fire Birds', 'Eldfåglar'], 'hunt', 'hermit', 3],
-  [['The Smoking Peak', 'Det rykande berget'], 'fire', 'priest', 3],
-  [['Echoes in the Caldera', 'Ekon i kratern'], 'ghost', 'miner', 3],
-  // Frostfell (1.1)
-  [['The Yeti’s Sock', 'Jetins strumpa'], 'fetch', 'trapper', 4],
-  [['Wolves on the Ice', 'Vargar på isen'], 'beast', 'trapper', 4],
-  [['A Ghost in the Sauna', 'Ett spöke i bastun'], 'ghost', 'innkeep', 4],
-  [['Escort the Sled Post', 'Följ slädposten'], 'escort', 'jarl', 4],
-  [['The Frozen Bell Tower', 'Det frusna klocktornet'], 'ghost', 'priest', 4],
-  [['Snow Owls Stole the Mail', 'Snöugglorna stal posten'], 'hunt', 'kid', 4],
-  [['Thaw the Village Well', 'Tina byns brunn'], 'fire', 'granny', 4],
-  [['The Jarl’s Lost Crown', 'Jarlens förlorade krona'], 'sneak', 'jarl', 4],
-  [['Frost Wyrm Hatchling', 'Frostdrakungen'], 'beast', 'hermit', 4],
-  [['Lanterns on the Glacier', 'Lyktor på glaciären'], 'escort', 'innkeep', 4],
-  [['The Snowman Rebellion', 'Snögubbarnas uppror'], 'beast', 'kid', 4],
-  [['Under the Ice Lake', 'Under issjön'], 'sea', 'fisher', 4],
-];
+export const B_ORDER = ['treasury', 'forge', 'chapel', 'yard'];
 
-// veckouppdraget: en berättelse i tre delar, en per vecka (turvis)
-export const CHAINS = [
-  { name: ['The Lighthouse Keeper’s Cat', 'Fyrvaktarens katt'], kind: 'fetch', parts: [['Who saw the cat?', 'Vem såg katten?'], ['Tracks on the cliffs', 'Spår på klipporna'], ['Home before the storm', 'Hem före stormen']] },
-  { name: ['The Mayor’s Missing Hat', 'Borgmästarens försvunna hatt'], kind: 'sneak', parts: [['A hat-shaped clue', 'En hattformad ledtråd'], ['The crow’s nest', 'Kråkboet'], ['Return the hat in style', 'Lämna tillbaka hatten med stil']] },
-  { name: ['The Midnight Bell', 'Midnattsklockan'], kind: 'ghost', parts: [['Who rings at midnight?', 'Vem ringer vid midnatt?'], ['The bell ringer’s diary', 'Klockringarens dagbok'], ['A song to rest the ghost', 'En sång som söver spöket']] },
-  { name: ['The Great Cheese Wheel', 'Det stora osthjulet'], kind: 'escort', parts: [['Load the cart', 'Lasta vagnen'], ['Down the hill (carefully)', 'Nerför backen (försiktigt)'], ['The Cheese Fair', 'Ostmarknaden']] },
-  // 1.1
-  { name: ['The Lantern Choir', 'Lyktkören'], kind: 'escort', parts: [['Find the lost singers', 'Hitta de försvunna sångarna'], ['Rehearsal in the snow', 'Repetition i snön'], ['The midnight concert', 'Midnattskonserten']] },
-  { name: ['The Ice Dragon’s Cold', 'Isdrakens förkylning'], kind: 'fetch', parts: [['A sneeze in the mountains', 'En nysning i fjällen'], ['Honey, lemon and courage', 'Honung, citron och mod'], ['A warm scarf for a dragon', 'En varm halsduk åt en drake']] },
-];
+// ---------- dagens gåva (sju kort, missad dag tar inte bort något) ----------
+export const GIFTS = [{ gold: 120 }, { gold: 180 }, { feather: 1 }, { gold: 260 }, { chest: 1 }, { gold: 360 }, { chest: 2, gold: 500 }];
 
-// ---------- utrustning: plats w (vapen), a (rustning), t (amulett). tier = område ----------
-export const ITEMS = [
-  // tier 0
-  { id: 'w0a', s: 'w', t: 0, p: 2, n: ['Wooden Sword', 'Träsvärd'] }, { id: 'w0b', s: 'w', t: 0, p: 3, n: ['Pitchfork', 'Höggaffel'] }, { id: 'w0c', s: 'w', t: 0, p: 4, n: ['Bent Dagger', 'Böjd dolk'] },
-  { id: 'a0a', s: 'a', t: 0, p: 2, n: ['Quilted Vest', 'Vadderad väst'] }, { id: 'a0b', s: 'a', t: 0, p: 3, n: ['Pot Helmet', 'Kastrullhjälm'] }, { id: 'a0c', s: 'a', t: 0, p: 4, n: ['Leather Jerkin', 'Läderjacka'] },
-  { id: 't0a', s: 't', t: 0, p: 2, n: ['Lucky Acorn', 'Turekollon'] }, { id: 't0b', s: 't', t: 0, p: 3, n: ['Bramble Charm', 'Björnbärsberlock'] }, { id: 't0c', s: 't', t: 0, p: 4, n: ['Grandma’s Scarf', 'Farmors halsduk'] },
-  // tier 1
-  { id: 'w1a', s: 'w', t: 1, p: 5, n: ['Oak Staff', 'Ekstav'] }, { id: 'w1b', s: 'w', t: 1, p: 6, n: ['Mossy Blade', 'Mossigt svärd'] }, { id: 'w1c', s: 'w', t: 1, p: 8, n: ['Owl-Feather Bow', 'Ugglefjäderbåge'] },
-  { id: 'a1a', s: 'a', t: 1, p: 5, n: ['Bark Shield', 'Barksköld'] }, { id: 'a1b', s: 'a', t: 1, p: 6, n: ['Fog Cloak', 'Dimmantel'] }, { id: 'a1c', s: 'a', t: 1, p: 8, n: ['Ranger Mail', 'Jägarbrynja'] },
-  { id: 't1a', s: 't', t: 1, p: 5, n: ['Glow Mushroom', 'Lyssvamp'] }, { id: 't1b', s: 't', t: 1, p: 6, n: ['Owl Pendant', 'Uggleberlock'] }, { id: 't1c', s: 't', t: 1, p: 8, n: ['Moonstone', 'Månsten'] },
-  // tier 2
-  { id: 'w2a', s: 'w', t: 2, p: 9, n: ['Harpoon', 'Harpun'] }, { id: 'w2b', s: 'w', t: 2, p: 11, n: ['Coral Wand', 'Korallstav'] }, { id: 'w2c', s: 'w', t: 2, p: 13, n: ['Captain’s Cutlass', 'Kaptenens sabel'] },
-  { id: 'a2a', s: 'a', t: 2, p: 9, n: ['Oilskin Coat', 'Oljerock'] }, { id: 'a2b', s: 'a', t: 2, p: 11, n: ['Shell Armour', 'Snäckrustning'] }, { id: 'a2c', s: 'a', t: 2, p: 13, n: ['Tide Plate', 'Tidvattenpansar'] },
-  { id: 't2a', s: 't', t: 2, p: 9, n: ['Sea Glass', 'Havsglas'] }, { id: 't2b', s: 't', t: 2, p: 11, n: ['Pearl Ring', 'Pärlring'] }, { id: 't2c', s: 't', t: 2, p: 13, n: ['Compass of Home', 'Hemkompassen'] },
-  // tier 3
-  { id: 'w3a', s: 'w', t: 3, p: 14, n: ['Ember Hammer', 'Glödhammare'] }, { id: 'w3b', s: 'w', t: 3, p: 17, n: ['Obsidian Axe', 'Obsidianyxa'] }, { id: 'w3c', s: 'w', t: 3, p: 20, n: ['Dragonbone Bow', 'Drakbensbåge'] },
-  { id: 'a3a', s: 'a', t: 3, p: 14, n: ['Ash Mantle', 'Askmantel'] }, { id: 'a3b', s: 'a', t: 3, p: 17, n: ['Magma Mail', 'Magmabrynja'] }, { id: 'a3c', s: 'a', t: 3, p: 20, n: ['Dragon Scale', 'Drakfjäll'] },
-  { id: 't3a', s: 't', t: 3, p: 14, n: ['Warm Stone', 'Varm sten'] }, { id: 't3b', s: 't', t: 3, p: 17, n: ['Phoenix Feather', 'Fenixfjäder'] }, { id: 't3c', s: 't', t: 3, p: 20, n: ['Heart of the Peak', 'Bergets hjärta'] },
-  // tier 4 (Frostfjällen, 1.1)
-  { id: 'w4a', s: 'w', t: 4, p: 21, n: ['Icicle Spear', 'Istappsspjut'] }, { id: 'w4b', s: 'w', t: 4, p: 24, n: ['Rune Harp', 'Runharpa'] }, { id: 'w4c', s: 'w', t: 4, p: 28, n: ['Frostbrand', 'Frostbrand'] },
-  { id: 'a4a', s: 'a', t: 4, p: 21, n: ['Fur Cloak', 'Pälsmantel'] }, { id: 'a4b', s: 'a', t: 4, p: 24, n: ['Snow Plate', 'Snöpansar'] }, { id: 'a4c', s: 'a', t: 4, p: 28, n: ['Aurora Mail', 'Norrskensbrynja'] },
-  { id: 't4a', s: 't', t: 4, p: 21, n: ['Lantern Charm', 'Lykteberlock'] }, { id: 't4b', s: 't', t: 4, p: 24, n: ['Snowflake Brooch', 'Snöflingebrosch'] }, { id: 't4c', s: 't', t: 4, p: 28, n: ['Star of the North', 'Nordstjärnan'] },
-];
-export const ITEM = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
-export const SLOTS = { w: ['Weapon', 'Vapen'], a: ['Armour', 'Rustning'], t: ['Charm', 'Amulett'] };
-
-// ---------- berättelserna i loggen. {a} {b} {c} = hjältarnas namn ----------
-export const STORIES = {
-  great: [
-    ['{a} charged in so loudly that the trouble simply ran away. {b} took notes. {c} took the snacks.', '{a} stormade in så högljutt att problemet sprang sin väg. {b} skrev anteckningar. {c} tog matsäcken.'],
-    ['{b} fell asleep halfway, which turned out to be the cleverest plan anyone had. Everyone came home rich and rested.', '{b} somnade halvvägs, och det visade sig vara den smartaste planen av alla. Alla kom hem rika och utvilade.'],
-    ['{c} found a secret door, {a} found a bigger secret door, and {b} found the treasure behind both.', '{c} hittade en lönndörr, {a} hittade en större lönndörr och {b} hittade skatten bakom båda.'],
-    ['It was over before lunch. {a} insists it was over before breakfast.', 'Det var klart före lunch. {a} hävdar att det var klart före frukost.'],
-    ['The villagers carried {a} home on their shoulders. {b} and {c} had to walk, and say so often.', 'Byborna bar hem {a} på axlarna. {b} och {c} fick gå, och säger det ofta.'],
-    ['{b} cast a spell nobody understood, and somehow it fixed everything. A small parade followed.', '{b} gjorde en trollformel som ingen förstod, och på något sätt löste den allt. Det blev en liten parad.'],
-    ['{c} talked the monster into a deal: it leaves, it gets a pie. Everyone wins, especially the pie shop.', '{c} övertalade monstret: det flyttar och får en paj. Alla vinner, särskilt pajbutiken.'],
-    ['A perfect job. {a} polished the helmet twice on the way home just to be sure it gleamed.', 'Ett perfekt jobb. {a} putsade hjälmen två gånger på hemvägen, för säkerhets skull.'],
-  ],
-  ok: [
-    ['Job done. {a} lost a boot, {b} found a different boot. Close enough.', 'Uppdraget klart. {a} tappade en stövel, {b} hittade en annan stövel. Nästan samma sak.'],
-    ['{c} got the job done while {a} and {b} argued about the map. The map was upside down.', '{c} löste det medan {a} och {b} grälade om kartan. Kartan låg upp och ner.'],
-    ['It took longer than planned because {b} had to pet every cat in the village.', 'Det tog längre tid än tänkt, för {b} var tvungen att klappa varje katt i byn.'],
-    ['A bit muddy, a bit tired, fully paid. {a} wants a bath and a medal, in that order.', 'Lite leriga, lite trötta, fullt betalda. {a} vill ha ett bad och en medalj, i den ordningen.'],
-    ['{a} tripped over the problem, which also solved the problem. Nobody mention it.', '{a} snubblade över problemet, och det löste också problemet. Ingen säger något.'],
-    ['The client paid in coins and a slightly squashed cake. {c} has already eaten the cake.', 'Uppdragsgivaren betalade med mynt och en lite tillplattad tårta. {c} har redan ätit tårtan.'],
-    ['Nothing went to plan, but everything went fine. {b} calls this “the plan”.', 'Inget gick enligt planen, men allt gick bra. {b} kallar det ”planen”.'],
-    ['{a} made a speech, {b} made tea, {c} made it happen.', '{a} höll tal, {b} kokade te, {c} fick det gjort.'],
-  ],
-  fail: [
-    ['They came home early, soaked and grumpy. {a} says the river started it.', 'De kom hem tidigt, genomblöta och sura. {a} säger att det var älvens fel.'],
-    ['{b} turned the problem into a frog, then the frog into a bigger problem. Retreat was wise.', '{b} förvandlade problemet till en groda och grodan till ett större problem. Reträtten var klok.'],
-    ['{c} got lost, {a} went looking, and {b} went looking for both of them. Nobody found the job.', '{c} gick vilse, {a} gick och letade och {b} letade efter båda. Ingen hittade uppdraget.'],
-    ['It was much bigger than the note said. Next time, a stronger party and fewer jokes.', 'Det var mycket större än lappen sa. Nästa gång: en starkare grupp och färre skämt.'],
-    ['{a} ran in, ran out, and kept running all the way home. Some bruises, lots of stories.', '{a} sprang in, sprang ut och fortsatte springa hela vägen hem. Några blåmärken, många historier.'],
-    ['The client was not pleased, but did give them soup. {b} says the soup was the real reward.', 'Uppdragsgivaren var inte nöjd men bjöd på soppa. {b} säger att soppan var den riktiga belöningen.'],
-  ],
-};
-// korta hemkomstrader (pratbubbla i salen, en per klass)
-export const BARKS = {
-  knight: [['Victory! Also, my helmet is stuck.', 'Seger! Dessutom sitter hjälmen fast.'], ['Did anyone see me? I was magnificent.', 'Såg någon mig? Jag var storartad.']],
-  witch: [['Wake me for supper.', 'Väck mig till kvällsmaten.'], ['I only cursed it a little.', 'Jag förhäxade den bara lite.']],
-  thief: [['I found this. Fairly. Mostly.', 'Jag hittade den här. Ärligt. Nästan.'], ['Home! Who moved my chair?', 'Hemma! Vem har flyttat min stol?']],
-  archer: [['Bullseye. Twice.', 'Mitt i prick. Två gånger.'], ['The birds send their regards.', 'Fåglarna hälsar.']],
-  priest: [['The sea was calm. Mostly thanks to me.', 'Havet var lugnt. Mest tack vare mig.'], ['Peace and salted fish to all.', 'Frid och saltfisk åt alla.']],
-  smith: [['Hmm. Needs more hammering.', 'Hmm. Behöver mer hamrande.'], ['Warm in here. Good.', 'Varmt här inne. Bra.']],
-  skald: [['A song for every snowflake!', 'En sång för varje snöflinga!'], ['My beard froze. Worth it.', 'Skägget frös. Det var värt det.']],
-};
-
-export const NAMES = ['Bramwell', 'Mopsy', 'Nettle', 'Wick', 'Tansy', 'Rook', 'Fennel', 'Hob', 'Marrow', 'Juniper', 'Clover', 'Bracken', 'Thistle', 'Wren', 'Pim', 'Orla', 'Tobin', 'Sorrel', 'Quill', 'Dunstan', 'Elsa', 'Moss', 'Barley', 'Ivo', 'Petra', 'Fable', 'Gus', 'Nell', 'Otto', 'Saga', 'Rowan', 'Bea', 'Alder', 'Ida', 'Finch', 'Lark', 'Hazel', 'Brin', 'Kit', 'Mabel'];
-// startgänget: riddaren, häxan och tjuven från konceptet
-export const STARTERS = [
-  { cls: 'knight', name: 'Sir Bramwell' }, { cls: 'witch', name: 'Mopsy' }, { cls: 'thief', name: 'Nettle' },
-];
-export const NICK_A = ['Brave', 'Sleepy', 'Lucky', 'Jolly', 'Clever', 'Quiet', 'Bold', 'Merry', 'Swift', 'Cozy'];
-export const NICK_B = ['Badger', 'Otter', 'Fox', 'Heron', 'Toad', 'Owl', 'Hare', 'Stoat', 'Wren', 'Boar'];
-
-// ---------- dagens gåva (sju kort i rad) ----------
-export const GIFTS = [
-  { gold: 60 }, { potion: 1 }, { gold: 120 }, { horse: 1 }, { gold: 200 }, { potion: 2 }, { gold: 300, chest: 1 },
-];
-
-// ---------- gillets uppgraderingar: nivåer med pris ----------
-export const UPGRADES = {
-  board: { name: ['Bigger Board', 'Större tavla'], desc: ['One more note on the quest board.', 'En lapp till på uppdragstavlan.'], cost: [300, 1200], icon: 'note' },
-  stable: { name: ['Stable', 'Stall'], desc: ['Parties travel 10% faster per level.', 'Grupperna reser 10 % snabbare per nivå.'], cost: [250, 900, 2600], icon: 'horse' },
-  yard: { name: ['Training Yard', 'Övningsgård'], desc: ['+25% experience per level.', '+25 % erfarenhet per nivå.'], cost: [200, 800, 2400], icon: 'sword' },
-  infirmary: { name: ['Infirmary', 'Sjukstuga'], desc: ['Wounds heal twice as fast per level.', 'Sår läker dubbelt så fort per nivå.'], cost: [150, 700], icon: 'potion' },
-  barracks: { name: ['Bunk Beds', 'Våningssängar'], desc: ['Room for two more heroes.', 'Plats för två hjältar till.'], cost: [200, 900, 2800], icon: 'bed' },
-};
-export const UP_ORDER = ['board', 'stable', 'yard', 'barracks', 'infirmary'];
-
-// ======================================================================= 1.1: Frostfjällen
-// ---------- kuriosahyllan: två saker per område, hittas på uppdrag. Hela hyllan ger snöräven och guld ----------
-export const CURIOS = [
-  { id: 'acorn', r: 0, n: ['Golden Acorn', 'Guldekollon'] }, { id: 'bell', r: 0, n: ['Brass Bell', 'Mässingsklockan'] },
-  { id: 'whistle', r: 1, n: ['Owl Whistle', 'Ugglepipan'] }, { id: 'glowcap', r: 1, n: ['Glowcap Lamp', 'Lyssvamplyktan'] },
-  { id: 'bottle', r: 2, n: ['Message in a Bottle', 'Flaskpost'] }, { id: 'pearl', r: 2, n: ['Black Pearl', 'Svarta pärlan'] },
-  { id: 'egg', r: 3, n: ['Cooled Dragon Egg', 'Svalnat drakägg'] }, { id: 'jar', r: 3, n: ['Ember in a Jar', 'Glöd i en burk'] },
-  { id: 'globe', r: 4, n: ['Snow Globe', 'Snöglob'] }, { id: 'horn', r: 4, n: ['Frost Horn', 'Frosthornet'] },
-];
-export const CURIO_REWARD = 1500;
-
-// ---------- utseende i salen: fanan över spisen och ett husdjur vid elden ----------
-// how = vad som låser upp den (kollas i state.js cosOwned)
-export const BANNERS = [
-  { id: 'teal', n: ['Guild Teal', 'Gillets krickblå'], how: 'start' },
-  { id: 'crimson', n: ['Crimson Bramble', 'Röda björnbäret'], how: 'great10' },
-  { id: 'frost', n: ['Frost Rune', 'Frostrunan'], how: 'frost' },
-  { id: 'lantern', n: ['Festival Lantern', 'Festlyktan'], how: 'festival' },
-  { id: 'star', n: ['Starry Night', 'Stjärnnatten'], how: 'lyktpaket' },
-  { id: 'gold', n: ['Golden Shield', 'Guldskölden'], how: 'guldnyckel' },
-];
-export const PETS = [
-  { id: 'cat', n: ['Guild Cat', 'Gilleskatten'], how: 'quests25' },
-  { id: 'hedgehog', n: ['Hedgehog', 'Igelkotten'], how: 'days7' },
-  { id: 'pup', n: ['Snow Pup', 'Snövalpen'], how: 'frost10' },
-  { id: 'fox', n: ['Snow Fox', 'Snöräven'], how: 'curios' },
-  { id: 'owl', n: ['Snow Owl', 'Snöugglan'], how: 'lyktpaket' },
-];
-export const HOW = {
-  start: ['From the start', 'Från början'],
-  great10: ['Win 10 great successes', 'Få 10 storartade lyckanden'],
-  frost: ['Open Frostfell', 'Öppna Frostfjällen'],
-  festival: ['Finish 5 festival notes', 'Klara 5 festlappar'],
-  lyktpaket: ['In the Lantern Pack', 'I Lyktpaketet'],
-  guldnyckel: ['With the Guild Golden Key', 'Med gillets guldnyckel'],
-  quests25: ['Finish 25 quests', 'Klara 25 uppdrag'],
-  days7: ['Play on 7 different days', 'Spela 7 olika dagar'],
-  frost10: ['10 quests in Frostfell', '10 uppdrag i Frostfjällen'],
-  curios: ['Fill the Curio Shelf', 'Fyll kuriosahyllan'],
-};
-
-// ---------- dagens uppgifter: tre om dagen, 60 guld var och en dryck + 100 guld för alla tre ----------
+// ---------- dagens uppgifter ----------
 export const DAILY = {
-  send3: { n: 3, t: ['Send out 3 parties', 'Skicka ut 3 grupper'] },
-  chest2: { n: 2, t: ['Open 2 chests', 'Öppna 2 kistor'] },
-  great1: { n: 1, t: ['Win a great success', 'Få ett storartat lyckande'] },
-  hard1: { n: 1, t: ['Finish a 3-star quest', 'Klara ett 3-stjärnigt uppdrag'] },
-  market1: { n: 1, t: ['Buy something at the market', 'Köp något på marknaden'] },
-  equip1: { n: 1, t: ['Give a hero new gear', 'Ge en hjälte ny utrustning'] },
-  watch1: { n: 1, t: ['Watch a party on its quest', 'Titta på en grupp på uppdrag'] },
-  cheer5: { n: 5, t: ['Cheer for your heroes 5 times', 'Heja på hjältarna 5 gånger'] },
-  frost1: { n: 1, t: ['Finish a quest in Frostfell', 'Klara ett uppdrag i Frostfjällen'], frost: true },
+  win3: { t: ['Win 3 quests', 'Vinn 3 uppdrag'], n: 3 },
+  burst2: { t: ['Use Dawnburst 2 times', 'Använd Dawnburst 2 gånger'], n: 2 },
+  kill15: { t: ['Defeat 15 monsters', 'Besegra 15 monster'], n: 15 },
+  spell5: { t: ['Use 5 skills', 'Använd 5 förmågor'], n: 5 },
+  bounty1: { t: ['Win a bounty', 'Vinn ett jaktuppdrag'], n: 1 },
+  weak4: { t: ['Hit a weak spot 4 times', 'Träffa en svag punkt 4 gånger'], n: 4 },
+  stars1: { t: ['Win a quest with 3 stars', 'Vinn ett uppdrag med 3 stjärnor'], n: 1 },
+  collect1: { t: ['Collect the Treasury', 'Töm skattkammaren'], n: 1 },
 };
-export const DAILY_GOLD = 60, DAILY_BONUS = 100;
+export const DAILY_GOLD = 80, DAILY_BONUS = 250;
 
-// ---------- prestationer (samma id som i Game Center, dawnkeep.ach.<id>) ----------
-export const ACHS = [
-  { id: 'first_quest', p: 10, n: ['First Chest', 'Första kistan'], d: ['Bring your first party home.', 'Ta hem din första grupp.'] },
-  { id: 'quests_25', p: 30, n: ['Busy Board', 'Full tavla'], d: ['Finish 25 quests.', 'Klara 25 uppdrag.'] },
-  { id: 'quests_100', p: 80, n: ['Guild of Legend', 'Ett legendariskt gille'], d: ['Finish 100 quests.', 'Klara 100 uppdrag.'] },
-  { id: 'great_10', p: 40, n: ['Storybook Heroes', 'Sagohjältar'], d: ['Win 10 great successes.', 'Få 10 storartade lyckanden.'] },
-  { id: 'mistwood', p: 20, n: ['Into the Mist', 'In i dimman'], d: ['Open Mistwood.', 'Öppna Dimskogen.'] },
-  { id: 'saltcoast', p: 30, n: ['Salt and Spray', 'Salt och skum'], d: ['Open Saltcoast.', 'Öppna Saltkusten.'] },
-  { id: 'ashpeaks', p: 50, n: ['Ember Road', 'Glödvägen'], d: ['Open Ashpeaks.', 'Öppna Askbergen.'] },
-  { id: 'frostfell', p: 60, n: ['Beyond the Frost', 'Bortom frosten'], d: ['Open Frostfell, the new world.', 'Öppna Frostfjällen, den nya världen.'] },
-  { id: 'frost_10', p: 80, n: ['Snow on the Boots', 'Snö på stövlarna'], d: ['Finish 10 quests in Frostfell.', 'Klara 10 uppdrag i Frostfjällen.'] },
-  { id: 'curios_all', p: 100, n: ['Curio Collector', 'Kuriosasamlaren'], d: ['Fill the whole Curio Shelf.', 'Fyll hela kuriosahyllan.'] },
-  { id: 'week_quest', p: 40, n: ['Three-Part Tale', 'En saga i tre delar'], d: ['Finish a week quest.', 'Klara ett veckouppdrag.'] },
-  { id: 'hero_lv10', p: 50, n: ['Seasoned', 'Erfaren'], d: ['Raise a hero to level 10.', 'Höj en hjälte till nivå 10.'] },
-  { id: 'full_guild', p: 40, n: ['Full House', 'Fullt hus'], d: ['Have 10 heroes in the guild.', 'Ha 10 hjältar i gillet.'] },
-  { id: 'streak_7', p: 50, n: ['Every Day a Quest', 'Ett uppdrag varje dag'], d: ['Send out a party 7 days in a row.', 'Skicka ut en grupp 7 dagar i rad.'] },
-  { id: 'festival', p: 60, n: ['Lantern Bearer', 'Lyktbärare'], d: ['Finish 5 festival notes during the Frost Lantern Festival.', 'Klara 5 festlappar under Frostlyktefesten.'] },
-  { id: 'daily_all', p: 30, n: ['Errand Runner', 'Ärendespringare'], d: ['Finish all three daily tasks in one day.', 'Klara alla tre dagens uppgifter samma dag.'] },
-];
-
-// ---------- händelsen som lanserar utbyggnaden: Frostlyktefesten (datum kan styras från servern, /handelse) ----------
-export const FEST = { id: 'lyktfest-2026', start: '2026-12-20', end: '2027-01-10', notes: 5, gift: 150 };
-export const FEST_NAME = ['Frost Lantern Festival', 'Frostlyktefesten'];
-export const FEST_NOTE = ['Festival note: {0}', 'Festlapp: {0}'];
+// ---------- smeknamn (kompislistan, inga egna namn) ----------
+export const NICK_A = ['Brave', 'Golden', 'Quiet', 'Swift', 'Lucky', 'Bright', 'Iron', 'Merry', 'Wise', 'Bold', 'Silver', 'Gentle'];
+export const NICK_B = ['Lantern', 'Falcon', 'Badger', 'Oak', 'Comet', 'Fox', 'Banner', 'Ember', 'Raven', 'Stag', 'Sparrow', 'Shield'];
