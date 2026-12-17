@@ -1,258 +1,257 @@
-// Hjältarna i Dawnkeep Heroes, ritade i lager pixel för pixel med Drömgårdens kit (window.ARK):
-// kropp och hud, kläder/rustning i utrustningens nivåfärg, hjälm eller hatt, och vapnet i handen.
-// Utrustningen syns: vapen och rustning byter färg (brons → järn → stål → solstål → månsilver → gryning), och
-// riddarens hjälm byter form med nivån. Sidovy mot vänster (monstren står till vänster i striden).
-// Poser: idle (2 andetag), walk (2 steg), ready, wind, strike, cast, guard, hurt, victory, ko.
-// Canvas 44×42 bildpunkter, fötterna på rad 40, kroppen kring x = 24. Allt cachas per nyckel.
-import { CLASSES, TIER_COL } from './data.js';
-import { itemInfo } from './data.js';
+// Hjältarna i Dawnkeep Heroes, ritade i vektor med cel-shading (vec.js) – högupplösta, inte pixel.
+// Varje hjälte byggs i lager: bakre arm (sköld/koger/mantel), ben, kropp och kläder i rustningens nivåfärg, huvud
+// med ansikte, hår och huvudbonad, och främre arm med vapnet. Utrustningen syns: vapen och rustning byter färg
+// (brons → järn → stål → solstål → månsilver → gryning) och riddarens hjälm byter form med nivån.
+// Hjältarna tittar åt vänster (monstren står till vänster). Origo = mitt mellan fötterna, figuren är ~52 hög.
+// Poser: idle (andas), walk, ready, wind, strike, cast, guard, hurt, victory, ko.
+import { CLASSES, TIER_COL, itemInfo } from './data.js';
+import { shape, flat, stick, line, glint, sparkle, poly, oval, box, tone, sprite, drawSprite } from './vec.js';
 
-const A = window.ARK, C = A.PAL;
-const K = C.kontur, TRA = C.tra, STEN = C.sten, GUL = C.gul, ROD = C.rod, GRAS = C.gras, VIT = C.vitt, LILA = C.lila, BLA = C.bla, JORD = C.jord;
-const hex = (s) => parseInt(s.slice(1), 16);
-const TIER = TIER_COL.map((r) => r.map(hex));
-const HAIR = [[0x8a5a34, 0x6a4024, 0x4a2a18], [0xf0d080, 0xd8a848, 0xa87a30], [0xd06a3a, 0xa84a2a, 0x7a3020], [0x4a3a3a, 0x2e2426, 0x1e1618], [0xe8e0d0, 0xc8bca8, 0x9a8e7c], [0x9a6ab0, 0x7a4c90, 0x52307c]];
-const ORANGE = [0xffc070, 0xf09040, 0xc86428, 0x8a4020];
-const ROSE = 0xf0a0a0;
-export const HW = 44, HH = 42, FOOT = 40, CX = 24;
-const cache = new Map();
-
-// tier för en plats (1–6)
+export const HW = 72, HH = 70, OX = 38, OY = 62;
+const SKIN = [['#ffe6cc', '#f8c8a0', '#dc9c78'], ['#fff0e4', '#f8d8c4', '#e0aa98'], ['#f6c48c', '#dca064', '#b4783e'], ['#d49a6a', '#b07448', '#86522e'], ['#9c6a48', '#7a4c30', '#56321e']];
+const HAIR = [['#b07a4c', '#7c5030', '#56321e'], ['#fff0a8', '#e8c060', '#b88a30'], ['#f08a5a', '#c8583a', '#8c3424'], ['#6a5a62', '#3e3240', '#261c28'], ['#fffaf0', '#dcd4c8', '#a89e92'], ['#c898e0', '#9466b8', '#644088']];
+const EYE = ['#4a7ac8', '#3a8a5a', '#8a5a3a', '#7a4ab0', '#3a6a8a', '#a0603a'];
+const RED = ['#ff9a8a', '#d84a4a', '#9a2a3a'], GOLD = ['#fff2b0', '#f8d25a', '#c88a20'], WING = ['#ffffff', '#f2eadc', '#c8bca8'];
 const tierOf = (h, s) => itemInfo(h.gear?.[s])?.t || 1;
+const T = (t) => TIER_COL[Math.max(0, Math.min(5, t - 1))];
 
-// --------------------------------------------------------------------- vapen
-// ritas från handen (hx, hy) i riktning (dx, dy) (normaliserad), med typens längd
-function weapon(P, type, t, hx, hy, dx, dy) {
-  const T = TIER[t - 1], n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
-  const px = -dy, py = dx;   // vinkelrätt
-  const line = (len, off, col, from = 0) => { for (let i = from; i <= len; i++) P.px(Math.round(hx + dx * i + px * off), Math.round(hy + dy * i + py * off), col); };
-  if (type === 'sword') {
-    line(3, 0, TRA[3]); line(3, 1, TRA[4]);                       // fäste
-    for (let o = -2; o <= 3; o++) P.px(Math.round(hx + dx * 3 + px * o), Math.round(hy + dy * 3 + py * o), T[2]);   // parerstång
-    line(15, 0, T[0], 4); line(15, 1, T[2], 4); line(14, -0.6, T[1], 5);
-    P.px(Math.round(hx + dx * 16), Math.round(hy + dy * 16), T[1]);
-    P.px(Math.round(hx - dx), Math.round(hy - dy), GUL[1]);           // knapp
-  } else if (type === 'mace') {
-    line(10, 0, TRA[2]); line(10, 1, TRA[3]);
-    const ex = hx + dx * 12, ey = hy + dy * 12;
-    P.ellips(Math.round(ex), Math.round(ey), 3, 3, T[2]); P.ellips(Math.round(ex) - 1, Math.round(ey) - 1, 2, 2, T[1]); P.px(Math.round(ex) - 1, Math.round(ey) - 2, T[0]);
-    for (const [ax, ay] of [[0, -4], [4, 0], [0, 4], [-4, 0]]) P.px(Math.round(ex + ax), Math.round(ey + ay), T[3]);
-  } else if (type === 'staff') {
-    line(19, 0, TRA[2], -3); line(19, 1, TRA[3], -3);
-    const ex = hx + dx * 21, ey = hy + dy * 21;
-    for (let o = -2; o <= 2; o++) P.px(Math.round(ex - dx * 2 + px * o), Math.round(ey - dy * 2 + py * o), T[2]);   // klo runt kulan
-    P.ellips(Math.round(ex), Math.round(ey), 2, 2, [0x9ad4ff, 0xff9a84, 0xb8f0a0, 0xfff0a0, 0xe0c8ff, 0xffd0e8][t - 1]);
-    P.px(Math.round(ex) - 1, Math.round(ey) - 1, VIT[0]);
-  } else if (type === 'daggers') {
-    line(2, 0, TRA[3]); line(8, 0, T[0], 3); line(8, 1, T[2], 3); P.px(Math.round(hx + dx * 3 + px * -1), Math.round(hy + dy * 3 + py * -1), T[3]); P.px(Math.round(hx + dx * 3 + px * 2), Math.round(hy + dy * 3 + py * 2), T[3]);
-  } else if (type === 'bow') {
-    // bågen hålls lodrätt framför handen
-    for (let i = -9; i <= 9; i++) { const bx = Math.round(hx - 3 + Math.abs(i) * Math.abs(i) / 22), by = hy + i; P.px(bx, by, Math.abs(i) > 6 ? T[2] : T[1]); P.px(bx + 1, by, T[3]); }
-    P.px(hx - 3, hy - 1, TRA[3]); P.px(hx - 3, hy, TRA[3]); P.px(hx - 3, hy + 1, TRA[3]);
-    for (let i = -9; i <= 9; i++) P.px(hx + 1 + Math.round(Math.abs(i) * Math.abs(i) / 22) - (Math.abs(i) < 9 ? 0 : 0), hy + i, VIT[1], 0.9);
-  } else if (type === 'fists') {
-    for (let k = 0; k < 3; k++) { const ox = hx + dx * 2 + px * (k - 1) * 1.5, oy = hy + dy * 2 + py * (k - 1) * 1.5; for (let i = 0; i < 4; i++) P.px(Math.round(ox + dx * i), Math.round(oy + dy * i), i < 2 ? T[1] : T[0]); }
-  } else if (type === 'lance') {
-    line(26, 0, TRA[1], -8); line(26, 1, TRA[3], -8);
-    for (let o = -2; o <= 3; o++) P.px(Math.round(hx + dx * 2 + px * o), Math.round(hy + dy * 2 + py * o), T[2]);
-    for (let i = 27; i <= 32; i++) { const w = Math.max(0, Math.round((32 - i) / 2)); for (let o = -w; o <= w + 1; o++) P.px(Math.round(hx + dx * i + px * o), Math.round(hy + dy * i + py * o), o <= 0 ? T[0] : T[2]); }
-    P.px(Math.round(hx + dx * 24 + px * -2), Math.round(hy + dy * 24 + py * -2), ROD[1]); P.px(Math.round(hx + dx * 23 + px * -3), Math.round(hy + dy * 23 + py * -3), ROD[1]);
-  }
-}
-
-// --------------------------------------------------------------------- huvudet
-function head(P, h, x, y, opt = {}) {
-  const sk = C.hud[h.skin | 0], hr = HAIR[h.hair | 0], cls = h.cls, ta = tierOf(h, 'a'), T = TIER[ta - 1];
-  // ansikte (vänd åt vänster, tre kvart)
-  P.rect(x + 2, y + 2, 9, 8, sk[1]); P.rect(x + 3, y + 10, 7, 1, sk[1]);
-  P.rect(x + 2, y + 2, 2, 7, sk[0]); P.px(x + 1, y + 6, sk[1]);                  // panna, näsa
-  P.rect(x + 9, y + 3, 2, 7, sk[2]); P.px(x + 3, y + 10, sk[2]);
-  if (opt.closed) { P.rect(x + 3, y + 6, 2, 1, K); P.rect(x + 7, y + 6, 2, 1, K); }
-  else if (opt.hurt) { P.px(x + 3, y + 5, K); P.px(x + 4, y + 6, K); P.px(x + 4, y + 5, K); P.px(x + 3, y + 6, K); P.px(x + 7, y + 5, K); P.px(x + 7, y + 6, K); }
-  else { P.rect(x + 3, y + 5, 2, 2, K); P.px(x + 3, y + 5, VIT[0]); P.rect(x + 7, y + 5, 1, 2, K); }
-  P.px(x + 3, y + 8, ROSE); P.px(x + 4, y + 8, ROSE);
-  P.px(x + 4, y + 9, opt.hurt ? K : sk[2]);
-  // hår och huvudbonad per klass
-  if (cls === 'knight') {
-    if (ta <= 2) {                                 // öppen hjälm med nässkydd
-      P.rect(x + 1, y - 1, 11, 4, T[1]); P.rect(x + 2, y - 2, 8, 1, T[1]); P.rect(x + 1, y - 1, 3, 2, T[0]); P.rect(x + 9, y + 2, 3, 6, T[2]); P.rect(x + 3, y + 3, 1, 3, T[2]);
-      P.rect(x + 10, y + 7, 2, 3, hr[1]);
-    } else if (ta <= 4) {                          // stängd hjälm med visirspringa
-      P.rect(x + 1, y - 2, 11, 12, T[1]); P.rect(x + 2, y - 3, 8, 1, T[1]); P.rect(x + 1, y - 2, 3, 10, T[0]); P.rect(x + 9, y - 1, 3, 11, T[2]);
-      P.rect(x + 1, y + 5, 8, 1, K); P.px(x + 3, y + 5, 0xfff0a0); P.rect(x + 2, y + 8, 6, 1, T[2]); for (let i = 0; i < 3; i++) P.px(x + 3 + i * 2, y + 7, T[3]);
-      P.rect(x + 6, y - 5, 2, 3, ROD[1]); P.rect(x + 8, y - 4, 3, 2, ROD[2]); P.px(x + 6, y - 5, ROD[0]);
-    } else {                                       // krönt hjälm med vingar
-      P.rect(x + 1, y - 2, 11, 12, T[1]); P.rect(x + 2, y - 3, 8, 1, T[1]); P.rect(x + 1, y - 2, 3, 10, T[0]); P.rect(x + 9, y - 1, 3, 11, T[2]);
-      P.rect(x + 1, y + 5, 8, 1, K); P.px(x + 3, y + 5, 0xfff0a0); P.rect(x + 2, y + 8, 6, 1, T[2]);
-      for (let i = 0; i < 5; i++) { P.rect(x + 10 + i, y - 1 - i, 2, 2, i < 2 ? T[0] : VIT[0]); P.px(x + 11 + i, y + 1 - i, VIT[1]); }
-      P.rect(x + 5, y - 5, 3, 3, h.crown ? GUL[1] : ROD[1]); P.px(x + 5, y - 5, h.crown ? GUL[0] : ROD[0]);
-    }
-  } else if (cls === 'cleric') {
-    P.rect(x + 1, y, 11, 3, hr[1]); P.rect(x + 2, y - 1, 8, 1, hr[1]); P.rect(x + 8, y + 1, 4, 11, hr[1]); P.rect(x + 10, y + 3, 2, 10, hr[2]); P.rect(x + 2, y, 3, 1, hr[0]); P.px(x + 1, y + 3, hr[1]);
-    P.rect(x + 1, y + 1, 10, 1, T[2]); P.px(x + 3, y + 1, T[0]); P.rect(x + 4, y, 2, 2, 0x9ad4ff); P.px(x + 4, y, VIT[0]);      // ring med sten
-  } else if (cls === 'mage') {
-    const H1 = BLA[2], H2 = BLA[3], H0 = BLA[1];
-    P.rect(x + 9, y + 2, 3, 7, hr[1]); P.px(x + 9, y + 9, hr[2]); P.rect(x + 2, y + 9, 2, 3, hr[0]); P.px(x + 3, y + 11, hr[1]); // skägg
-    P.rect(x - 2, y + 1, 16, 2, H1); P.rect(x - 2, y + 2, 16, 1, H2);                                   // brätte
-    P.rect(x + 1, y - 2, 10, 3, H1); P.rect(x + 3, y - 4, 7, 2, H1); P.rect(x + 5, y - 6, 5, 2, H1); P.rect(x + 7, y - 8, 4, 2, H1); P.rect(x + 10, y - 9, 3, 2, H1); P.px(x + 13, y - 8, H1);
-    P.rect(x + 1, y - 2, 3, 3, H0); P.rect(x + 3, y - 4, 2, 2, H0); P.rect(x + 9, y - 2, 2, 3, H2);
-    P.rect(x + 1, y, 10, 1, T[1]); P.px(x + 6, y, T[0]);
-    for (const [sx, sy] of [[5, -3], [8, -6]]) P.px(x + sx, y + sy, GUL[0]);
-  } else if (cls === 'rogue') {
-    const H1 = GRAS[4], H0 = GRAS[3], H2 = 0x26402a;
-    P.rect(x, y - 1, 12, 5, H1); P.rect(x + 1, y - 2, 9, 1, H1); P.rect(x + 9, y + 1, 4, 10, H1); P.rect(x + 11, y + 4, 3, 7, H2); P.rect(x + 1, y - 1, 3, 2, H0); P.px(x, y + 4, H1);
-    P.rect(x + 1, y + 7, 9, 3, 0x3a3038); P.rect(x + 1, y + 7, 9, 1, 0x4e4048); P.px(x + 1, y + 8, 0x4e4048);   // ansiktsduk
-    P.rect(x + 2, y + 1, 7, 1, hr[1]);
-  } else if (cls === 'ranger') {
-    P.rect(x + 1, y - 1, 11, 4, hr[1]); P.rect(x + 2, y - 2, 8, 1, hr[1]); P.rect(x + 9, y + 1, 3, 9, hr[1]); P.rect(x + 11, y + 4, 2, 8, hr[2]); P.rect(x + 2, y - 1, 3, 1, hr[0]); P.px(x + 1, y + 3, hr[1]);
-    P.rect(x, y - 1, 12, 2, GRAS[3]); P.rect(x + 1, y - 3, 9, 2, GRAS[2]); P.px(x + 2, y - 3, GRAS[1]);    // mössa
-    P.rect(x + 9, y - 6, 1, 5, T[1]); P.rect(x + 10, y - 7, 1, 3, ROD[1]); P.px(x + 10, y - 7, ROD[0]);   // fjäder
-  } else if (cls === 'monk') {
-    P.rect(x + 2, y + 1, 9, 2, sk[1]); P.rect(x + 3, y, 7, 1, sk[1]); P.px(x + 4, y + 1, sk[0]); P.px(x + 5, y, sk[0]);
-    P.rect(x + 7, y - 3, 3, 3, hr[1]); P.px(x + 8, y - 3, hr[0]); P.rect(x + 10, y - 2, 2, 1, hr[2]);
-    P.rect(x + 1, y + 2, 11, 2, T[2]); P.rect(x + 1, y + 2, 11, 1, T[1]); P.rect(x + 11, y + 3, 3, 1, T[2]); P.rect(x + 12, y + 4, 2, 2, T[2]);
-  } else if (cls === 'sunlancer') {
-    P.rect(x + 9, y + 3, 3, 4, hr[1]); for (let i = 0; i < 8; i++) P.rect(x + 11 + Math.floor(i / 2), y + 4 + i, 2, 1, i < 5 ? hr[1] : hr[2]);
-    P.rect(x + 1, y - 2, 11, 5, T[1]); P.rect(x + 2, y - 3, 8, 1, T[1]); P.rect(x + 1, y - 2, 3, 3, T[0]); P.rect(x + 9, y - 1, 3, 4, T[2]); P.rect(x + 1, y + 2, 2, 4, T[1]);
-    for (let i = 0; i < 4; i++) { P.rect(x + 9 + i, y - 3 - i, 2, 1, VIT[0]); P.rect(x + 10 + i, y - 2 - i, 2, 1, VIT[1]); }
-    P.rect(x + 5, y - 1, 2, 2, ROD[1]); P.px(x + 5, y - 1, ROD[0]);
-  }
-}
-
-// --------------------------------------------------------------------- kroppen
-// klassens klädfärger: [ljus, bas, skugga, mörk]
-function cloth(h) {
-  const T = TIER[tierOf(h, 'a') - 1];
+// ---------------------------------------------------------------- klädfärger per klass
+function outfit(h) {
+  const A = T(tierOf(h, 'a'));
   switch (h.cls) {
-    case 'knight': return { body: T, trim: [ROD[0], ROD[1], ROD[2], ROD[3]], legs: [STEN[2], STEN[3], STEN[4], 0x2e2a2a], boots: T, robe: false };
-    case 'sunlancer': return { body: T, trim: [VIT[0], VIT[1], VIT[2], 0x9a8e7c], legs: [BLA[1], BLA[2], BLA[3], 0x1e2e58], boots: T, robe: false };
-    case 'cleric': return { body: [VIT[0], VIT[1], VIT[2], 0xb0a088], trim: T, legs: [VIT[1], VIT[2], 0xb0a088, 0x8a7e6a], boots: [TRA[1], TRA[2], TRA[3], TRA[4]], robe: true };
-    case 'mage': return { body: [LILA[1], LILA[2], LILA[3], 0x3a2058], trim: T, legs: [LILA[2], LILA[3], 0x3a2058, 0x2a1840], boots: [TRA[2], TRA[3], TRA[4], 0x3a2214], robe: true };
-    case 'rogue': return { body: [0x5a6a58, 0x445444, 0x334033, 0x24302a], trim: T, legs: [0x4e4048, 0x3a3038, 0x2c242a, 0x1e181c], boots: [TRA[2], TRA[3], TRA[4], 0x3a2214], robe: false };
-    case 'ranger': return { body: [GRAS[1], GRAS[2], GRAS[3], GRAS[4]], trim: T, legs: [TRA[2], TRA[3], TRA[4], 0x3a2214], boots: [TRA[1], TRA[2], TRA[3], TRA[4]], robe: false };
-    case 'monk': return { body: ORANGE, trim: T, legs: [0x5a4a40, 0x443830, 0x342a24, 0x241c18], boots: [0xd8c8ac, 0xb8a890, 0x948670, 0x6a5e4e], robe: false };
-    default: return { body: [STEN[0], STEN[1], STEN[2], STEN[3]], trim: T, legs: [STEN[2], STEN[3], STEN[4], K], boots: [TRA[2], TRA[3], TRA[4], K], robe: false };
+    case 'knight': return { body: A, trim: RED, legs: ['#9a94a0', '#6c6672', '#4a4450'], boots: A, cape: ['#e05a5a', '#b03440', '#7a2030'], metal: true };
+    case 'sunlancer': return { body: A, trim: WING, legs: ['#7aa8e8', '#4a78c8', '#2e5296'], boots: A, cape: ['#6aa0f0', '#3e70c8', '#28488c'], metal: true };
+    case 'cleric': return { body: ['#fffaf0', '#f4ead8', '#d4c4a8'], trim: A, legs: ['#fffaf0', '#f4ead8', '#d4c4a8'], boots: ['#d8a46a', '#a87442', '#7a4e2a'], robe: true };
+    case 'mage': return { body: ['#c8a0f0', '#8a5cc8', '#5c3896'], trim: A, legs: ['#8a5cc8', '#5c3896', '#3e2468'], boots: ['#b88a5a', '#865c34', '#5c3a20'], robe: true };
+    case 'rogue': return { body: ['#7a9a7a', '#4e6e52', '#344c3a'], trim: A, legs: ['#6a5c68', '#463a46', '#2e2630'], boots: ['#a87a52', '#7a5232', '#52341e'] };
+    case 'ranger': return { body: ['#b4e070', '#78b448', '#4e8434'], trim: A, legs: ['#c8986a', '#986a44', '#6a4428'], boots: ['#b07a4a', '#7c5030', '#56321e'] };
+    case 'monk': return { body: ['#ffc880', '#f0943e', '#c46424'], trim: A, legs: ['#7a6a60', '#54463e', '#382e28'], boots: ['#f0e0c0', '#cdb894', '#a08a68'] };
+    default: return { body: A, trim: A, legs: A, boots: A };
   }
 }
 
-// pose → kroppens och armens läge
-// hand = handens position relativt X (kroppens vänsterkant), dir = vapnets riktning
-const POSES = {
-  idle: { lean: 0, dy: 0, hand: [1, 25], dir: [-0.35, 1] },
-  walk: { lean: 0, dy: 0, hand: [1, 24], dir: [-0.3, 1] },
-  ready: { lean: 0, dy: 0, hand: [-1, 21], dir: [-0.8, -0.6] },
-  wind: { lean: 1, dy: 0, hand: [7, 12], dir: [0.5, -1] },
-  strike: { lean: -2, dy: 1, hand: [-3, 21], dir: [-1, 0.25] },
-  cast: { lean: 0, dy: 0, hand: [-1, 14], dir: [-0.15, -1] },
-  guard: { lean: 1, dy: 2, hand: [0, 20], dir: [-0.4, -1] },
-  hurt: { lean: 3, dy: 0, hand: [4, 22], dir: [0.4, 1] },
-  victory: { lean: 0, dy: 0, hand: [3, 9], dir: [0.15, -1] },
+// ---------------------------------------------------------------- poser
+// lean = överkroppens lutning (negativ = framåt mot vänster), dy = huka, fa/ba = främre/bakre hand relativt axeln,
+// wa = vapnets vinkel (0 = åt vänster… nej: 0 = åt höger i canvas, π = vänster), step = benens isär
+const POSE = {
+  idle: { lean: 0, dy: 0, fa: [-3, 10], ba: [3, 10], wa: 1.95, step: 0 },
+  walk: { lean: -0.05, dy: 0, fa: [-3, 10], ba: [4, 9], wa: 1.9, step: 3 },
+  ready: { lean: -0.08, dy: 1, fa: [-7, 6], ba: [3, 9], wa: -2.6, step: 2.5 },
+  wind: { lean: 0.12, dy: 0.5, fa: [3, -7], ba: [4, 8], wa: -1.2, step: 3 },
+  strike: { lean: -0.25, dy: 2, fa: [-11, 4], ba: [5, 6], wa: 3.0, step: 5 },
+  cast: { lean: -0.04, dy: 0, fa: [-6, -6], ba: [-3, 4], wa: -1.75, step: 1.5 },
+  guard: { lean: 0.05, dy: 2.5, fa: [-6, 3], ba: [-4, 4], wa: -1.75, step: 3 },
+  hurt: { lean: 0.28, dy: 1, fa: [2, 8], ba: [5, 7], wa: 1.2, step: 2 },
+  victory: { lean: 0.04, dy: -0.5, fa: [-2, -11], ba: [4, 8], wa: -1.6, step: 1.5 },
 };
 
-function body(P, h, pose, frame) {
-  const pz = POSES[pose] || POSES.idle, cl = cloth(h), cls = h.cls, X = 17 + pz.lean;
-  const breathe = pose === 'idle' || pose === 'ready' ? (frame % 2) : 0;
-  const by = pz.dy;                                   // hukar
-  const top = 4 + by + breathe;
-  const wt = tierOf(h, 'w'), wtype = CLASSES[cls].wpn, B = cl.body, T = TIER[tierOf(h, 'a') - 1];
-  // ---- bakre arm och sköld/koger/mantel (bakom kroppen)
-  if (cls === 'ranger') { P.rect(X + 9, top + 13, 4, 11, TRA[3]); P.rect(X + 9, top + 13, 1, 11, TRA[2]); for (let i = 0; i < 3; i++) { P.rect(X + 10 + i, top + 9, 1, 4, TRA[1]); P.px(X + 10 + i, top + 8, ROD[1]); } }
-  if (cls === 'sunlancer' || cls === 'knight') { P.rect(X + 8, top + 13, 5, 16, cls === 'knight' ? ROD[2] : BLA[2]); P.rect(X + 11, top + 14, 2, 16, cls === 'knight' ? ROD[3] : BLA[3]); }   // mantel
-  P.rect(X + 9, top + 13, 3, 8, B[2]); P.rect(X + 9, top + 21, 3, 2, C.hud[h.skin | 0][2]);
-  if (cls === 'knight') {                             // sköld på bakre armen
-    const sx = X + 9, sy = top + 13;
-    P.rect(sx, sy, 6, 9, T[1]); P.rect(sx + 1, sy + 9, 4, 2, T[1]); P.rect(sx + 2, sy + 11, 2, 1, T[2]);
-    P.rect(sx, sy, 2, 9, T[0]); P.rect(sx + 4, sy + 1, 2, 9, T[2]);
-    P.rect(sx + 2, sy + 3, 2, 4, ROD[1]); P.rect(sx + 1, sy + 4, 4, 2, ROD[1]); P.px(sx + 2, sy + 3, ROD[0]);
+// ---------------------------------------------------------------- vapen (från handen hx,hy i vinkel a)
+function weapon(c, type, t, hx, hy, a) {
+  const M = T(t), dx = Math.cos(a), dy = Math.sin(a), px = -dy, py = dx;
+  const P = (along, side) => [hx + dx * along + px * side, hy + dy * along + py * side];
+  const M3 = [M[0], M[1], M[2]];
+  if (type === 'sword') {
+    stick(c, [P(-3, 0), P(1.5, 0)], ['#c89a6a', '#7c5030'], 1.6);
+    shape(c, poly([P(2, -1.6), P(16, -1.4), P(19.5, 0), P(16, 1.4), P(2, 1.6)], true), M3, { line: 0.8, sd: 0.8, hl: 0.6 });
+    line(c, [P(3, 0), P(16, 0)], M[0], 0.5);
+    shape(c, poly([P(1.2, -4), P(2.4, -4), P(2.4, 4), P(1.2, 4)], true), GOLD, { line: 0.7, sd: 0.5, hl: 0.4 });
+    flat(c, oval(...P(-3.6, 0), 1.3, 1.3), '#f8d25a');
+  } else if (type === 'mace') {
+    stick(c, [P(-2, 0), P(11, 0)], ['#c89a6a', '#86542e'], 1.6);
+    const cx = P(13.5, 0);
+    for (let k = 0; k < 4; k++) { const q = a + k * Math.PI / 2 + 0.4; shape(c, poly([[cx[0] + Math.cos(q) * 3, cx[1] + Math.sin(q) * 3], [cx[0] + Math.cos(q + 0.25) * 5.8, cx[1] + Math.sin(q + 0.25) * 5.8], [cx[0] + Math.cos(q + 0.55) * 3, cx[1] + Math.sin(q + 0.55) * 3]], true), M[2], { line: 0.6 }); }
+    shape(c, oval(cx[0], cx[1], 3.6, 3.6), M3, { line: 0.8 });
+    glint(c, cx[0] - 1, cx[1] - 1.2, 0.8);
+  } else if (type === 'staff') {
+    stick(c, [P(-6, 0), P(19, 0)], ['#d8a46a', '#8c5a32'], 1.8);
+    const g = ['#9ad4ff', '#ff9a84', '#b8f0a0', '#fff0a0', '#e0c8ff', '#ffd0e8'][t - 1];
+    const cx = P(21.5, 0);
+    shape(c, poly([P(18, -2.6), P(21, -3.8), P(24, -2.6), P(25, 0), P(24, 2.6), P(21, 3.8), P(18, 2.6)]), M3, { line: 0.7 });
+    shape(c, oval(cx[0], cx[1], 2.6, 2.6), [tone(g, 0.5), g, tone(g, -0.3)], { line: 0.6 });
+    glint(c, cx[0] - 0.9, cx[1] - 0.9, 0.8);
+  } else if (type === 'daggers') {
+    stick(c, [P(-2, 0), P(1, 0)], ['#a87a52', '#5c3a20'], 1.5);
+    shape(c, poly([P(1.5, -1.2), P(9, -0.8), P(11, 0), P(9, 0.8), P(1.5, 1.2)], true), M3, { line: 0.7, sd: 0.6, hl: 0.4 });
+    shape(c, poly([P(0.8, -2.4), P(1.8, -2.4), P(1.8, 2.4), P(0.8, 2.4)], true), M[2], { line: 0.5 });
+  } else if (type === 'bow') {
+    const top = [hx + 2, hy - 13], bot = [hx + 2, hy + 13], cxp = hx - 8;
+    const arc = () => { c.beginPath(); c.moveTo(...top); c.quadraticCurveTo(cxp, hy, ...bot); };
+    arc(); c.strokeStyle = '#2a1c2e'; c.lineWidth = 3.8; c.stroke();
+    arc(); c.strokeStyle = M[1]; c.lineWidth = 2; c.stroke();
+    line(c, [top, [hx + 4, hy], bot], '#fffaf0', 0.5);
+    shape(c, box(hx - 4.5, hy - 2.5, 3, 5, 1), ['#c89a6a', '#7c5030', '#56321e'], { line: 0.6 });
+  } else if (type === 'fists') {
+    for (let k = -1; k <= 1; k++) shape(c, poly([P(1.5, k * 1.6 - 0.6), P(7.5, k * 2.2), P(1.5, k * 1.6 + 0.6)], true), M3, { line: 0.6, sd: 0.4, hl: 0.3 });
+    shape(c, oval(...P(0.5, 0), 2.4, 3), M3, { line: 0.7 });
+  } else if (type === 'lance') {
+    stick(c, [P(-10, 0), P(27, 0)], ['#f0d8a8', '#b08850'], 1.8);
+    shape(c, poly([P(26, -2), P(36, 0), P(26, 2), P(27.5, 0)], true), M3, { line: 0.8, sd: 0.6, hl: 0.5 });
+    shape(c, poly([P(1, -3), P(4, -2.4), P(4, 2.4), P(1, 3)], true), M3, { line: 0.6 });
+    flat(c, poly([P(22, 1.4), P(25, 5.5), P(19, 4.5)], true), '#ec6450');
+  }
+}
+
+// ---------------------------------------------------------------- huvudet (centrum hx, hy)
+function head(c, h, hx, hy, o) {
+  const sk = SKIN[h.skin | 0], hr = HAIR[h.hair | 0], cls = h.cls, ta = tierOf(h, 'a'), M = T(ta), eye = EYE[((h.hair | 0) + (h.skin | 0)) % EYE.length];
+  const helmet = cls === 'knight' && ta >= 3;
+  // hår och plym bakom huvudet
+  if (cls === 'cleric') shape(c, poly([[hx - 6, hy - 5], [hx + 4, hy - 9], [hx + 10, hy - 2], [hx + 10, hy + 12], [hx + 6, hy + 15], [hx + 1, hy + 9]]), hr, { line: 0.9 });
+  if (cls === 'ranger') shape(c, poly([[hx + 4, hy], [hx + 9, hy + 3], [hx + 11, hy + 10], [hx + 9, hy + 14], [hx + 6, hy + 8]]), hr, { line: 0.8 });
+  if (cls === 'sunlancer') shape(c, poly([[hx + 5, hy - 4], [hx + 12, hy - 1], [hx + 16, hy + 7], [hx + 14, hy + 12], [hx + 10, hy + 5], [hx + 6, hy + 2]]), hr, { line: 0.9 });
+  if (helmet) shape(c, poly([[hx + 3, hy - 10], [hx + 10, hy - 16], [hx + 16, hy - 12], [hx + 13, hy - 5], [hx + 8, hy - 7]]), RED, { line: 0.8 });
+  // ansiktet
+  if (!helmet) {
+    shape(c, poly([[hx - 9, hy - 2], [hx - 7.5, hy - 8], [hx, hy - 10], [hx + 7.5, hy - 7.5], [hx + 9, hy], [hx + 6.5, hy + 6.5], [hx - 1, hy + 8.6], [hx - 7.5, hy + 5.5]]), sk, { line: 1, sd: 1.8, hl: 0.9 });
+    shape(c, oval(hx + 6, hy + 1, 1.8, 2.4), sk, { line: 0.7, sd: 0.6 });
+    const ey = hy + 0.5;
+    if (o.closed) { line(c, [[hx - 6.4, ey + 0.8], [hx - 4, ey + 1.2]], '#2a1c2e', 0.9); line(c, [[hx - 1.6, ey + 1.2], [hx + 1.6, ey + 0.8]], '#2a1c2e', 0.9); }
+    else if (o.hurt) { for (const ex of [-5.2, 0]) { line(c, [[ex + hx - 1.2, ey - 1.2], [ex + hx + 1.2, ey + 1.2]], '#2a1c2e', 0.9); line(c, [[ex + hx + 1.2, ey - 1.2], [ex + hx - 1.2, ey + 1.2]], '#2a1c2e', 0.9); } }
+    else {
+      for (const [ex, rx] of [[-5.2, 1.25], [0, 1.6]]) {
+        flat(c, oval(hx + ex, ey, rx, 2.1), '#fffaf0');
+        flat(c, oval(hx + ex - 0.3, ey + 0.2, rx * 0.8, 1.7), eye);
+        flat(c, oval(hx + ex - 0.3, ey + 0.4, rx * 0.42, 0.95), '#2a1c2e');
+        glint(c, hx + ex - 0.7, ey - 0.6, 0.5);
+        line(c, [[hx + ex - rx - 0.2, ey - 2.2], [hx + ex + rx + 0.2, ey - 2.5]], '#2a1c2e', 0.75);
+      }
+    }
+    line(c, [[hx - 3.6, hy - 3.2], [hx - 6.6, hy - 2.6]], hr[2], 0.7);
+    line(c, [[hx - 1.6, hy - 3.4], [hx + 1.6, hy - 3.2]], hr[2], 0.7);
+    flat(c, oval(hx - 7.2, hy + 3.8, 1.4, 0.8), '#f6a0a0', 0.6); flat(c, oval(hx + 2.6, hy + 4, 1.6, 0.8), '#f6a0a0', 0.5);
+    if (o.hurt) flat(c, oval(hx - 3, hy + 5.6, 1.2, 0.9), '#7a3040'); else line(c, [[hx - 4.2, hy + 5.2], [hx - 2.6, hy + 5.6], [hx - 1.6, hy + 5.1]], '#7a3040', 0.7);
+  }
+  // hår och huvudbonad
+  if (cls === 'knight') {
+    if (!helmet) {
+      shape(c, poly([[hx + 7, hy + 1], [hx + 10, hy + 2], [hx + 9, hy + 7], [hx + 6.5, hy + 6]]), hr, { line: 0.6 });
+      shape(c, poly([[hx - 9.5, hy - 1], [hx - 8.5, hy - 8], [hx, hy - 11.5], [hx + 8.5, hy - 8.5], [hx + 10, hy + 1], [hx + 7, hy + 2], [hx + 5, hy - 3], [hx - 7.5, hy - 3]]), M, { line: 1 });
+      shape(c, box(hx - 5.2, hy - 4, 1.6, 7, 0.5), M, { line: 0.6 });
+      line(c, [[hx - 8.4, hy - 4], [hx + 9, hy - 4.4]], M[2], 0.6);
+    } else {
+      shape(c, poly([[hx - 9.5, hy + 1], [hx - 9, hy - 8], [hx, hy - 12], [hx + 9, hy - 8.5], [hx + 10, hy + 3], [hx + 7, hy + 9], [hx - 2, hy + 10], [hx - 8.5, hy + 7]]), M, { line: 1, sd: 2 });
+      flat(c, box(hx - 9.6, hy - 0.8, 12.6, 2.2, 0.8), '#2a1c2e');
+      flat(c, oval(hx - 6, hy + 0.3, 1.3, 0.6), '#fff2b0'); flat(c, oval(hx - 1.4, hy + 0.3, 1.3, 0.6), '#fff2b0');
+      for (let i = 0; i < 4; i++) flat(c, oval(hx - 6 + i * 2.4, hy + 5, 0.5, 0.8), M[2]);
+      line(c, [[hx - 0.5, hy - 11.5], [hx - 1.5, hy - 1]], M[0], 0.8);
+      if (ta >= 5) {
+        shape(c, poly([[hx + 7, hy - 6], [hx + 13, hy - 13], [hx + 19, hy - 15], [hx + 16, hy - 10], [hx + 19, hy - 9], [hx + 14, hy - 5], [hx + 16, hy - 3], [hx + 9, hy - 1]]), WING, { line: 0.8 });
+        shape(c, poly([[hx - 3, hy - 11], [hx - 1.5, hy - 15], [hx, hy - 12], [hx + 1.5, hy - 15.5], [hx + 3, hy - 11]], true), h.crown ? GOLD : RED, { line: 0.7 });
+      }
+    }
+  } else if (cls === 'cleric') {
+    shape(c, poly([[hx - 9.5, hy - 1], [hx - 8, hy - 8.5], [hx - 1, hy - 11.5], [hx + 7, hy - 9], [hx + 10, hy - 2], [hx + 9, hy + 6], [hx + 5.5, hy - 2], [hx + 1, hy - 6], [hx - 4, hy - 4.5], [hx - 7.5, hy - 3]]), hr, { line: 1 });
+    line(c, [[hx - 9, hy - 4.4], [hx + 9.5, hy - 5.6]], M[1], 1.1);
+    shape(c, poly([[hx - 4.5, hy - 7.5], [hx - 3, hy - 5], [hx - 4.5, hy - 2.6], [hx - 6, hy - 5]]), ['#d8f0ff', '#8ac8f8', '#4a8ac8'], { line: 0.6 });
+  } else if (cls === 'mage') {
+    shape(c, poly([[hx - 8.5, hy - 2], [hx - 7, hy - 7], [hx, hy - 9.5], [hx + 8, hy - 7], [hx + 9.5, hy + 4], [hx + 6, hy + 2], [hx + 4, hy - 3], [hx - 6, hy - 3]]), hr, { line: 0.9 });
+    const H = ['#8ab0f0', '#3e6cc0', '#284a88'];
+    shape(c, poly([[hx - 7, hy - 8], [hx - 3, hy - 16], [hx + 3, hy - 23], [hx + 12, hy - 26], [hx + 8, hy - 21], [hx + 7, hy - 14], [hx + 8, hy - 8.5]]), H, { line: 1, sd: 2.2 });
+    shape(c, poly([[hx - 14, hy - 5], [hx - 4, hy - 9], [hx + 6, hy - 9.5], [hx + 14, hy - 6.5], [hx + 13, hy - 4], [hx, hy - 4.5], [hx - 13, hy - 2.5]]), H, { line: 1 });
+    line(c, [[hx - 6.5, hy - 9.2], [hx + 8, hy - 9.8]], M[1], 1.4);
+    sparkle(c, hx - 0.5, hy - 15, 1.6, '#fff2b0'); sparkle(c, hx + 4, hy - 20, 1.1, '#fff2b0');
+  } else if (cls === 'rogue') {
+    const G = ['#86a886', '#4e6e52', '#2e4434'];
+    shape(c, poly([[hx - 10.5, hy + 1], [hx - 9.5, hy - 8], [hx - 1, hy - 12.5], [hx + 8, hy - 10], [hx + 12, hy - 1], [hx + 14, hy + 9], [hx + 9, hy + 12], [hx + 9, hy + 2], [hx + 4, hy - 4], [hx - 6, hy - 4.5], [hx - 8.5, hy + 2]]), G, { line: 1 });
+    shape(c, poly([[hx - 9.2, hy + 2.6], [hx + 5.5, hy + 2.6], [hx + 6.5, hy + 8], [hx - 1, hy + 9.4], [hx - 7.6, hy + 6.5]]), ['#7a6a78', '#54465a', '#3a2e3e'], { line: 0.8, sd: 0.8 });
+    line(c, [[hx - 6, hy - 4.6], [hx + 3, hy - 4.8]], hr[1], 1);
+  } else if (cls === 'ranger') {
+    shape(c, poly([[hx - 9.5, hy - 1.5], [hx - 8, hy - 8], [hx, hy - 10.5], [hx + 8, hy - 8], [hx + 10, hy], [hx + 7.5, hy + 5], [hx + 5, hy - 2], [hx - 3, hy - 5], [hx - 7.5, hy - 3]]), hr, { line: 0.9 });
+    shape(c, poly([[hx + 6, hy - 10], [hx + 14, hy - 20], [hx + 15, hy - 17], [hx + 8, hy - 8.5]]), RED, { line: 0.6 });
+    shape(c, poly([[hx - 11, hy - 5.5], [hx - 6, hy - 11.5], [hx + 3, hy - 13], [hx + 10, hy - 9.5], [hx + 12, hy - 6], [hx + 2, hy - 6.6]]), ['#b4e070', '#5ea43e', '#3a6c2c'], { line: 0.9 });
+  } else if (cls === 'monk') {
+    shape(c, oval(hx + 1, hy - 11.5, 3, 2.6), hr, { line: 0.8 });
+    line(c, [[hx - 9.2, hy - 4], [hx + 9.4, hy - 4.6]], M[1], 1.6);
+    shape(c, poly([[hx + 8.5, hy - 4.6], [hx + 13, hy - 2], [hx + 12, hy + 3], [hx + 10, hy - 1.6]]), M, { line: 0.6 });
+  } else if (cls === 'sunlancer') {
+    shape(c, poly([[hx - 9.5, hy - 1], [hx - 9, hy - 8.5], [hx, hy - 12], [hx + 8.5, hy - 9], [hx + 10, hy - 2], [hx + 6, hy - 3], [hx - 7.5, hy - 3.5]]), M, { line: 1 });
+    shape(c, poly([[hx - 9.5, hy - 2.5], [hx - 7.5, hy + 4], [hx - 6, hy - 2]]), M, { line: 0.7 });
+    shape(c, poly([[hx + 5, hy - 8], [hx + 11, hy - 15], [hx + 17, hy - 17], [hx + 14, hy - 12], [hx + 17, hy - 11], [hx + 12, hy - 7], [hx + 8, hy - 4]]), WING, { line: 0.8 });
+    shape(c, oval(hx - 1.5, hy - 8, 1.7, 1.7), RED, { line: 0.6 });
+  }
+}
+
+// ---------------------------------------------------------------- hela figuren
+function figure(c, h, pose, frame) {
+  const P = POSE[pose] || POSE.idle, O = outfit(h), cls = h.cls, sk = SKIN[h.skin | 0];
+  const wt = tierOf(h, 'w'), wtype = CLASSES[cls].wpn, A = T(tierOf(h, 'a'));
+  const breathe = (pose === 'idle' || pose === 'ready' || pose === 'guard') && frame ? 0.7 : 0;
+  const dy = P.dy + breathe;
+  let step = P.step;
+  if (pose === 'walk') step = frame ? 4 : -4;
+  const hipY = -13 + dy * 0.4, lean = P.lean;
+  const rot = (x, y) => [x * Math.cos(lean) - (y - hipY) * Math.sin(lean), hipY + x * Math.sin(lean) + (y - hipY) * Math.cos(lean)];
+  const shY = -26 + dy, fsh = rot(-4.5, shY), bsh = rot(4.5, shY);
+  const fh = [fsh[0] + P.fa[0], fsh[1] + P.fa[1]], bh = [bsh[0] + P.ba[0], bsh[1] + P.ba[1]];
+  const head0 = rot(-0.5, -37 + dy);
+  // ---- bakom: mantel, koger
+  if (O.cape) shape(c, poly([rot(-3, shY - 1), rot(6, shY - 1), [bsh[0] + 9 + (pose === 'strike' ? 4 : 0), -3], [bsh[0] + 2, -1.5], [bsh[0] - 4, -6]]), O.cape, { line: 0.9 });
+  if (cls === 'ranger') {
+    shape(c, poly([rot(3, shY - 2), rot(9, shY - 6), rot(11, shY + 9), rot(6, shY + 12)]), ['#c89a6a', '#8c5a32', '#5c3a20'], { line: 0.8 });
+    for (let i = 0; i < 3; i++) { const q = rot(6 + i * 1.6, shY - 4 - i * 0.6); shape(c, poly([q, [q[0] + 1.4, q[1] - 4], [q[0] + 2.6, q[1]]], true), '#ec6450', { line: 0.5 }); }
+  }
+  // ---- bakre arm (+ sköld)
+  stick(c, [bsh, [(bsh[0] + bh[0]) / 2 + 1, (bsh[1] + bh[1]) / 2], bh], [O.body[0], O.metal ? A[2] : O.body[2]], 4.2);
+  shape(c, oval(bh[0], bh[1], 2.2, 2.2), sk, { line: 0.7, sd: 0.6 });
+  if (cls === 'knight') {
+    const sx = bh[0] + 1, sy = bh[1] - 4;
+    shape(c, poly([[sx - 6, sy - 6], [sx + 6, sy - 6], [sx + 6, sy + 3], [sx, sy + 9], [sx - 6, sy + 3]]), A, { line: 1, sd: 1.8 });
+    shape(c, poly([[sx - 3.6, sy - 3.8], [sx + 3.6, sy - 3.8], [sx + 3.6, sy + 2.4], [sx, sy + 6], [sx - 3.6, sy + 2.4]]), RED, { line: 0.6, sd: 1 });
+    shape(c, poly([[sx - 0.8, sy - 3], [sx + 0.8, sy - 3], [sx + 0.8, sy + 4], [sx - 0.8, sy + 4]], true), GOLD, { line: 0.4 });
   }
   // ---- ben
-  const walk = pose === 'walk' ? (frame % 2 ? 1 : -1) : 0;
-  const legTop = top + 23 - breathe;
-  const legH = FOOT - 3 - legTop;
-  if (!cl.robe) {
-    P.rect(X + 7 - walk, legTop, 3, legH, cl.legs[2]);                         // bakre benet
-    P.rect(X + 3 + walk, legTop, 3, legH, cl.legs[1]); P.px(X + 3 + walk, legTop, cl.legs[0]);
-    P.rect(X + 6 - walk, FOOT - 3, 5, 3, cl.boots[2]); P.rect(X + 6 - walk, FOOT - 3, 5, 1, cl.boots[1]);
-    P.rect(X + 1 + walk, FOOT - 3, 5, 3, cl.boots[1]); P.rect(X + 1 + walk, FOOT - 3, 5, 1, cl.boots[0]);
+  if (!O.robe) {
+    for (const [fx, col, bc] of [[3.2 + step * 0.4, O.legs[2], O.boots[2]], [-2.6 - step * 0.6, O.legs[1], O.boots[1]]]) {
+      stick(c, [[fx * 0.45, hipY + 1], [fx, -4]], [tone(col, 0.25), col], 4.4);
+      shape(c, poly([[fx - 2.6, -5.5], [fx + 2.4, -5.5], [fx + 2.4, -1], [fx + 1.6, 0], [fx - 4.4, 0], [fx - 4.4, -1.6]]), [tone(bc, 0.3), bc, tone(bc, -0.3)], { line: 0.9, sd: 0.8 });
+    }
   } else {
-    // mantelns kjol, vidare nedåt, med kant i nivåfärgen
-    for (let y = legTop - 2; y < FOOT - 1; y++) { const w = 10 + Math.floor((y - legTop + 2) / 4); P.rect(X + 1 - Math.floor((w - 10) / 2) - (y > FOOT - 6 ? walk : 0), y, w, 1, y < legTop + 3 ? B[1] : B[1]); P.px(X + 1 - Math.floor((w - 10) / 2), y, B[0]); P.rect(X + w - 3 - Math.floor((w - 10) / 2), y, 2, 1, B[2]); }
-    P.rect(X - 1, FOOT - 3, 13, 2, cl.trim[1]); P.rect(X - 1, FOOT - 3, 13, 1, cl.trim[0]);
-    P.rect(X + 1, FOOT - 1, 4, 1, cl.boots[1]); P.rect(X + 7, FOOT - 1, 4, 1, cl.boots[2]);
+    const sw = pose === 'walk' ? (frame ? 1.5 : -1.5) : step * 0.3;
+    for (const fx of [-4, 2.5]) shape(c, oval(fx + sw * 0.5, -0.6, 2.8, 1.5), O.boots, { line: 0.7, sd: 0.4 });
+    shape(c, poly([rot(-6, hipY - 3), rot(6, hipY - 3), [8 + sw, -1.5], [3, -0.6], [-3, -0.6], [-9 + sw, -1.5]]), O.body, { line: 1, sd: 2 });
+    shape(c, poly([[-9.3 + sw, -3.6], [8.3 + sw, -3.6], [8 + sw, -1.5], [3, -0.6], [-3, -0.6], [-9 + sw, -1.5]]), O.trim, { line: 0.6, sd: 0.4, hl: 0.3 });
   }
-  // ---- bålen
-  P.rect(X + 2, top + 12, 9, 12, B[1]);
-  P.rect(X + 2, top + 12, 2, 11, B[0]); P.rect(X + 9, top + 13, 2, 11, B[2]); P.rect(X + 2, top + 23, 9, 1, B[2]);
-  if (cls === 'knight') { P.rect(X + 4, top + 14, 4, 10, ROD[1]); P.rect(X + 4, top + 14, 1, 10, ROD[0]); P.rect(X + 7, top + 15, 1, 9, ROD[2]); P.rect(X + 5, top + 17, 2, 2, GUL[1]); P.rect(X + 1, top + 11, 4, 3, B[0]); P.rect(X + 1, top + 13, 4, 1, B[2]); }
-  if (cls === 'sunlancer') { P.rect(X + 4, top + 14, 4, 8, VIT[1]); P.rect(X + 5, top + 15, 2, 3, GUL[1]); P.px(X + 5, top + 15, GUL[0]); P.rect(X + 1, top + 11, 4, 3, B[0]); }
-  if (cls === 'cleric') { P.rect(X + 5, top + 12, 2, 12, T[1]); P.px(X + 5, top + 12, T[0]); P.rect(X + 4, top + 16, 4, 1, T[1]); P.rect(X + 2, top + 21, 9, 2, T[2]); }
-  if (cls === 'mage') { P.rect(X + 2, top + 12, 9, 2, T[1]); P.rect(X + 2, top + 12, 9, 1, T[0]); P.rect(X + 2, top + 21, 9, 2, T[2]); P.px(X + 6, top + 22, GUL[0]); }
-  if (cls === 'rogue') { P.linje(X + 2, top + 13, X + 10, top + 22, TRA[3]); P.rect(X + 2, top + 21, 9, 2, TRA[3]); P.rect(X + 5, top + 21, 2, 2, T[1]); P.px(X + 5, top + 21, T[0]); }
-  if (cls === 'ranger') { P.rect(X + 2, top + 21, 9, 2, TRA[3]); P.rect(X + 5, top + 21, 2, 2, T[1]); P.linje(X + 9, top + 12, X + 3, top + 20, TRA[4]); P.rect(X + 2, top + 12, 3, 4, TRA[2]); }
-  if (cls === 'monk') { P.rect(X + 2, top + 21, 9, 2, T[1]); P.rect(X + 2, top + 21, 9, 1, T[0]); P.rect(X + 2, top + 23, 2, 3, T[2]); P.linje(X + 3, top + 12, X + 8, top + 20, ORANGE[3]); P.rect(X + 2, top + 12, 3, 4, C.hud[h.skin | 0][1]); }
-  // rustningens nivå syns också på bältet/axeln
-  if (cls !== 'knight' && cls !== 'sunlancer') { P.rect(X + 9, top + 12, 3, 2, T[1]); P.px(X + 9, top + 12, T[0]); }
-  // ---- huvudet
-  head(P, h, X + (pose === 'hurt' ? 1 : 0), top, { hurt: pose === 'hurt', closed: frame === 9 });
+  // ---- kropp
+  shape(c, poly([rot(-6.5, shY - 1.5), rot(-1, shY - 2.6), rot(6.5, shY - 1.5), rot(6, hipY), rot(-6, hipY)]), O.metal ? A : O.body, { line: 1, sd: 2 });
+  if (cls === 'knight') { shape(c, poly([rot(-3, shY + 1), rot(3, shY + 1), rot(3, hipY - 1), rot(-3, hipY - 1)], true), RED, { line: 0.6, sd: 0.8 }); shape(c, oval(...rot(0, shY + 5), 1.6, 1.6), GOLD, { line: 0.5 }); }
+  if (cls === 'sunlancer') { shape(c, poly([rot(-3.5, shY + 1), rot(3.5, shY + 1), rot(2.5, hipY - 1), rot(-2.5, hipY - 1)], true), O.trim, { line: 0.6, sd: 0.6 }); sparkle(c, ...rot(0, shY + 5), 2.4, '#f8d25a'); }
+  if (cls === 'cleric') { line(c, [rot(0, shY - 2), rot(0, hipY)], A[1], 1.6); line(c, [rot(-2.4, shY + 3), rot(2.4, shY + 3)], A[1], 1.6); }
+  if (cls === 'mage') shape(c, poly([rot(-6.5, shY - 1.5), rot(6.5, shY - 1.5), rot(5, shY + 2), rot(-5, shY + 2)]), A, { line: 0.6, sd: 0.5, hl: 0.4 });
+  if (cls === 'rogue') line(c, [rot(5, shY), rot(-5, hipY - 1)], '#7a5232', 1.4);
+  if (cls === 'ranger') { shape(c, poly([rot(-6.5, shY - 1.5), rot(-1, shY - 2.6), rot(6.5, shY - 1.5), rot(4, shY + 3), rot(-4, shY + 3)]), ['#d8b080', '#a87a4a', '#7c5030'], { line: 0.6, sd: 0.5 }); line(c, [rot(5.5, shY - 1), rot(-5, hipY - 1)], '#7c5030', 1.4); }
+  if (cls === 'monk') shape(c, poly([rot(-6.5, shY - 1.5), rot(-2, shY - 2.4), rot(4, hipY - 2), rot(-1, hipY - 1)]), sk, { line: 0.6, sd: 0.6 });
+  // bälte i nivåfärg
+  shape(c, poly([rot(-6.2, hipY - 2.6), rot(6.2, hipY - 2.6), rot(6.1, hipY), rot(-6.1, hipY)], true), O.metal ? ['#a87a52', '#7a5232', '#52341e'] : A, { line: 0.6, sd: 0.4, hl: 0.3 });
+  const bk = rot(-1.4, hipY - 2.8);
+  shape(c, box(bk[0], bk[1], 2.8, 3, 0.6), GOLD, { line: 0.4, sd: 0.3, hl: 0.2 });
+  if (O.metal) for (const sx of [-6, 6]) shape(c, oval(...rot(sx, shY), 3.6, 2.8), A, { line: 0.8, sd: 1 });
+  // ---- huvud
+  head(c, h, head0[0], head0[1], { hurt: pose === 'hurt', closed: pose === 'victory' && frame });
   // ---- främre arm + vapen
-  const [hx0, hy0] = pz.hand, hx = X + hx0, hy = hy0 + by + breathe;
-  const sx = X + 2, sy = top + 13;                                      // axeln
-  // armen som tjock linje från axeln till handen
-  const sl = cls === 'knight' || cls === 'sunlancer' ? T : cls === 'monk' ? C.hud[h.skin | 0] : B;
-  for (let i = 0; i <= 10; i++) { const ax = Math.round(sx + (hx - sx) * i / 10), ay = Math.round(sy + (hy - sy) * i / 10); P.rect(ax, ay, 3, 3, sl[1]); P.px(ax, ay, sl[0]); }
-  if (cls === 'knight' || cls === 'sunlancer') P.rect(sx - 1, sy - 1, 4, 3, T[0]);
-  const sk = C.hud[h.skin | 0];
-  if (wtype === 'bow') { P.rect(hx, hy, 3, 3, sk[1]); weapon(P, 'bow', wt, hx, hy + 1, -1, 0); }
-  else {
-    let [dx, dy] = pz.dir;
-    if (wtype === 'staff' && pose === 'idle') { dx = -0.1; dy = -1; }          // staven står uppåt
-    if (wtype === 'lance' && (pose === 'idle' || pose === 'walk')) { dx = -0.08; dy = -1; }
-    if (wtype === 'lance' && pose === 'ready') { dx = -1; dy = -0.35; }
-    if (wtype === 'daggers') { weapon(P, 'daggers', wt, X + 10, top + 21, 0.2, 1); }   // andra dolken i bältet
-    weapon(P, wtype, wt, hx + 1, hy + 1, dx, dy);
-    P.rect(hx, hy, 3, 3, sk[1]); P.px(hx, hy, sk[0]);
-  }
+  const elbow = [(fsh[0] + fh[0]) / 2 + (fh[1] < fsh[1] ? -1.5 : 1), (fsh[1] + fh[1]) / 2 + 1];
+  stick(c, [fsh, elbow, fh], [O.body[0], O.metal ? A[1] : cls === 'monk' ? sk[1] : O.body[1]], 4.4);
+  if (O.metal) shape(c, oval(elbow[0], elbow[1], 2, 2), A, { line: 0.6 });
+  const restUp = wtype === 'staff' || wtype === 'lance';
+  if (wtype === 'bow') weapon(c, 'bow', wt, fh[0], fh[1], 0);
+  else weapon(c, wtype, wt, fh[0], fh[1], (pose === 'idle' || pose === 'walk') && restUp ? -1.68 : P.wa);
+  shape(c, oval(fh[0], fh[1], 2.3, 2.3), sk, { line: 0.7, sd: 0.6 });
+  if (wtype === 'daggers') weapon(c, 'daggers', wt, ...rot(5, hipY - 1), 1.3);
 }
 
-function ko(P, h) {
-  const cl = cloth(h), sk = C.hud[h.skin | 0], hr = HAIR[h.hair | 0], y = FOOT - 7;
-  P.rect(8, y + 3, 8, 3, cl.legs[1]); P.rect(5, y + 3, 4, 4, cl.boots[1]);
-  P.rect(15, y + 1, 13, 6, cl.body[1]); P.rect(15, y + 1, 13, 2, cl.body[0]); P.rect(15, y + 6, 13, 1, cl.body[2]);
-  P.rect(28, y, 8, 7, sk[1]); P.rect(30, y, 7, 3, hr[1]); P.rect(35, y + 2, 2, 5, hr[2]);
-  P.rect(30, y + 4, 2, 1, K); P.rect(33, y + 4, 2, 1, K);
-  weapon(P, CLASSES[h.cls].wpn === 'bow' ? 'daggers' : CLASSES[h.cls].wpn, tierOf(h, 'w'), 14, FOOT - 1, -1, 0.05);
-}
-
-// → canvas HW×HH. pose: se POSES + 'ko'. frame: 0/1 (andetag, steg)
+// → sprite { cv, w, h, ox, oy }
 export function heroSprite(h, pose = 'idle', frame = 0) {
-  const key = `${h.cls}:${h.skin}:${h.hair}:${h.gear?.w}:${h.gear?.a}:${h.crown ? 1 : 0}:${pose}:${frame}`;
-  let c = cache.get(key);
-  if (!c) {
-    const P = A.Pix(HW, HH);
-    if (pose === 'ko') ko(P, h); else body(P, h, pose, frame);
-    P.kontur();
-    c = P.canvas(); cache.set(key, c);
-  }
-  return c;
+  const key = `h:${h.cls}:${h.skin}:${h.hair}:${h.gear?.w}:${h.gear?.a}:${h.crown ? 1 : 0}:${pose}:${frame}`;
+  return sprite(key, HW, HH, OX, OY, (c) => {
+    if (pose === 'ko') { c.translate(24, -7); c.rotate(-Math.PI / 2); figure(c, h, 'hurt', 0); }
+    else figure(c, h, pose, frame);
+  });
 }
-// vit siluett (träffblink)
-export function heroFlash(h, pose, frame) {
-  const key = `F:${h.cls}:${h.gear?.w}:${h.gear?.a}:${pose}:${frame}`;
-  let c = cache.get(key);
-  if (!c) { const src = heroSprite(h, pose, frame); c = document.createElement('canvas'); c.width = HW; c.height = HH; const g = c.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#fff8ec'; g.fillRect(0, 0, HW, HH); cache.set(key, c); }
-  return c;
-}
-// porträtt: huvudet ur idle-figuren (16×16)
-export function heroPortrait(c, h, x, y, size = 16) {
-  const im = heroSprite(h, 'idle', 0);
-  c.drawImage(im, 15, h.cls === 'mage' ? 1 : 0, size, size, Math.round(x), Math.round(y), size, size);
-}
-// ritar figuren med fötterna i (x, y), spegelvänd om flip (åt höger)
-export function drawHero(c, h, x, y, pose = 'idle', frame = 0, o = {}) {
-  const im = o.flash ? heroFlash(h, pose, frame) : heroSprite(h, pose, frame);
-  const dx = Math.round(x - (o.flip ? HW - CX : CX)), dy = Math.round(y - FOOT);
-  if (o.alpha != null) { c.save(); c.globalAlpha = o.alpha; }
-  if (o.flip) { c.save(); c.translate(dx + HW, dy); c.scale(-1, 1); c.drawImage(im, 0, 0); c.restore(); }
-  else c.drawImage(im, dx, dy);
-  if (o.alpha != null) c.restore();
+// ritar figuren med fötterna i (x, y). o: { flip (titta åt höger), flash, alpha, scale }
+export function drawHero(c, h, x, y, pose = 'idle', frame = 0, o = {}) { drawSprite(c, heroSprite(h, pose, frame), x, y, o); }
+// porträtt: huvudet i en cirkel (size = diameter)
+export function heroPortrait(c, h, x, y, size = 20) {
+  const s = heroSprite(h, 'idle', 0), sx = s.cv.width / s.w, k = size / 24;
+  c.save(); c.beginPath(); c.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2); c.clip();
+  c.drawImage(s.cv, (s.ox - 13) * sx, (s.oy - 50) * sx, 26 * sx, 26 * sx, x - k, y, 26 * k, 26 * k);
+  c.restore();
 }

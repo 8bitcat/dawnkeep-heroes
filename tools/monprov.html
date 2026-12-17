@@ -1,11 +1,11 @@
-<!doctype html><meta charset="utf-8"><body style="margin:0;background:#2b2550"><canvas id="game" style="image-rendering:pixelated"></canvas>
-<script src="../js/kit.js"></script>
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#3a3470"><canvas id="game"></canvas>
 <script type="module">
+import { V } from '../js/gfx.js';
 import { drawMonster } from '../js/monsters.js';
 import { MONSTERS } from '../js/data.js';
-const W = 420, H = 380, c = document.getElementById('game'); c.width = W; c.height = H; c.style.width = W*3+'px'; c.style.height = H*3+'px';
-const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-let x = 4, y = 100, rowH = 0;
-for (const [id, m] of Object.entries(MONSTERS)) { const w = m.boss ? 92 : 50; if (x + w > W) { x = 4; y += 100; } drawMonster(g, m, x + w/2, y, 0); x += w; }
+const S = 2.5, W = 500, H = 470, c = document.getElementById('game'); V.S = S; c.width = W*S; c.height = H*S;
+const g = c.getContext('2d'); g.setTransform(S,0,0,S,0,0);
+let x = 4, y = 140;
+for (const [id, m] of Object.entries(MONSTERS)) { const w = m.boss ? 130 : 66; if (x + w > W) { x = 4; y += 150; } drawMonster(g, m, x + w/2, y, 0); x += w; }
 window.klar = 1;
 </script>

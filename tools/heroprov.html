@@ -1,13 +1,13 @@
-<!doctype html><meta charset="utf-8"><body style="margin:0;background:#2b2550"><canvas id="game" style="image-rendering:pixelated"></canvas>
-<script src="../js/kit.js"></script>
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#2b2550"><canvas id="game"></canvas>
 <script type="module">
-import { drawHero } from '../js/heroart.js';
-const W = 420, H = 420, c = document.getElementById('game'); c.width = W; c.height = H; c.style.width = W*3+'px'; c.style.height = H*3+'px';
-const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+import { V } from '../js/gfx.js';
+import { drawHero, heroPortrait } from '../js/heroart.js';
+const S = 3, W = 420, H = 430, c = document.getElementById('game'); V.S = S; c.width = W*S; c.height = H*S; c.style.width = W*S+'px';
+const g = c.getContext('2d'); g.setTransform(S,0,0,S,0,0);
 const cls = ['knight','cleric','mage','rogue','ranger','monk','sunlancer'];
 const wp = {knight:'sword',cleric:'mace',mage:'staff',rogue:'daggers',ranger:'bow',monk:'fists',sunlancer:'lance'};
 const ar = {knight:'heavy',cleric:'robe',mage:'robe',rogue:'light',ranger:'light',monk:'light',sunlancer:'heavy'};
 const poses = ['idle','ready','wind','strike','cast','guard','hurt','victory','ko'];
-cls.forEach((k,i)=>{ poses.forEach((p,j)=>{ const t = 1 + (j % 6); drawHero(g,{cls:k,skin:i%5,hair:i%6,gear:{w:wp[k]+t,a:ar[k]+t}}, 26+j*44, 44+i*52, p, 0); }); });
+cls.forEach((k,i)=>{ poses.forEach((p,j)=>{ const t = 1 + (j % 6); drawHero(g,{cls:k,skin:i%5,hair:i%6,gear:{w:wp[k]+t,a:ar[k]+t}}, 26+j*44, 60+i*58, p, 0); }); heroPortrait(g,{cls:k,skin:i%5,hair:i%6,gear:{w:wp[k]+1,a:ar[k]+3}}, 398, 30+i*58, 20); });
 window.klar = 1;
 </script>

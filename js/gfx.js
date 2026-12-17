@@ -1,32 +1,30 @@
-// Ritytan och grundgrafiken för Dawnkeep Heroes. Canvas i heltalsskala, logisk bredd 216–264, stående.
-// Drömgården-stilen (grafikstilar/dromgarden): 1 bildpunkt = 1 spelpixel överallt, varma ramper, sel-out-kontur.
-// Dawnkeeps egna menyer: pergament i nattindigo ram med guldhörn, nattband och rosa gryningsknappar. Allt ritas i koden – inga bildfiler.
+// Ritytan och grundgrafiken för Dawnkeep Heroes: högupplöst canvas (en logisk punkt = V.S skärmpixlar, utan
+// pixelkänsla), mjuka former och gryningsstilens paneler – nattindigo med guldkant, pergament och rosa gryning.
+// Logisk bredd 216–264, stående. Allt ritas i koden, inga bildfiler (BESLUT.md 2026-12-17: cel-shading, inte pixel).
 import { text, textW } from './font.js';
 
-// Drömgårdens ramper (ljus → mörk) + konceptets accenter (plommon, kricka, glöd)
 export const PAL = {
-  kontur: '#2a1c1e', ink: '#3a2622', ink2: '#5a3e30', plum0: '#2a1d2e', plum1: '#3c2a3e', plum2: '#54405a',
+  kontur: '#2a1c2e', ink: '#3a2638', ink2: '#5a4058', plum0: '#1e1838', plum1: '#2b2550', plum2: '#3d3570',
   tra0: '#e8b878', tra1: '#c98e52', tra2: '#a46a3a', tra3: '#7c4a2a', tra4: '#56321e',
-  pap0: '#fff4dc', pap1: '#f2e0b8', pap2: '#e0c890', pap3: '#c8a468', pap4: '#9c7a48',
-  sten0: '#d8d0c0', sten1: '#b0a898', sten2: '#8a8278', sten3: '#645e58', sten4: '#443e3c',
-  gul0: '#fff0a0', gul1: '#f6d050', gul2: '#d8a030', gul3: '#a87020',
-  rod0: '#ff9a84', rod1: '#e8604c', rod2: '#c23e3a', rod3: '#8c2636',
-  gras0: '#a8d65a', gras1: '#86c04a', gras2: '#67a63e', gras3: '#4c8a36', gras4: '#386c2e',
-  vat0: '#a8e4f0', vat1: '#6cc4e4', vat2: '#3e9ad0', vat3: '#2a70b0', vat4: '#1e4c84',
-  kri0: '#9ad4cc', kri1: '#6cb8b0', kri2: '#4f9d9a', kri3: '#36706e',
-  glod0: '#ffb070', glod1: '#f0843c', glod2: '#d9532b', glod3: '#9a3420',
-  lila0: '#e0b8f0', lila1: '#a874d0', lila2: '#7a4ca8', lila3: '#52307c',
-  bla0: '#b8d8ff', bla1: '#5a90dc', bla2: '#3d6cb8', bla3: '#284a88',
-  vit: '#fff8ec', vit1: '#f0e4cc', vit2: '#d8c8ac',
-  // gryningsstilen (Dawnkeeps menyer): nattindigo med guldkant och rosa gryning
-  natt0: '#8c7cc8', natt1: '#5c4f9a', natt2: '#3d3570', natt3: '#2b2550', natt4: '#1e1838',
-  ros0: '#ffd6c8', ros1: '#f4a49a', ros2: '#d8707a', ros3: '#a04a62',
-  skugga: 'rgba(30,26,20,0.26)',
+  pap0: '#fff6e4', pap1: '#f6e6c6', pap2: '#e6cc9c', pap3: '#c8a468', pap4: '#9c7a48',
+  sten0: '#e4dfd6', sten1: '#b8b0a6', sten2: '#8e8680', sten3: '#665f5c', sten4: '#45403f',
+  gul0: '#fff2b0', gul1: '#f8d25a', gul2: '#dca234', gul3: '#a87020',
+  rod0: '#ffa08c', rod1: '#ec6450', rod2: '#c43e40', rod3: '#8c2640',
+  gras0: '#b4e070', gras1: '#86c450', gras2: '#5ea43e', gras3: '#40803a', gras4: '#2c5e30',
+  vat0: '#b0e8f4', vat1: '#6cc4e4', vat2: '#3e9ad0', vat3: '#2a70b0', vat4: '#1e4c84',
+  kri0: '#a4e0d4', kri1: '#6cc0b4', kri2: '#44a09c', kri3: '#2e7070',
+  glod0: '#ffc080', glod1: '#f88c44', glod2: '#de5a30', glod3: '#9a3420',
+  lila0: '#e8c4f8', lila1: '#b07cdc', lila2: '#8050b0', lila3: '#56307e',
+  bla0: '#c0dcff', bla1: '#6098e4', bla2: '#3e6cc0', bla3: '#28488c',
+  vit: '#fffaf0', vit1: '#f2e8d4', vit2: '#d8c8ac',
+  natt0: '#9a8ad8', natt1: '#6656a8', natt2: '#433a7c', natt3: '#2e2858', natt4: '#1e1838',
+  ros0: '#ffdcd0', ros1: '#f6a8a0', ros2: '#dc7280', ros3: '#a44a66',
+  skugga: 'rgba(24,14,40,0.28)',
 };
 
 export const cv = document.getElementById('game');
 export const ctx = cv.getContext('2d');
-// V: logisk storlek, skala, säkra marginaler (notch/hemindikator) och innehållskolumnen (högst 264 bred)
+// V: logisk storlek, skala (skärmpixlar per logisk punkt, inte heltal), säkra marginaler och innehållskolumnen
 export const V = { W: 216, H: 400, S: 5, top: 0, bot: 0, cx: 0, cw: 216 };
 
 let probe = null;
@@ -42,11 +40,10 @@ function insets() {
 export function resize() {
   const dpr = window.devicePixelRatio || 1, iw = window.innerWidth, ih = window.innerHeight;
   const dw = Math.round(iw * dpr), dh = Math.round(ih * dpr);
-  const S = Math.max(1, Math.min(Math.floor(dw / 216), Math.floor(dh / 400)));
-  V.S = S; V.W = Math.ceil(dw / S); V.H = Math.ceil(dh / S);
-  cv.width = V.W; cv.height = V.H;
-  cv.style.width = (V.W * S / dpr) + 'px'; cv.style.height = (V.H * S / dpr) + 'px';
-  ctx.imageSmoothingEnabled = false;
+  const S = Math.max(1, Math.min(dw / 216, dh / 400));
+  V.S = S; V.W = Math.floor(dw / S); V.H = Math.floor(dh / S);
+  cv.width = dw; cv.height = dh;
+  cv.style.width = iw + 'px'; cv.style.height = ih + 'px';
   const ins = insets();
   let top = ins.top, bot = ins.bot;
   const native = !!window.Capacitor?.isNativePlatform?.();
@@ -56,71 +53,70 @@ export function resize() {
   V.top = Math.ceil(top * dpr / S); V.bot = Math.ceil(bot * dpr / S);
   V.cw = Math.min(V.W, 264); V.cx = Math.floor((V.W - V.cw) / 2);
 }
+// varje bildruta: logiska koordinater
+export function frameSetup() { ctx.setTransform(V.S, 0, 0, V.S, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; }
 
 // ---------- små hjälpare ----------
-export function rect(c, x, y, w, h, col) { if (w <= 0 || h <= 0) return; c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
-export function px(c, x, y, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), 1, 1); }
+export function rect(c, x, y, w, h, col) { if (w <= 0 || h <= 0) return; c.fillStyle = col; c.fillRect(x, y, w, h); }
+export function px(c, x, y, col) { c.fillStyle = col; c.fillRect(x, y, 1, 1); }
 export const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 export const rnd = (n) => { let x = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return (x >>> 0) / 4294967296; };
-export function blit(c, img, x, y) { if (img) c.drawImage(img, Math.round(x), Math.round(y)); }
-// markskugga (platt ellips, varm)
+export function blit(c, img, x, y, w, h) { if (!img) return; if (w) c.drawImage(img, x, y, w, h); else c.drawImage(img, x, y); }
+export function rr(c, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+export function fillRR(c, x, y, w, h, r, col) { rr(c, x, y, w, h, r); c.fillStyle = col; c.fill(); }
+export function vgrad(c, y0, y1, stops) { const g = c.createLinearGradient(0, y0, 0, y1); stops.forEach((s, i) => g.addColorStop(i / Math.max(1, stops.length - 1), s)); return g; }
+// mjuk markskugga
 export function shadow(c, cx, cy, rx, ry = 2) {
-  c.fillStyle = PAL.skugga;
-  for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / ((ry + 0.5) * (ry + 0.5))))); if (w > 0) c.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2, 1); }
+  c.save(); c.fillStyle = PAL.skugga; c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); c.fill(); c.restore();
 }
 
 // ---------- paneler ----------
-// kind: 'pap' (pergament med hörnprydnad) | 'note' (lapp på tavlan) | 'wood' (träskylt) | 'dark' (kväll/låst) | 'teal' | 'gold'
+// kind: 'pap' (pergament), 'note' (lapp), 'night' (nattindigo), 'dark' (låst), 'dawn' (rosa), 'gold', 'teal', 'wood'
 const PANEL = {
-  pap: { a: PAL.pap0, b: PAL.pap1, edge: PAL.tra4, hi: PAL.vit, lo: PAL.pap2, orn: PAL.pap3 },
-  note: { a: PAL.pap1, b: PAL.pap0, edge: PAL.tra4, hi: PAL.pap0, lo: PAL.pap2, orn: 0 },
-  wood: { a: PAL.tra2, b: PAL.tra3, edge: PAL.kontur, hi: PAL.tra1, lo: PAL.tra3, orn: PAL.tra0 },
-  dark: { a: PAL.plum1, b: PAL.plum0, edge: PAL.kontur, hi: PAL.plum2, lo: PAL.plum0, orn: PAL.plum2 },
-  teal: { a: PAL.kri1, b: PAL.kri2, edge: PAL.kri3, hi: PAL.kri0, lo: PAL.kri2, orn: PAL.kri0 },
-  gold: { a: PAL.gul1, b: PAL.gul2, edge: PAL.gul3, hi: PAL.gul0, lo: PAL.gul2, orn: PAL.gul0 },
-  night: { a: PAL.natt2, b: PAL.natt3, edge: PAL.kontur, hi: PAL.natt1, lo: PAL.natt3, orn: PAL.gul2 },
-  dawn: { a: PAL.ros1, b: PAL.ros2, edge: PAL.ros3, hi: PAL.ros0, lo: PAL.ros2, orn: PAL.gul0 },
+  pap: { a: PAL.pap0, b: PAL.pap1, edge: PAL.natt3, trim: PAL.gul2 },
+  note: { a: PAL.pap0, b: PAL.pap2, edge: PAL.tra4, trim: null },
+  wood: { a: PAL.tra1, b: PAL.tra2, edge: PAL.tra4, trim: PAL.tra0 },
+  night: { a: PAL.natt2, b: PAL.natt3, edge: PAL.kontur, trim: PAL.gul2 },
+  dark: { a: PAL.natt3, b: PAL.natt4, edge: PAL.kontur, trim: PAL.natt1 },
+  dawn: { a: PAL.ros0, b: PAL.ros1, edge: PAL.ros3, trim: PAL.gul1 },
+  gold: { a: PAL.gul0, b: PAL.gul1, edge: PAL.gul3, trim: PAL.vit },
+  teal: { a: PAL.kri0, b: PAL.kri1, edge: PAL.kri3, trim: PAL.vit },
 };
-export function panel(c, x, y, w, h, kind = 'pap') {
-  x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+export function panel(c, x, y, w, h, kind = 'pap', r = 5) {
   const K = PANEL[kind] || PANEL.pap;
-  rect(c, x + 1, y + h, w - 1, 1, PAL.skugga);
-  rect(c, x + 1, y, w - 2, h, K.edge); rect(c, x, y + 1, w, h - 2, K.edge);
-  rect(c, x + 1, y + 1, w - 2, h - 2, K.a);
-  rect(c, x + 1, y + 1, w - 2, 1, K.hi); rect(c, x + 1, y + 2, 1, h - 4, K.hi);
-  rect(c, x + 1, y + h - 3, w - 2, 2, K.lo);
-  if (K.orn && w > 30 && h > 24) {   // små hörnprydnader
-    for (const [ox, oy, dx, dy] of [[x + 3, y + 3, 1, 1], [x + w - 4, y + 3, -1, 1], [x + 3, y + h - 5, 1, -1], [x + w - 4, y + h - 5, -1, -1]]) {
-      px(c, ox, oy, K.orn); px(c, ox + dx, oy, K.orn); px(c, ox, oy + dy, K.orn);
-    }
-  }
-  if (kind === 'wood') for (let py = y + 6; py < y + h - 3; py += 6) rect(c, x + 2, py, w - 4, 1, K.b);
+  c.save();
+  c.shadowColor = 'rgba(16,8,32,0.35)'; c.shadowBlur = 4 * V.S; c.shadowOffsetY = 1.5 * V.S;
+  fillRR(c, x, y, w, h, r, K.edge);
+  c.restore();
+  rr(c, x + 1, y + 1, w - 2, h - 2, r - 1); c.fillStyle = vgrad(c, y, y + h, [K.a, K.b]); c.fill();
+  if (K.trim && w > 20 && h > 14) { rr(c, x + 2.5, y + 2.5, w - 5, h - 5, r - 2); c.strokeStyle = K.trim; c.globalAlpha = 0.85; c.lineWidth = 0.8; c.stroke(); c.globalAlpha = 1; }
+  c.save(); rr(c, x + 1, y + 1, w - 2, h - 2, r - 1); c.clip(); c.fillStyle = 'rgba(255,255,255,0.22)'; c.fillRect(x, y + 1, w, Math.min(6, h * 0.18)); c.restore();
 }
-// rubrik-/flikband: nattindigo med guldlinje och små stjärnnitar (gryningsstilen)
+// rubrik-/flikband: nattindigo med guldlinje
 export function band(c, x, y, w, h) {
-  x = Math.round(x); y = Math.round(y);
-  rect(c, x, y, w, h, PAL.kontur);
-  rect(c, x, y + 1, w, h - 2, PAL.natt2);
-  rect(c, x, y + 1, w, 1, PAL.natt1); rect(c, x, y + h - 3, w, 1, PAL.natt3); rect(c, x, y + h - 2, w, 1, PAL.gul2);
-  for (let i = 6; i < w; i += 36) { px(c, x + i, y + 3, PAL.gul1); }
+  c.fillStyle = vgrad(c, y, y + h, [PAL.natt2, PAL.natt3]); c.fillRect(x, y, w, h);
+  c.fillStyle = PAL.gul2; c.fillRect(x, y + h - 1.2, w, 1.2);
+  c.fillStyle = 'rgba(255,255,255,0.12)'; c.fillRect(x, y, w, 1);
 }
-// rubrikband som ett rött bokmärke med text (modaler)
+// rubrikband (modaler): nattband med guldkant och kluvna ändar
 export function ribbon(c, cx, y, label) {
-  const tw = textW(label) + 16, x = Math.round(cx - tw / 2);
-  rect(c, x - 3, y + 3, 4, 9, PAL.natt3); rect(c, x + tw - 1, y + 3, 4, 9, PAL.natt3);
-  px(c, x - 3, y + 3, PAL.kontur); px(c, x + tw + 2, y + 3, PAL.kontur);
-  rect(c, x, y, tw, 13, PAL.kontur); rect(c, x + 1, y + 1, tw - 2, 11, PAL.natt2);
-  rect(c, x + 1, y + 1, tw - 2, 1, PAL.natt1); rect(c, x + 1, y + 10, tw - 2, 1, PAL.natt3); rect(c, x + 1, y + 11, tw - 2, 1, PAL.gul2);
-  px(c, x + 3, y + 6, PAL.gul1); px(c, x + tw - 4, y + 6, PAL.gul1);
-  text(c, label, cx, y + 2, { align: 'c', color: PAL.vit });
+  const tw = textW(label, 1.1, true) + 22, x = cx - tw / 2, h = 15;
+  c.beginPath(); c.moveTo(x - 6, y + 3); c.lineTo(x + 2, y + 3); c.lineTo(x + 2, y + h + 1); c.lineTo(x - 6, y + h + 1); c.lineTo(x - 2, y + h / 2 + 2); c.closePath();
+  c.moveTo(x + tw + 6, y + 3); c.lineTo(x + tw - 2, y + 3); c.lineTo(x + tw - 2, y + h + 1); c.lineTo(x + tw + 6, y + h + 1); c.lineTo(x + tw + 2, y + h / 2 + 2); c.closePath();
+  c.fillStyle = PAL.natt3; c.fill(); c.strokeStyle = PAL.kontur; c.lineWidth = 0.8; c.stroke();
+  fillRR(c, x, y, tw, h, 3, PAL.kontur);
+  rr(c, x + 0.8, y + 0.8, tw - 1.6, h - 1.6, 2.5); c.fillStyle = vgrad(c, y, y + h, [PAL.natt1, PAL.natt2]); c.fill();
+  rr(c, x + 2, y + 2, tw - 4, h - 4, 2); c.strokeStyle = PAL.gul1; c.lineWidth = 0.7; c.stroke();
+  text(c, label, cx, y + 3, { align: 'c', color: PAL.gul0, scale: 1.1, bold: true, title: true, shadow: PAL.kontur });
 }
-// framstegsmätare: ram, fyllnad i en ramp, ljus överkant
+// mätare
+const RAMP = { gul: [PAL.gul0, PAL.gul2], gras: [PAL.gras0, PAL.gras3], rod: [PAL.rod0, PAL.rod2], kri: [PAL.kri0, PAL.kri2], vat: [PAL.vat0, PAL.vat3], natt: [PAL.natt0, PAL.natt2], ros: [PAL.ros0, PAL.ros2], lila: [PAL.lila0, PAL.lila2], bla: [PAL.bla0, PAL.bla2], glod: [PAL.glod0, PAL.glod2] };
 export function meter(c, x, y, w, h, f, col = 'gul') {
-  const R = { natt: [PAL.natt0, PAL.natt1, PAL.natt3], ros: [PAL.ros0, PAL.ros1, PAL.ros3], lila: [PAL.lila0, PAL.lila1, PAL.lila3], gul: [PAL.gul0, PAL.gul1, PAL.gul2], gras: [PAL.gras0, PAL.gras1, PAL.gras3], rod: [PAL.rod0, PAL.rod1, PAL.rod2], kri: [PAL.kri0, PAL.kri1, PAL.kri2], vat: [PAL.vat0, PAL.vat1, PAL.vat3] }[col] || [PAL.gul0, PAL.gul1, PAL.gul2];
-  x = Math.round(x); y = Math.round(y);
-  rect(c, x, y, w, h, PAL.kontur); rect(c, x + 1, y + 1, w - 2, h - 2, PAL.tra4);
-  const fw = Math.round((w - 2) * Math.max(0, Math.min(1, f)));
-  if (fw > 0) { rect(c, x + 1, y + 1, fw, h - 2, R[1]); rect(c, x + 1, y + 1, fw, 1, R[0]); if (h > 4) rect(c, x + 1, y + h - 2, fw, 1, R[2]); }
+  const R = RAMP[col] || RAMP.gul, r = h / 2;
+  fillRR(c, x, y, w, h, r, PAL.kontur);
+  fillRR(c, x + 0.7, y + 0.7, w - 1.4, h - 1.4, r - 0.7, 'rgba(255,255,255,0.10)');
+  const fw = (w - 1.4) * Math.max(0, Math.min(1, f));
+  if (fw > 0.5) { rr(c, x + 0.7, y + 0.7, Math.max(h - 1.4, fw), h - 1.4, r - 0.7); c.fillStyle = vgrad(c, y, y + h, R); c.fill(); if (h > 3) { c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(x + 1.5, y + 1.1, Math.max(0, fw - 2), Math.max(0.6, h * 0.18)); } }
 }
 
 export { text, textW };
