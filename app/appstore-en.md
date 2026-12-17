@@ -58,7 +58,7 @@ Available in 15 languages.
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-cartoon,fantasy,retro,party,magic,spells,quest,boss,dungeon,knight,mage,jrpg,tactics,adventure,castle
+cartoon,fantasy,retro,magic,spells,quest,boss,dungeon,knight,mage,jrpg,tactics,adventure,castle
 ```
 
 **Support URL**
