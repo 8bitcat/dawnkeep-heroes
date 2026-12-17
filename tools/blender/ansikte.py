@@ -86,6 +86,17 @@ def ogon(img, d, side):
     px0, py0 = g(cx - rx * 0.42 * m, cz + rz * 0.48)
     px1, py1 = g(cx + rx * 0.42 * m, cz - rz * 0.40)
     px0, px1 = min(px0, px1), max(px0, px1)
+    # strimmor i irisen, från pupillen och utåt
+    pcx, pcy = (px0 + px1) / 2, (py0 + py1) / 2
+    for j in range(22):
+        a = j * 2 * math.pi / 22 + 0.1
+        r0x, r0y = (px1 - px0) * 0.55, (py1 - py0) * 0.55
+        r1x, r1y = (ix1 - ix0) * 0.47, (iy1 - iy0) * 0.47
+        col = mix(ic, (255, 255, 255), 0.5, 110) if j % 2 else mul(ic, 0.4, 120)
+        dl.line([(pcx + math.cos(a) * r0x, pcy + math.sin(a) * r0y), (pcx + math.cos(a) * r1x, pcy + math.sin(a) * r1y)], fill=col, width=max(1, int(S * 0.0016)))
+    # ljus ring runt pupillen, sedan pupillen
+    gx, gy = (px1 - px0) * 0.28, (py1 - py0) * 0.28
+    dl.ellipse([px0 - gx, py0 - gy, px1 + gx, py1 + gy], outline=mix(ic, (255, 255, 255), 0.55, 150), width=max(1, int(S * 0.003)))
     dl.ellipse([px0, py0, px1, py1], fill=mul(ic, 0.14))
     # ögonlockets skugga upptill
     sh = [g(p[0], p[1] - 0.055) for p in upper[::-1]] + [g(*p) for p in upper]
@@ -94,7 +105,7 @@ def ogon(img, d, side):
     lay = Image.alpha_composite(lay, sl)
     dl = ImageDraw.Draw(lay)
     # glansprickar
-    for (hx, hz, hr, hz2) in ((-0.045, 0.055, 0.036, 0.046), (0.05, -0.07, 0.017, 0.017)):
+    for (hx, hz, hr, hz2) in ((-0.045, 0.055, 0.036, 0.046), (0.05, -0.07, 0.017, 0.017), (0.035, 0.07, 0.01, 0.01)):
         a0, b0 = g(cx + (hx - hr) * 1, cz + hz + hz2)
         a1, b1 = g(cx + (hx + hr) * 1, cz + hz - hz2)
         dl.ellipse([min(a0, a1), b0, max(a0, a1), b1], fill=(255, 255, 255, 255))
@@ -214,8 +225,22 @@ def ansikte(namn):
         return monster(d)
     hud = rgb(d['hud'])
     img = Image.new('RGBA', (S, S), hud)
+    # mjuk skugga mot sidorna och under luggen, glans på näsryggen och kinderna
+    sk = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    ds = ImageDraw.Draw(sk)
+    sc = mul(hud, 0.84, 80)
+    for m in (1, -1):
+        ds.polygon([P(m * 0.78, 0.6), P(m * 1.3, 0.6), P(m * 1.3, -1.4), P(m * 0.5, -1.4), P(m * 0.62, -0.7)], fill=sc)
+    ds.polygon([P(-1.3, 0.62), P(1.3, 0.62), P(1.3, 1.4), P(-1.3, 1.4)], fill=mul(hud, 0.78, 90))
+    img.alpha_composite(sk.filter(ImageFilter.GaussianBlur(SS * 40)))
+    gl = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    dg = ImageDraw.Draw(gl)
+    for (x, z, rx, rz) in ((0.0, -0.36, 0.018, 0.035),):
+        a, b = P(x - rx, z + rz)
+        c, e = P(x + rx, z - rz)
+        dg.ellipse([a, b, c, e], fill=(255, 250, 240, 110))
+    img.alpha_composite(gl.filter(ImageFilter.GaussianBlur(SS * 2)))
     dr = ImageDraw.Draw(img)
-    # mjuk skugga under luggen och på halsen
     for side in (1, -1):
         ogon(img, d, side)
     dr = ImageDraw.Draw(img)

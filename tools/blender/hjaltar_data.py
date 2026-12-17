@@ -26,7 +26,7 @@ HJALTAR = {
     'fenna': dict(
         klass='Jägare', hud='#f4c8a4', har='#4ac89a', har2='#a8ffd8', ogon='#f0a030', frans='#1a2a20',
         ogonform='mjuk', bryn='arg', mun='flin', extra=['rodnad'],
-        rustning='#4a7a44', rustning2='#2a4a2a', trim='#c08440', tyg='#2e4a2a', tyg2='#1c2e1a', under='#1e2420', glod='#7aff9a',
+        rustning='#4a7a44', rustning2='#2a4a2a', trim='#c08440', tyg='#2e4a2a', tyg2='#1c2e1a', under='#1e2420', glod='#7aff9a',  glodstyrka=3,
         hojd=0.96, bredd=0.9, kvinna=True),
     'bodo': dict(
         klass='Munk', hud='#b47c56', har='#1e1a1a', har2='#4a4040', ogon='#e0a030', frans='#1a0e08',
@@ -41,7 +41,7 @@ HJALTAR = {
     'brann': dict(
         klass='Bastion (ny)', hud='#dca07c', har='#e4e4ee', har2='#ffffff', ogon='#40d8ff', frans='#1a1418',
         ogonform='smal', bryn='arg', mun='bestamd', extra=['arr_nasa'],
-        rustning='#4c5466', rustning2='#2c3240', trim='#c07a3a', tyg='#6a1c1e', tyg2='#3a0e10', under='#1c1e26', glod='#60e0ff',
+        rustning='#4c5466', rustning2='#2c3240', trim='#c07a3a', tyg='#6a1c1e', tyg2='#3a0e10', under='#1c1e26', glod='#60e0ff', glodstyrka=2.2,
         hojd=1.07, bredd=1.2, kvinna=False),
 }
 # Monster i samma stil (byggs av hjalte.py men ingår inte i hjältarnas ark)

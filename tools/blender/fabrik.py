@@ -72,11 +72,19 @@ def shell(name, r, m, cut=-0.25, scale=(1, 1, 1), thick=0.016, seg=28, rings=16)
     return _obj(name, bm, m, solid=thick), zmin * scale[2], rr
 
 
-def group(name, obs, loc=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1)):
+def group(name, obs, loc=None, rot=None, scale=None):
+    """Slår ihop delar. Utan loc/rot behåller delarna sina platser i världen."""
     ob = join(name, obs)
-    ob.location = loc
-    ob.rotation_euler = [R(a) for a in rot]
-    ob.scale = scale
+    # Baka in platsen i nätet så att objektets origo är världens origo: delar byggda runt origo (vapen)
+    # får sitt handtag i origo, och delar byggda på sina platser i världen stannar där.
+    ob.data.transform(ob.matrix_world)
+    ob.matrix_world = Matrix.Identity(4)
+    if loc is None and rot is None:
+        return ob
+    ob.location = loc if loc is not None else (0, 0, 0)
+    ob.rotation_euler = [R(a) for a in (rot or (0, 0, 0))]
+    if scale:
+        ob.scale = scale
     return ob
 
 
@@ -115,8 +123,8 @@ class Hjalte:
         M['tyg'] = mat('tyg', d['tyg'], 0.8)
         M['tyg2'] = mat('tyg_mork', d['tyg2'], 0.85)
         M['under'] = mat('underdrakt', d['under'], 0.75)
-        M['glod'] = mat('glod', d['glod'], 0.3, 0, d['glod'], 5)
-        M['glod2'] = mat('glod_mjuk', d['glod'], 0.3, 0, d['glod'], 1.4)
+        M['glod'] = mat('glod', d['glod'], 0.3, 0, d['glod'], d.get('glodstyrka', 5))
+        M['glod2'] = mat('glod_mjuk', d['glod'], 0.3, 0, d['glod'], d.get('glodstyrka', 5) * 0.28)
         M['lader'] = mat('lader', '#5a3420', 0.7)
         M['sigill'] = mat('sigill', '#b8242a', 0.5)
         M['perg'] = mat('pergament', '#efe2c0', 0.8)
@@ -266,7 +274,7 @@ class Hjalte:
         if emblem:
             em = self.emblem(emblem, f'axelemblem_{s}', size=0.62 * storlek)
             for o in em:  # på kupolens topp, vänd uppåt-utåt
-                o.location = V((o.location.x, o.location.z, o.location.y * -1 + r * 0.74))
+                o.location = V((o.location.x, o.location.z, o.location.y * -1 + r * 0.775))
                 o.rotation_euler = (o.rotation_euler[0] + R(90), o.rotation_euler[1], o.rotation_euler[2])
             obs += em
         else:  # nitar runt kanten
@@ -535,10 +543,10 @@ class Hjalte:
         obs.append(sphere('klubbknapp', 0.04, (0, 0, -0.22), M['trim']))
         return group('klubba', obs)
 
-    def vapen_stav(self, langd=1.9):
+    def vapen_stav(self, langd=1.9, under=0.7):
         M = self.M
-        obs = [cone('stav', 0.024, 0.03, langd, (0, 0, langd * 0.5 - 0.7), M['lader'], seg=10)]
-        top = langd - 0.7
+        obs = [cone('stav', 0.024, 0.03, langd, (0, 0, langd * 0.5 - under), M['lader'], seg=10)]
+        top = langd - under
         for i in range(3):
             obs.append(torus(f'stavring{i}', 0.034, 0.01, (0, 0, -0.3 + i * 0.5), M['trim'], rseg=6))
         obs.append(torus('stavkrona', 0.13, 0.016, (0, 0, top + 0.1), M['trim'], rot=(90, 0, 0), rseg=6))

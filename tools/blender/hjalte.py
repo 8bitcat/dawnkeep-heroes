@@ -4,6 +4,7 @@ import sys, os, math, random
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from fabrik import *
+from detalj import Detaljhjalte, qrot
 from hjaltar_data import HJALTAR
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else ['rowan']
@@ -14,12 +15,14 @@ random.seed(hash(NAMN) % 1000)
 d = HJALTAR[NAMN]
 if NAMN == 'bodo':
     d['bar_kropp'] = True
-H = Hjalte(NAMN, d, HERE)
+d.setdefault('tabardmarke', {'rowan': 'sol', 'fenna': 'blad', 'bodo': 'laga', 'aurelia': 'sol', 'brann': 'blixt'}.get(NAMN, 'stjarna'))
+d.setdefault('ryggmarke', {'rowan': 'sol', 'pell': 'ring', 'brann': 'blixt'}.get(NAMN, 'stjarna'))
+H = Detaljhjalte(NAMN, d, HERE)
 M = H.M
 
 
 # ---------------- frisyrer
-def taggigt(H, n=13, L=1.25, w=0.34, m=None):
+def taggigt(H, n=21, L=1.25, w=0.34, m=None):
     for i in range(n):
         a = R(-150 + 300 * i / (n - 1))
         e = R(18 + 40 * ((i * 5) % 4) / 3)
@@ -34,14 +37,14 @@ def taggigt(H, n=13, L=1.25, w=0.34, m=None):
         H.lock(f'krona{i}', root, root + V((x * 0.6, 0.2 + y, 0.55)), root + V((x * 1.4, 0.75 + y, 0.85)), w * 1.05, m)
 
 
-def langt(H, m=None, langd=4.3, bredd=0.42, n=9):
+def langt(H, m=None, langd=4.3, bredd=0.36, n=15):
     for i in range(n):
         u = (i / (n - 1) - 0.5) * 2
         root = V((u * 0.75, 0.62 - abs(u) * 0.25, 0.55 - abs(u) * 0.2))
         H.lock(f'bakhar{i}', root, V((u * 1.3, 1.45, -0.6)), V((u * 1.55, 1.3 + abs(u) * 0.2, -langd + abs(u) * 0.4)), bredd, m, flat=0.3, n=12)
 
 
-def stripigt(H, n=14, m=None, L=1.1):
+def stripigt(H, n=22, m=None, L=1.1):
     for i in range(n):
         a = R(-140 + 280 * i / (n - 1))
         e = R(-5 + 35 * ((i * 7) % 5) / 4)
@@ -79,12 +82,12 @@ if NAMN == 'rowan':
     H.huvud()
     H.harkalott()
     taggigt(H)
-    H.lugg(6, langd=0.42, bredd=0.24)
+    H.lugg(8, langd=0.42, bredd=0.2)
     for x in (1, -1):
         H.sidlock(x, langd=0.55, bredd=0.28)
     H.brost('sol')
-    H.axelskydd('l', 1.25, 'hog', emblem='sol', sigill=True)
-    H.axelskydd('r', 1.15, 'lager', sigill=False)
+    H.axelskydd('l', 1.1, 'hog', emblem='sol', sigill=True)
+    H.axelskydd('r', 1.02, 'lager', sigill=False)
     H.armar()
     H.ben()
     H.balte(tabard=True)
@@ -128,7 +131,7 @@ elif NAMN == 'mira':
     H.brost('stjarna', storlek=0.9, krage=0.9, kol=False)
     H.axelskydd('l', 0.95, 'lager', emblem='stjarna', sigill=True)
     H.axelskydd('r', 0.95, 'lager', emblem='stjarna')
-    H.armar(0.9)
+    H.armar(0.9, oppen=('l',))
     H.ben(0.9)
     H.balte(tabard=False, skort=1.0, tassetter=False)
     H.put(box('stola', (0.11, 0.02, 0.8), tuple(H.J['pelvis'] + V((0, -0.2, -0.3))), M['tyg2'], rot=(-6, 0, 0), bevel=0.008), 'hips')
@@ -144,13 +147,13 @@ elif NAMN == 'mira':
 elif NAMN == 'pell':
     H.huvud()
     H.harkalott()
-    stripigt(H, 14, L=1.15)
+    stripigt(H, 22, L=1.15)
     H.lugg(6, langd=0.55, bredd=0.26)
     for x in (1, -1):
         H.sidlock(x, langd=0.9, bredd=0.3)
     H.brost('ring', storlek=0.92, krage=1.25, kol=False)
     H.axelskydd('l', 1.05, 'tagg', emblem=None)
-    H.armar(0.92)
+    H.armar(0.92, oppen=('l',))
     H.ben(0.92)
     H.balte(tabard=False, skort=1.0, tassetter=False)
     H.ryggsack('kraft')
@@ -206,7 +209,7 @@ elif NAMN == 'kit':
 elif NAMN == 'fenna':
     H.huvud()
     H.harkalott()
-    stripigt(H, 12, L=0.95)
+    stripigt(H, 20, L=0.95)
     H.lugg(6, langd=0.42, bredd=0.24)
     for x in (1, -1):
         H.sidlock(x, langd=1.1, bredd=0.28)
@@ -288,8 +291,8 @@ elif NAMN == 'aurelia':
             H.put(w, 'head')
     H.put(crystal('diademsten', 0.018, tuple(H.hc + V((0, -0.97 * H.hr, 0.5 * H.hr))), M['glod']), 'head')
     H.brost('sol', storlek=0.92, krage=0.9)
-    H.axelskydd('l', 1.15, 'hog', emblem='sol')
-    H.axelskydd('r', 1.05, 'lager')
+    H.axelskydd('l', 1.0, 'hog', emblem='sol')
+    H.axelskydd('r', 0.95, 'lager')
     H.armar(0.9)
     H.ben(0.92)
     H.balte(tabard=True)
@@ -358,13 +361,29 @@ if NAMN == 'tornling':
             H.put(torus(f'ranka_{s}{i}', 0.058, 0.012, tuple(p), M['har'], rot=(60 + i * 20, 25 * x, 0), rseg=5), f'forearm_{s}')
             H.put(cone(f'rankatorn_{s}{i}', 0.014, 0, 0.07, tuple(p + V((0.05 * x, 0, 0.01))), M['har2'], rot=(0, 70 * x, 0), seg=4), f'forearm_{s}')
         fa = (wr - el).normalized()
-        hd = wr + fa * 0.07
-        H.put(sphere(f'hand_{s}', 0.075, tuple(hd), M['hud'], scale=(1.1, 1.0, 1.0)), f'hand_{s}')
-        for k in range(3):
-            tipdir = fa * 0.9 + V((0, -0.5, 0))
-            cl = cone(f'klo_{s}{k}', 0.022, 0, 0.13, tuple(hd + fa * 0.07 + V(((k - 1) * 0.035, -0.03, 0))), KLO, seg=6)
-            cl.rotation_euler = tipdir.to_track_quat('Z', 'Y').to_euler()
-            H.put(cl, f'hand_{s}')
+        hd = wr + fa * 0.06
+        fwd = V((0, -1, 0))
+        side = fa.cross(fwd).normalized()
+        out = (fwd - fa * fwd.dot(fa)).normalized()
+        hob = [sphere(f'handflata_{s}', 0.062, tuple(hd), M['hud'], scale=(1.15, 0.85, 1.0))]
+        for k in range(4):  # fyra knotiga fingrar med klor
+            base = hd + fa * 0.04 + side * (k - 1.5) * 0.03
+            if s == 'r':  # krökta runt svärdet
+                pts = [base, base + fa * 0.05 + out * 0.01, base + fa * 0.06 - out * 0.045, base + fa * 0.03 - out * 0.075]
+            else:  # utsträckta, lite krökta
+                pts = [base, base + fa * 0.06 + side * (k - 1.5) * 0.012, base + fa * 0.11 - out * 0.03 + side * (k - 1.5) * 0.02]
+            hob.append(tube(f'monfinger_{s}{k}', pts, 0.016, M['hud'], nsec=6))
+            hob.append(sphere(f'monknoge_{s}{k}', 0.017, tuple(pts[1]), M['hud'], seg=8, rings=6))
+            dk = (pts[-1] - pts[-2]).normalized()
+            hob.append(cone(f'klo_{s}{k}', 0.013, 0, 0.07, tuple(pts[-1] + dk * 0.03), KLO, rot=qrot(dk), seg=6))
+        tb = hd + side * (-0.05 if s == 'l' else 0.05)
+        tp = [tb, tb + fa * 0.03 - out * 0.03, tb + fa * 0.04 - out * 0.06]
+        hob.append(tube(f'montumme_{s}', tp, 0.017, M['hud'], nsec=6))
+        hob.append(cone(f'tumklo_{s}', 0.013, 0, 0.06, tuple(tp[-1] + (tp[-1] - tp[-2]).normalized() * 0.025), KLO, rot=qrot(tp[-1] - tp[-2]), seg=6))
+        H.put(group(f'monhand_{s}', hob), f'hand_{s}')
+        # ådror längs armen
+        H.put(tube(f'armader_{s}', curve(sh_ := H.J[f'sh_{s}'] + V((0.03 * x, -0.07, -0.05)), sh_.lerp(el, 0.5) + V((0.05 * x, -0.06, 0)), el + V((0.03 * x, -0.06, 0)), 8), 0.005, M['glod2']), f'upperarm_{s}')
+        H.put(tube(f'armader2_{s}', curve(el + V((0.02 * x, -0.06, 0)), el.lerp(wr, 0.5) + V((0.0, -0.065, 0)), wr + V((-0.01 * x, -0.05, 0)), 8), 0.0045, M['glod2']), f'forearm_{s}')
         an = H.J[f'an_{s}']
         H.put(sphere(f'fot_{s}', 0.07, tuple(an + V((0, -0.07, -0.06))), M['hud'], scale=(1.0, 1.7, 0.6)), f'foot_{s}')
         for k in range(3):
@@ -383,6 +402,64 @@ if NAMN == 'tornling':
         t = cone(f'svanstorn{i}', 0.022, 0, 0.12 - i * 0.005, tuple(sv[i] + up.normalized() * 0.04), M['har'], seg=5)
         t.rotation_euler = (up.normalized() * 1.0 + d0 * 0.6).to_track_quat('Z', 'Y').to_euler()
         H.put(t, 'hips')
+    # ---- detaljer på kroppen
+    VORT = mat('vorta', '#2c6a38', 0.7)
+    MAGE2 = mat('mage_fjall', '#5e9a48', 0.7)
+    BEN = mat('ben2', '#efe4c8', 0.5)
+    MORK = mat('halor', '#1a0e10', 0.8)
+    # taggrygg längs nacke och rygg
+    rygg = [(H.J['neck'], 'chest', 0.1, 0.1), (H.J['chest'] + V((0, 0, 0.06)), 'chest', 0.16, 0.13), (H.J['chest'] - V((0, 0, 0.06)), 'chest', 0.17, 0.14),
+            (H.J['spine'] + V((0, 0, 0.04)), 'spine', 0.15, 0.12), (H.J['spine'] - V((0, 0, 0.05)), 'spine', 0.14, 0.1), (H.J['pelvis'] + V((0, 0, 0.04)), 'hips', 0.12, 0.08)]
+    for i, (p, b, dy, ln) in enumerate(rygg):
+        dd = V((0, 1, 0.55)).normalized()
+        H.put(cone(f'ryggtorn{i}', 0.03, 0, ln, tuple(p + V((0, dy, 0)) + dd * ln * 0.45), M['har'], rot=qrot(dd), seg=5), b)
+        H.put(cone(f'ryggtornspets{i}', 0.012, 0, ln * 0.35, tuple(p + V((0, dy, 0)) + dd * ln * 0.95), M['har2'], rot=qrot(dd), seg=5), b)
+    # fjäll över magen
+    mc = H.J['spine'] + V((0, -0.08, 0.0))
+    for i, h in enumerate((-0.11, -0.055, 0.0, 0.055, 0.11)):
+        rx = 0.15 * math.sqrt(max(1 - (h / 0.1725) ** 2, 0)) * 1.01
+        H.put(torus(f'magfjall{i}', rx, 0.0055, tuple(mc + V((0, 0, h))), MAGE2, scale=(1.0, 0.7, 1.0), rseg=4, seg=28), 'spine')
+    # barkplåtar med små törn på vänster överarm, låren och bröstets sida
+    plats = [('upperarm_l', H.J['sh_l'].lerp(H.J['el_l'], 0.45) + V((0.06, -0.01, 0)), V((1, -0.2, 0.1))),
+             ('thigh_l', H.J['hip_l'].lerp(H.J['kn_l'], 0.4) + V((0.075, -0.03, 0)), V((1, -0.4, 0))),
+             ('thigh_r', H.J['hip_r'].lerp(H.J['kn_r'], 0.5) + V((-0.075, -0.03, 0)), V((-1, -0.4, 0))),
+             ('chest', H.J['chest'] + V((0.15, -0.09, -0.04)), V((0.7, -0.7, 0)))]
+    for i, (b, p, n) in enumerate(plats):
+        n = n.normalized()
+        pl = sphere(f'barkplat{i}', 0.06, tuple(p), M['arm'], scale=(1.0, 1.0, 0.32), seg=10, rings=6)
+        pl.rotation_euler = n.to_track_quat('Z', 'Y').to_euler()
+        H.put(pl, b)
+        for j in range(2):
+            q = p + n * 0.015 + V((0, 0, (j - 0.5) * 0.05))
+            H.put(cone(f'barkplattorn{i}{j}', 0.014, 0, 0.06, tuple(q + n * 0.03), M['har2'], rot=qrot(n), seg=4), b)
+    # vårtor och fläckar
+    random.seed(7)
+    vb = [('chest', H.J['chest'], 0.16), ('upperarm_l', H.J['sh_l'].lerp(H.J['el_l'], 0.6), 0.06), ('upperarm_r', H.J['sh_r'].lerp(H.J['el_r'], 0.6), 0.06),
+          ('thigh_l', H.J['hip_l'].lerp(H.J['kn_l'], 0.6), 0.075), ('thigh_r', H.J['hip_r'].lerp(H.J['kn_r'], 0.6), 0.075)]
+    for b, c0, r0 in vb:
+        for j in range(4):
+            u = random.uniform(-2.2, 2.2)
+            vz = random.uniform(-0.6, 0.6)
+            p = c0 + V((math.sin(u) * r0, -math.cos(u) * r0 * 0.85, vz * r0))
+            H.put(sphere(f'vorta_{b}{j}', random.uniform(0.008, 0.014), tuple(p), VORT, seg=8, rings=5), b)
+    # litet kranium på vänster axel, fastsurrat med rep
+    sk = H.J['sh_l'] + V((0.05, -0.02, 0.1))
+    H.put(sphere('kranium', 0.055, tuple(sk), BEN, scale=(0.9, 1.0, 0.95), seg=14, rings=10), 'shoulder_l')
+    H.put(box('kraniumkake', (0.06, 0.04, 0.03), tuple(sk + V((0, -0.03, -0.05))), BEN, bevel=0.008), 'shoulder_l')
+    for x in (1, -1):
+        H.put(sphere(f'kraniumoga{x}', 0.014, tuple(sk + V((0.02 * x, -0.048, 0.0))), MORK, seg=8, rings=6), 'shoulder_l')
+    H.put(sphere('kraniumnasa', 0.008, tuple(sk + V((0, -0.054, -0.022))), MORK, seg=6, rings=4), 'shoulder_l')
+    for k in range(4):
+        H.put(box(f'kraniumtand{k}', (0.008, 0.006, 0.01), tuple(sk + V(((k - 1.5) * 0.012, -0.05, -0.04))), BEN, bevel=0.001), 'shoulder_l')
+    H.put(torus('kraniumrep', 0.085, 0.008, tuple(H.J['sh_l'] + V((0.03, 0, 0.02))), M['tyg'], rot=(0, 60, 0), rseg=5), 'shoulder_l')
+    # svampar som växer på barken på höger axel
+    for i, (dx, dz, r) in enumerate(((-0.1, 0.12, 0.035), (-0.05, 0.16, 0.026), (-0.13, 0.06, 0.022))):
+        p = H.J['sh_r'] + V((dx, 0.04, dz))
+        H.put(cone(f'svampfot{i}', r * 0.35, r * 0.3, r * 1.2, tuple(p), BEN, seg=6), 'shoulder_r')
+        H.put(sphere(f'svamphatt{i}', r, tuple(p + V((0, 0, r * 0.7))), M['har2'], scale=(1, 1, 0.55), seg=12, rings=6), 'shoulder_r')
+        for j in range(3):
+            a = j * 2.1 + i
+            H.put(sphere(f'svampprick{i}{j}', r * 0.18, tuple(p + V((math.cos(a) * r * 0.55, math.sin(a) * r * 0.55, r * 0.95))), BEN, seg=6, rings=4), 'shoulder_r')
     ready = {'hips.loc': (0, -0.02, -0.08), 'hips': (0, 8, 0), 'thigh_l': (40, 0, 14), 'shin_l': (-60, 0, 0), 'foot_l': (20, 0, 0),
              'thigh_r': (10, 0, -14), 'shin_r': (-50, 0, 0), 'foot_r': (35, 0, 0), 'spine': (22, 6, 0), 'chest': (16, 8, 0), 'neck': (-22, 0, 0),
              'head': (-18, -8, 6), 'upperarm_r': (60, 0, -10), 'forearm_r': (50, 0, 0), 'upperarm_l': (40, 0, 10), 'forearm_l': (40, 0, 0), 'hand_l': (20, 0, 0)}

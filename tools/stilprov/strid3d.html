@@ -54,6 +54,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { LinjePass } from './linjer.js';
 const q = new URLSearchParams(location.search), STIL = q.get('stil') || 'toon';
 const W = innerWidth, H = innerHeight, BRED = W > H;
 const ren = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -104,17 +105,17 @@ const lineMat = (w) => { const m = new THREE.MeshBasicMaterial({ color: '#1e1424
   m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>\n#ifdef USE_SKINNING\n transformed += normalize(objectNormal) * ${w.toFixed(4)};\n#else\n transformed += normalize(normal) * ${w.toFixed(4)};\n#endif`); }; return m; };
 function styla(root) {
   const add = [];
-  root.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const s = o.material;
+  root.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; if (q.get('linjer') !== '0') o.layers.enable(1); const s = o.material;
     if (STIL === 'toon') { const metal = s.metalness > 0.5, face = s.name === 'ansikte', har = /^har/.test(s.name);
       const m = new THREE.MeshToonMaterial({ color: s.color.clone().multiplyScalar(metal ? 1.06 : 1), gradientMap: har || face ? ramp2 : ramp, emissive: s.emissive, emissiveIntensity: s.emissiveIntensity || 1, map: s.map || null });
       if (face) { m.emissive = new THREE.Color('#ffffff'); m.emissiveMap = s.map; m.emissiveIntensity = 0.32; }
       if (s.emissive.getHex() === 0 || face) rimma(m, metal ? 0.55 : 0.35);
       m.name = s.name; o.material = m;
       if ((s.emissive.getHex() === 0 || face) && !/^d_/.test(o.name)) add.push(o); } });
-  for (const o of add) { const l = o.clone(); l.material = lineMat((/^har/.test(o.material.name) ? 0.0035 : 0.007) / Math.max(o.scale.x, 0.3)); l.castShadow = false;
+  for (const o of add) { const l = o.clone(); l.material = lineMat((/^har/.test(o.material.name) ? 0.0035 : 0.007) / Math.max(o.scale.x, 0.3)); l.castShadow = false; l.layers.disable(1);
     if (o.isSkinnedMesh) { o.parent.add(l); l.position.copy(o.position); l.quaternion.copy(o.quaternion); l.scale.copy(o.scale); } else { o.add(l); l.position.set(0, 0, 0); l.rotation.set(0, 0, 0); l.scale.set(1, 1, 1); } }
 }
-const comp = new EffectComposer(ren); comp.addPass(new RenderPass(scene, cam));
+const comp = new EffectComposer(ren); comp.addPass(new RenderPass(scene, cam)); if (q.get('linjer') !== '0') comp.addPass(new LinjePass(scene, cam));
 comp.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.6, 0.45, 2.0)); comp.addPass(new OutputPass());
 const loader = new GLTFLoader();
 async function figur(fil, x, z, ry, s = 1) {

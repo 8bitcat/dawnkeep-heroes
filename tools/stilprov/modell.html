@@ -13,6 +13,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { LinjePass } from './linjer.js';
 const q = new URLSearchParams(location.search), STIL = q.get('stil') || 'toon';
 const W = innerWidth, H = innerHeight;
 const ren = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -26,7 +27,7 @@ scene.add(new THREE.HemisphereLight('#fff0e0', '#40304a', 0.9));
 const key = new THREE.DirectionalLight('#fff2dc', 1.9); key.position.set(-3, 6, 4); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; scene.add(key);
 const rim = new THREE.DirectionalLight('#9ac8ff', 2.2); rim.position.set(3, 3, -4); scene.add(rim);
 const floor = new THREE.Mesh(new THREE.CircleGeometry(3, 48), new THREE.MeshStandardMaterial({ color: '#5a8a3c', roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-const comp = new EffectComposer(ren); comp.addPass(new RenderPass(scene, cam));
+const comp = new EffectComposer(ren); comp.addPass(new RenderPass(scene, cam)); if (q.get('linjer') !== '0') comp.addPass(new LinjePass(scene, cam));
 comp.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.6, 0.45, 2.0)); comp.addPass(new OutputPass());
 // toon: tre ljussteg + mörk kontur (skjuts ut längs normalen, fungerar på skelettmodeller)
 const ramp = new THREE.DataTexture(new Uint8Array([110, 110, 110, 255, 190, 190, 190, 255, 255, 255, 255, 255]), 3, 1); ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
@@ -40,7 +41,7 @@ function styla(root) {
   const add = [];
   root.traverse((o) => {
     if (!o.isMesh) return;
-    o.castShadow = o.receiveShadow = true;
+    o.castShadow = o.receiveShadow = true; if (q.get('linjer') !== '0') o.layers.enable(1);
     const s = o.material;
     if (STIL === 'toon') {
       const metal = s.metalness > 0.5, face = s.name === 'ansikte', har = /^har/.test(s.name);
@@ -51,7 +52,7 @@ function styla(root) {
       if ((s.emissive.getHex() === 0 || face) && !/^d_/.test(o.name)) add.push(o);
     }
   });
-  for (const o of add) { const l = o.clone(); l.material = lineMat((/^har/.test(o.material.name) || o.userData.har ? 0.0035 : 0.007) / Math.max(o.scale.x, 0.3)); l.castShadow = false; o.add(l); l.position.set(0, 0, 0); l.rotation.set(0, 0, 0); l.scale.set(1, 1, 1); if (o.isSkinnedMesh) { o.parent.add(l); l.position.copy(o.position); l.quaternion.copy(o.quaternion); l.scale.copy(o.scale); } }
+  for (const o of add) { const l = o.clone(); l.material = lineMat((/^har/.test(o.material.name) || o.userData.har ? 0.0035 : 0.007) / Math.max(o.scale.x, 0.3)); l.castShadow = false; l.layers.disable(1); o.add(l); l.position.set(0, 0, 0); l.rotation.set(0, 0, 0); l.scale.set(1, 1, 1); if (o.isSkinnedMesh) { o.parent.add(l); l.position.copy(o.position); l.quaternion.copy(o.quaternion); l.scale.copy(o.scale); } }
 }
 const loader = new GLTFLoader(), M = {};
 const names = (q.get('m') || 'rowan').split(',');
