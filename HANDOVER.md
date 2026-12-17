@@ -1,0 +1,54 @@
+# Överlämning – Dawnkeep Heroes (heroes-tycoon), 17 dec 2026
+
+## Läget nu
+- **1.0 (bygge 2) ligger hos App Review.**
+  - Skickades in 17 dec 14:48 med inskicks-id `a458431b-5b1b-4cf8-a8e7-8fe9852ede7c`, i läget WAITING_FOR_REVIEW, och släpps automatiskt efter godkännandet (AFTER_APPROVAL).
+  - Alla fem köpen i appen ingår i samma inskick.
+  - TestFlight: bygge 2 står som IN_BETA_TESTING och Carl som INSTALLED.
+  - Kolla läget: `node asc/asc-app.mjs inskick`.
+- **Inget arbete pågår.** Inga vakter, loopar eller köjobb körs, och grafikkortet används inte.
+- **Commits är inte pushade.** Pusha med `bash tools/push.sh origin master`. En vanlig `git push` ger 403.
+
+## Klart
+- **Rapportval:** 7 av 44 är klara (u1, m4, a3, u3, m14, m15, u4). u5 är markerad som pågående (`--nu`).
+- **Grafikprov 1:** former byggda i koden (3D facett/mjuk/toon, pixel, 2D poly).
+  - Filer: `tools/stilprov/stil3d.html`, `foto.mjs`, `pixel.py`.
+- **Grafikprov 2:** Rowan och Törnling modellerade i Blender, med skelett och rörelserna idle, attack och hit, i en stridsscen med effekter.
+  - Skript: `tools/blender/lib.py`, `rowan.py` och `tornling.py`. De skriver `tools/stilprov/modeller/*.glb`.
+  - Granskning och film: `tools/stilprov/modell.html`, `granska.mjs`, `strid3d.html`, `film3d.mjs`.
+  - Blender: `D:\Tools\blender-4.5.15-windows-x64\blender.exe -b --python tools/blender/rowan.py`.
+  - three.js ligger i `tools/stilprov/vendor/`, som git ignorerar. Kopiera den från santa-surfer och jsdelivr three@0.170.0 om den saknas.
+  - Artefakten: https://claude.ai/artifact/JR6b1vprPy6rZ5S7EBBtdi (version 2, prov 2 överst).
+
+## Väntar
+1. **Carls svar på grafikprovet.** Frågan till honom: «Vill du att jag fortsätter så här? Förbättra Rowan och törnlingen ett varv till, sedan Mira, Pell och nästa monster.»
+   - Bygg inte om hela spelet i ny stil innan han har sagt ja.
+   - Den nya stilen släpps först efter att 1.0 är godkänd, enligt hans val.
+2. **Apples granskning av 1.0.** När 1.0 är godkänd släpps rapportvalen med självuppdatering via `tools/slapp.mjs`, och klart.mjs-notiserna skickas.
+
+## Nästa steg när jag väcks
+- **Har Carl sagt ja till Blender-stilen:**
+  - Förbättra Rowan (mer detaljer på rustningen, mjukare mantel, kraftigare rörelser) och törnlingen.
+  - Bygg Mira, Pell och nästa monster (Gråtand eller Daggklump) med `lib.py`.
+  - Kör `granska.mjs` och `film3d.mjs`.
+  - Uppdatera artefakten.
+- **Annars:** fortsätt rapportvalen i ordning:
+  - u5 u6 u7
+  - m2 m6 m8 m9 m11 m13 m17 m19
+  - a1–a10, s1–s8, p1–p9
+  - För varje del: en commit, en rad i BESLUT.md och `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport heroes-tycoon --klar <id>`.
+  - Undantag: p6–p9 kräver nya köp och ett nytt bygge, p9 rekommenderas inte, och Apple Search Ads kräver Carls ja.
+- **När 1.0 är godkänd:**
+  - Släpp med `tools/slapp.mjs`.
+  - Skicka klart-notiserna.
+  - Skriv release-minnet.
+
+## Öppna frågor
+- Ska spelet byta till 3D-figurer byggda i Blender? Varje figur gör appen ungefär 0,5 MB större, och figurerna ritas inte längre i spelkoden. Carl bestämmer.
+
+## Bevis
+- Bilder och filmer:
+  - `shots/modell/` innehåller arken, `fore-efter.jpg`, `strid-staende.mp4` och `strid-liggande.mp4`.
+  - `shots/stilprov-alla.jpg` och `shots/stilprov-jamfor.jpg`.
+- Beslut: BESLUT.md, raden från 17 dec om grafikstilen.
+- Rapporten: `D:\GamesProjects\kontrolltorn\app\rapporter\heroes-tycoon\index.html`.
