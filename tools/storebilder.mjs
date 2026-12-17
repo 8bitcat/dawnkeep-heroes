@@ -13,9 +13,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 9100 + Math.floor(Math.random() * 300);
 const IAP = process.argv[2] === 'iap';
 const ALLA = ['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms'];
-const SPRAK = IAP ? ['en'] : process.argv[2] ? process.argv[2].split(',') : ALLA;
+const ARG = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const SPRAK = IAP ? ['en'] : ARG[0] ? ARG[0].split(',') : ALLA;
 const ENHET = { iphone69: { vp: [440, 956], dpr: 3 }, iphone65: { vp: [414, 896], dpr: 3 }, ipad: { vp: [1032, 1376], dpr: 2 }, iap: { vp: [414, 736], dpr: 3 } };
-const ENHETER = IAP ? ['iap'] : process.argv[3] ? [process.argv[3]] : ['iphone69', 'iphone65', 'ipad'];
+const ENHETER = IAP ? ['iap'] : ARG[1] ? [ARG[1]] : ['iphone69', 'iphone65', 'ipad'];
 const DAG = '2026-12-14';
 const fel = [];
 const srv = await startServer(PORT);
@@ -60,7 +61,7 @@ async function minTur(pg) {
   throw new Error('ingen tur');
 }
 
-for (const lang of SPRAK) for (const enh of ENHETER) {
+async function ettSet(lang, enh) {
   const E = ENHET[enh];
   const pg = await br.newPage({ viewport: { width: E.vp[0], height: E.vp[1] }, deviceScaleFactor: E.dpr });
   pg.on('pageerror', (e) => fel.push(`${lang} ${enh}: ${e.message}`));
@@ -82,7 +83,7 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
     await pg.evaluate(() => window.__sh.G.go('shop')); await pg.waitForTimeout(900);
     const png = path.join(mapp, 'granskning.png'); await pg.screenshot({ path: png });
     execFileSync('python', ['-c', `from PIL import Image\nImage.open(r'${png}').convert('RGB').save(r'${path.join(mapp, 'granskning.jpg')}', quality=92)`]);
-    fs.rmSync(png); console.log('✓ app/store/iap/granskning.jpg'); await pg.close(); continue;
+    fs.rmSync(png); console.log('✓ app/store/iap/granskning.jpg'); await pg.close(); return;
   }
   // 3 borgen
   await pg.evaluate(() => window.__sh.G.go('keep')); await pg.waitForTimeout(1400); await ta(3);
@@ -120,6 +121,13 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   await pg.waitForTimeout(3200); await ta(6);
   console.log(`✓ ${lang} ${enh}${gjort1 && gjort2 ? '' : ' (saknar ' + (gjort1 ? '' : 'burst ') + (gjort2 ? '' : 'förmågor') + ')'}`);
   await pg.close();
+}
+// hoppar över färdiga set (alla sex bilder finns, utan --om) och försöker en gång till vid fel
+const OM = process.argv.includes('--om');
+for (const lang of SPRAK) for (const enh of ENHETER) {
+  const mapp = path.join(ROOT, 'app', 'store', 'skarmbilder', lang);
+  if (!IAP && !OM && [1, 2, 3, 4, 5, 6].every((n) => fs.existsSync(path.join(mapp, `${enh}-${n}.png`)))) continue;
+  try { await ettSet(lang, enh); } catch (e) { console.log(`… ${lang} ${enh}: ${e.message}, försöker igen`); try { await ettSet(lang, enh); } catch (e2) { fel.push(`${lang} ${enh}: ${e2.message}`); } }
 }
 await br.close(); srv.close();
 if (fel.length) { console.log(fel.join('\n')); process.exit(1); }

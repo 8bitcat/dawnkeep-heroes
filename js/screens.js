@@ -76,7 +76,7 @@ export function drawTop(c) {
   const sx = fx + 48;
   if (V.cw > 230) { icon(c, 'star', sx, y, { size: 14 }); text(c, String(totalStars()), sx + 16, y + 3.2, { color: PAL.vit, bold: true }); }
   if (owns('crown')) icon(c, 'crown', V.cx + V.cw - 46, y, { size: 15 });
-  iconButton(c, V.cx + V.cw - 24, V.top + 3, 'gear', () => G.show('more'), { size: 21 });
+  iconButton(c, V.cx + V.cw - 24, V.top + 3, 'gear', () => G.show('more'), { size: 21 }); R('more', V.cx + V.cw - 24, V.top + 3, 21, 21);
 }
 // ---------- flikraden ----------
 const TABLIST = [['keep', 'keep', ['Keep', 'Borgen']], ['heroes', 'heroes', ['Heroes', 'Hjältar']], ['map', 'map', ['Map', 'Karta']], ['shop', 'shop', ['Shop', 'Butik']], ['friends', 'friends', ['Friends', 'Vänner']]];

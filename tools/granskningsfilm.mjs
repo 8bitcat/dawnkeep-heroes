@@ -1,9 +1,9 @@
 // Granskningsfilmen till App Review (engelska, stående iPhone-format 720×1564), inspelad ur spelet med Playwright:
 //   node tools/granskningsfilm.mjs [ut.mp4]        → app/store/granskningsfilm.mp4
-// Visar: första starten (matchen mot Mudhollow med de tre tipsen), en hel match med sikte, skruv och svepning,
-// spelets egen fråga om notiser efter vinsten, ligakartan, stenarna, butiken, dagens is med vänner, inställningarna
-// med «How to play» och «More games». Alla kast görs med riktiga drag och tryck på skärmen; vart siktet ska räknas
-// fram med spelets egen kastplanerare, så att filmen visar en vunnen match.
+// Visar: första starten med guiden (Fight! → förberedelsen → Attack → monstret → Skills → Fire), hela första striden,
+// segern, spelets egen fråga om notiser, borgen och en byggnad, hjältarna och en hjältes utrustning, kartan, butiken
+// (inget köp), dagens gåva, vännerna och inställningarna med «How to play» och «More games». Allt görs med riktiga
+// tryck på skärmen (ringen visar var).
 // Spelet körs i webbläsaren med samma kod som ligger i appen. Inga köp görs i filmen (i appen går de via StoreKit).
 // Servrarna (statistik, vänner) är låtsade, så inget skickas någonstans.
 // Ladda upp: node asc/asc-app.mjs film
@@ -33,9 +33,8 @@ const INIT = `(() => {
 })();`;
 
 const VANNER = { ok: true, kod: '482915', vanner: [
-  { kod: '222333', namn: 'Frosty Toad', rang: 5, streak: 9, inne: true, idag: { stjarnor: 3, tips: 3, ledtradar: 2 } },
-  { kod: '555111', namn: 'Mossy Lantern', rang: 3, streak: 4, inne: false, idag: { stjarnor: 2, tips: 11, ledtradar: 3 } },
-  { kod: '777444', namn: 'Pip Puddle', rang: 2, streak: 0, inne: false, idag: null },
+  { kod: '222333', namn: 'Frosty Toad', rang: 14, streak: 9, inne: true, idag: { stjarnor: 3 } },
+  { kod: '555111', namn: 'Mossy Lantern', rang: 8, streak: 4, inne: false, idag: { stjarnor: 1 } },
 ] };
 
 const srv = await startServer(PORT);
@@ -46,135 +45,78 @@ const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e?.message || e)));
 await page.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
+await page.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
 await page.route('**/8bitcat.github.io/**', (r) => r.fulfill({ status: 404, body: '' }));
 await page.route('**/dawnkeep.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type' }, body: JSON.stringify(VANNER) }));
 // notch: säkra marginaler som på en iPhone. testnotis: spelets egen notisfråga visas (iOS-rutan finns bara i appen).
 // testkop: butikens knappar står som i appen; inget köp görs i filmen.
 await page.goto(`http://127.0.0.1:${PORT}/index.html?lang=en&notch&testnotis&testkop`);
-await page.waitForFunction(() => window.__pp?.ready);
+await page.waitForFunction(() => window.__sh?.ready);
 
-// ---------- hjälpare (logiska koordinater = spelets 360-bredd) ----------
-const P = (lx, ly) => page.evaluate(([x, y]) => { const v = window.__pp.V, r = document.getElementById('game').getBoundingClientRect(); return [r.left + x * r.width / v.W, r.top + y * r.height / v.H]; }, [lx, ly]);
-const V = () => page.evaluate(() => ({ ...window.__pp.V }));
-const st = () => page.evaluate(() => { const p = window.__pp, m = p.currentMatch(); return { screen: p.G.screen, modal: p.G.modal, phase: m?.phase, turn: m?.turn, kind: m?.kind, score: m?.score, thrown: m?.thrown, spin: m?.spin, q: p.G.queue?.length || 0 }; });
-const hits = async () => { await sleep(150); return page.evaluate(() => (window.__pp.hits || []).map((h) => ({ ...h }))); };
-async function tap(lx, ly, paus = 700) {
-  const [x, y] = await P(lx, ly);
-  await page.evaluate(([x, y]) => window.__dot(x, y), [x, y]);
-  await sleep(120);
-  await page.mouse.move(x, y); await page.mouse.down(); await sleep(90); await page.mouse.up();
+// ---------- hjälpare: tryck på en ruta i G.rects (logiska punkter → CSS-punkter) ----------
+const st = () => page.evaluate(() => { const { G, S, BT } = window.__sh; return { screen: G.screen, modal: G.modal, guide: S.seen.guide | 0, phase: BT.phase, menu: BT.menu, actor: BT.actor?.cls, over: BT.B?.over, rects: Object.keys(G.rects) }; });
+async function tap(name, paus = 900) {
+  const p = await page.evaluate((nm) => { const { G, V } = window.__sh; const r = G.rects[nm]; if (!r) return null; const k = window.innerWidth / V.W; return [(r.x + r.w / 2) * k, (r.y + r.h / 2) * k]; }, name);
+  if (!p) throw new Error('saknar ruta ' + name);
+  await page.evaluate(([x, y]) => window.__dot(x, y), p);
+  await sleep(140);
+  await page.mouse.move(p[0], p[1]); await page.mouse.down(); await sleep(90); await page.mouse.up();
   await sleep(paus);
 }
-const tapHit = (h, paus) => tap(h.x + h.w / 2, h.y + h.h / 2, paus);
-async function drag(x0, y0, x1, y1, ms = 900, hold = 500) {
-  const [a, b] = await P(x0, y0), [c, d] = await P(x1, y1), n = Math.max(8, Math.round(ms / 30));
-  await page.evaluate(([x, y]) => window.__finger(x, y, true), [a, b]);
-  await page.mouse.move(a, b); await page.mouse.down();
-  for (let i = 1; i <= n; i++) { const t = i / n, x = a + (c - a) * t, y = b + (d - b) * t; await page.mouse.move(x, y); await page.evaluate(([x, y]) => window.__finger(x, y, true), [x, y]); await sleep(ms / n); }
-  await sleep(hold);
-  await page.mouse.up();
-  await page.evaluate(() => window.__finger(0, 0, false));
-}
-// gnugga fram och tillbaka (svepa) i ms millisekunder
-async function rub(ms) {
-  const v = await V(), y = v.H * 0.62, [a, b] = await P(v.W * 0.3, y), [c, d] = await P(v.W * 0.7, y + 14);
-  await page.mouse.move(a, b); await page.mouse.down();
-  const t0 = Date.now(); let k = 0;
-  while (Date.now() - t0 < ms) { const [x, yy] = k++ % 2 ? [a, b] : [c, d]; await page.mouse.move(x, yy, { steps: 3 }); await page.evaluate(([x, y]) => window.__finger(x, y, true), [x, yy]); }
-  await page.mouse.up();
-  await page.evaluate(() => window.__finger(0, 0, false));
-}
+// krysset uppe till höger i en ruta (alla rutor har det)
+const close = (paus = 900) => tap('modal_x', paus).catch(async () => { await page.evaluate(() => window.__sh.G.close()); await sleep(paus); });
 async function until(f, max = 30000, step = 150) { for (let t = 0; t < max; t += step) { const s = await st(); if (f(s)) return s; await sleep(step); } return st(); }
-// ett kast: spelets kastplanerare räknar fram vinkel, kraft och skruv, och kastet görs sedan med ett riktigt drag
-async function myThrow({ sweep = 0, slow = false } = {}) {
-  const plan = await page.evaluate(async () => {
-    const { plan } = await import('./js/ai.js'), M = window.__pp.currentMatch();
-    const others = M.stones.filter((s) => s !== M.cur), left = 3 - M.thrown.me;
-    const g = plan(others, M.ice, M.cur, 'me', left, 1, () => 0.5); let r; do { r = g.next(); } while (!r.done); return r.value;
-  });
-  const v = await V(), s = await st();
-  // skruven: tryck på bågen längst ner om planen vill åt andra hållet
-  if (Math.sign(plan.spin) !== Math.sign(s.spin) || Math.abs(s.spin) < 0.9) {
-    const w = Math.min(v.cw - 16, 220), rx = Math.round(v.W / 2 - w / 2), ry = v.H - v.bot - 46 + 4, bw = w - 60;
-    await tap(rx + w / 2 + Math.sign(plan.spin) * (bw / 2 + 4), ry + 19, slow ? 1400 : 700);
-  }
-  const speed = Math.max(92, Math.min(196, plan.speed)), len = 10 + (speed - 92) / 104 * 110;
-  const dx = -len * Math.sin(2 * plan.angle), dy = len * Math.cos(2 * plan.angle);
-  const x0 = v.W / 2, y0 = v.top + 38 + (v.H - v.bot - 46 - v.top - 38) * 0.32;
-  await drag(x0, y0, x0 + dx, y0 + dy, slow ? 1300 : 800, slow ? 900 : 450);
-  if (sweep) { await sleep(500); await rub(sweep); }
-}
-// stänger rutorna i kön: resultat → «League map», notiser → «Yes, remind me», övriga → första knappen eller krysset
-// (aldrig en köpknapp: butiken, stenarna, dagens is m.fl. stängs med krysset)
-async function clearModals(paus = 2600) {
-  for (let i = 0; i < 10; i++) {
-    const s = await st(); if (!s.modal) return;
-    await sleep(paus);
-    const h = (await hits()).filter((b) => !(b.x === 0 && b.y === 0));
-    const btn = h.filter((b) => b.w > 60 && b.h <= 32), x = h.find((b) => b.w === 24 && b.h === 24);
-    if (s.modal === 'result') await tapHit(btn[btn.length - 1], 1500);
-    else if (['notis', 'reward'].includes(s.modal) && btn.length) await tapHit(btn[0], 1500);
-    else if (x) await tapHit(x, 1500);
-    else throw new Error('filmen: hittar inget kryss i ' + s.modal);
-  }
-}
-// en rad överst i filmen när den går fortare än verkligt
-const fart = (f) => page.evaluate((f) => { window.__fart = f; let d = document.getElementById('__fartlapp'); if (!d) { d = document.createElement('div'); d.id = '__fartlapp'; d.style.cssText = 'position:fixed;z-index:9;right:14px;top:150px;padding:6px 12px;border-radius:10px;background:rgba(18,26,42,.75);color:#fff;font:700 22px system-ui'; document.body.appendChild(d); } d.textContent = f + '× speed'; d.style.display = f > 1 ? 'block' : 'none'; }, f);
-const home = async () => { await page.evaluate(() => { const p = window.__pp; if (p.G.screen !== 'home') p.G.go('home'); }); await sleep(600); };
-const homeHits = async () => (await hits()).filter((b) => !(b.x === 0 && b.y === 0));
 
 try {
-  log('1 första starten: matchen mot Mudhollow med tipsen');
-  await until((s) => s.phase === 'aim' && s.turn === 'me', 20000);
+  log('1 första starten: borgen och guiden');
   await sleep(2500);
-  let n = 0;
-  for (;;) {
-    const s = await until((s) => (s.phase === 'aim' && s.turn === 'me') || s.phase === 'over' || s.screen !== 'match', 60000);
-    if (s.phase === 'over' || s.screen !== 'match') break;
-    n++;
-    if (n === 4) await fart(2);    // omgång 2–4 i dubbel fart, så att filmen inte blir för lång
-    await myThrow({ slow: n <= 2, sweep: n === 1 ? 2200 : n === 4 ? 1200 : 0 });
-    await sleep(300);
+  await tap('fight', 1800);
+  log('2 förberedelsen');
+  await tap('go', 2500);
+  log('3 första striden med guiden');
+  for (let i = 0; i < 200; i++) {
+    const s = await st();
+    if (s.modal === 'result' || s.modal === 'defeat' || s.screen !== 'battle') break;
+    if (s.phase === 'menu') {
+      if (s.menu === 'main') { if (s.actor === 'mage' && s.guide === 4) await tap('cmd_skills', 1200); else await tap('cmd_attack', 900); }
+      else if (s.menu === 'skills') { if (s.rects.includes('skill_fire')) await tap('skill_fire', 900); else await tap('cmd_attack', 900); }
+      else if (s.menu === 'target') { const f = s.rects.find((r) => /^foe\d$/.test(r)); await tap(f, 900); }
+    } else await sleep(250);
   }
-  let s = await until((s) => s.screen === 'home' && s.modal, 15000);
-  await fart(1);
-  log(`  matchen slut: ${JSON.stringify(s.score)} efter ${n} kast`);
-  log('2 resultatet, priset och spelets egen fråga om notiser');
-  await clearModals();
-  log('3 ligakartan');
-  await home(); await sleep(3500);
-  let h = await homeHits();
-  const tabs = h.filter((b) => b.h === 38).sort((a, b) => a.x - b.x);   // Daily, Stones, Shop, Friends
-  log('4 stenarna');
-  await tapHit(tabs[1], 3500);
-  { const hh = await homeHits(), tabS = hh.filter((b) => b.h === 22 && b.w > 90); if (tabS[1]) { await tapHit(tabS[1], 2500); await tapHit(tabS[0], 1200); } }
-  await clearModals(400);
-  log('5 butiken');
-  await tapHit(tabs[2], 5000);
-  await clearModals(200);
-  log('6 dagens is med vänner');
-  await tapHit(tabs[0], 1500);
-  await until((s) => s.phase === 'aim' && s.turn === 'me', 15000);
+  log('4 segern');
+  await until((s) => s.modal === 'result', 15000);
+  await sleep(3500);
+  await tap('home', 2500);
+  log('5 spelets egen fråga om notiser');
+  for (let k = 0; k < 4; k++) {
+    const s = await st();
+    if (!s.modal) break;
+    if (s.modal === 'notis') { await sleep(2500); if (s.rects.includes('notis_ja')) await tap('notis_ja', 2000); else await close(); }
+    else { await sleep(1800); await close(); }
+  }
+  log('6 borgen och smedjan');
   await sleep(1500);
-  for (let k = 0; k < 3; k++) {
-    const s2 = await until((s) => (s.phase === 'aim' && s.turn === 'me') || s.phase === 'over' || s.screen !== 'match', 30000);
-    if (s2.phase === 'over' || s2.screen !== 'match') break;
-    await myThrow({ sweep: k === 0 ? 900 : 0 });
-  }
-  await until((s) => s.modal === 'daily', 20000);
-  await sleep(5000);
-  await clearModals(300);
-  log('7 inställningarna: How to play och More games');
-  await home(); await sleep(800);
-  h = await homeHits();
-  const top = h.filter((b) => b.w === 28 && b.h === 28).sort((a, b) => a.x - b.x);   // svit, inställningar, gåva, tabell
-  await tapHit(top[1], 3000);
-  let sh = (await homeHits()).filter((b) => b.h === 24 && b.w > 100);
-  await tapHit(sh[4], 2500);                                  // How to play
-  for (let k = 0; k < 5; k++) { const g = (await homeHits()).filter((b) => b.h === 24 && b.w > 60).sort((a, b) => a.x - b.x); await tapHit(g[g.length - 1], 2600); }
-  await tapHit(top[1], 1500);
-  sh = (await homeHits()).filter((b) => b.h === 24 && b.w > 100);
-  await tapHit(sh[0], 5000);                                  // More games
+  await tap('b_forge', 2500);
+  await tap('openforge', 3000);
+  await close(1200);
+  log('7 hjältarna och utrustningen');
+  await tap('tab_heroes', 2000);
+  await tap('hero_row0', 3500);
+  await close(1200);
+  log('8 kartan');
+  await tap('tab_map', 3500);
+  log('9 butiken (inget köp)');
+  await tap('tab_shop', 4500);
+  log('10 vännerna');
+  await tap('tab_friends', 3500);
+  log('11 dagens gåva');
+  await tap('tab_keep', 1500);
+  await tap('gift', 3000);
+  await close(1200);
+  log('12 inställningarna: How to play och More games');
+  await tap('more', 2500);
+  if ((await st()).rects.includes('row_book')) { await tap('row_book', 4000); await close(1200); await tap('more', 1800); }
+  if ((await st()).rects.includes('row_star')) { await tap('row_star', 4000); await close(1200); }
   await sleep(1000);
   if (errors.length) throw new Error('filmen: fel i spelet: ' + errors.join(' | '));
 } finally {

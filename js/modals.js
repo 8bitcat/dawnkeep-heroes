@@ -3,7 +3,7 @@
 // fler spel – och guiden första gången (grundregel 1c: spelaren trycker på de riktiga knapparna).
 import { V, PAL, rect, fillRR, rr, vgrad, panel, meter, text, textW } from './gfx.js';
 import { para, wrap, LINE } from './font.js';
-import { hit, button, iconButton, modal, scroll, endScroll, focusOnly } from './ui.js';
+import { hit, button, iconButton, modal, scroll, endScroll, focusOnly, closeRect } from './ui.js';
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import { icon } from './icons.js';
@@ -395,7 +395,7 @@ M.notis = (c) => {
   const r = modal(c, W0() - 20, 190, L(['First victory!', 'Första segern!']), () => { declineAsk(); close(); }, 'dawn');
   icon(c, 'bell', r.x + r.w / 2 - 12, r.y + 2, { size: 24 });
   para(c, L(['Want a note when the Treasury is full and when your daily gift is waiting?', 'Vill du få en notis när skattkammaren är full och när dagens gåva väntar?']), r.x, r.y + 32, r.w, { color: PAL.ink, align: 'c' });
-  button(c, r.x + 10, r.y + r.h - 50, r.w - 20, 22, L(['Yes, tell me', 'Ja, säg till']), () => { askOnce(); close(); }, { kind: 'go' });
+  button(c, r.x + 10, r.y + r.h - 50, r.w - 20, 22, L(['Yes, tell me', 'Ja, säg till']), () => { askOnce(); close(); }, { kind: 'go' }); G.rects.notis_ja = { x: r.x + 10, y: r.y + r.h - 50, w: r.w - 20, h: 22 };
   button(c, r.x + 40, r.y + r.h - 24, r.w - 80, 20, L(['Not now', 'Inte nu']), () => { declineAsk(); close(); }, { kind: 'pap' });
 };
 
@@ -416,7 +416,7 @@ M.more = (c) => {
     [L(['Privacy', 'Integritet']), 'lock', () => openUrl(WEB + 'privacy.html'), 'pap'],
     [L(['Support', 'Hjälp']), 'quest', () => openUrl(WEB + 'support.html'), 'pap'],
   ];
-  rows.forEach(([lab, ic, fn, k], i) => button(c, r.x, r.y + 2 + i * 28, r.w, 24, lab, fn, { kind: k, icon: ic }));
+  rows.forEach(([lab, ic, fn, k], i) => { button(c, r.x, r.y + 2 + i * 28, r.w, 24, lab, fn, { kind: k, icon: ic }); G.rects['row_' + ic] = { x: r.x, y: r.y + 2 + i * 28, w: r.w, h: 24 }; });
   text(c, `Dawnkeep Heroes ${VERSION}${G.appinfo ? ' · ' + G.appinfo : ''}`, r.x + r.w / 2, r.y + r.h - 8, { align: 'c', color: PAL.pap4, scale: 0.75 });
 };
 M.lang = (c) => {
@@ -510,5 +510,5 @@ export function tipStep(to) {
   if (to >= GUIDE_DONE) { S.seen.guide = 99; persist(); G.st8('guide_klar'); }
 }
 
-export function drawModal(c) { (M[G.modal] || (() => { G.close(); }))(c); }
+export function drawModal(c) { (M[G.modal] || (() => { G.close(); }))(c); if (closeRect && G.modal) G.rects.modal_x = closeRect; }
 void [ELEM, HOUR, treasuryRate];

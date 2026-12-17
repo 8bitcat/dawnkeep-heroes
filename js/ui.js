@@ -8,6 +8,8 @@ import { play } from './sound.js';
 const P = { x: -1, y: -1, pressN: 0, down: false, sx: 0, sy: 0, moved: false, tap: null, scrollId: null, t0: 0 };
 let hits = [], barrier = 0, only = null;
 const scrolls = new Map();
+// rutans kryss (för proven och granskningsfilmen: modals.js lägger det i G.rects.modal_x)
+export let closeRect = null;
 
 export function initInput(cv) {
   const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * (V.W / r.width), y: (e.clientY - r.top) * (V.H / r.height) }; };
@@ -110,6 +112,7 @@ export function iconButton(c, x, y, name, fn, o = {}) {
 }
 // mörk slöja + pergament i nattindigo ram med guldkant och rubrikband. → { x, y, w, h } för innehållet
 export function modal(c, w, h, title, onClose, kind = 'pap') {
+  closeRect = null;
   rect(c, 0, 0, V.W, V.H, 'rgba(16,10,34,0.72)');
   block();
   hit(0, 0, V.W, V.H, onClose || null, { quiet: true });
@@ -122,6 +125,6 @@ export function modal(c, w, h, title, onClose, kind = 'pap') {
   for (const [cx, cy] of [[x - 2, y - 2], [x + w + 2, y - 2], [x - 2, y + h + 2], [x + w + 2, y + h + 2]]) { c.beginPath(); c.moveTo(cx, cy - 3.4); c.lineTo(cx + 3.4, cy); c.lineTo(cx, cy + 3.4); c.lineTo(cx - 3.4, cy); c.closePath(); c.fillStyle = PAL.gul1; c.fill(); c.strokeStyle = PAL.kontur; c.lineWidth = 0.7; c.stroke(); }
   panel(c, x, y, w, h, kind, 4);
   if (title) ribbon(c, V.W / 2, y - 9, title);
-  if (onClose) iconButton(c, x + w - 14, y - 11, 'close', onClose, { size: 20, kind: 'night' });
+  if (onClose) { iconButton(c, x + w - 14, y - 11, 'close', onClose, { size: 20, kind: 'night' }); closeRect = { x: x + w - 14, y: y - 11, w: 20, h: 20 }; }
   return { x: x + 8, y: y + 12, w: w - 16, h: h - 18 };
 }
