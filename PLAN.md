@@ -4,8 +4,9 @@
 Valorhold, Lanternhold och Starhold är tagna). Undertitel: «Turn-based RPG hero keep». Bundle `io.eightbitcat.dawnkeep`,
 server `dawnkeep.8bitcat.io`, statistiknamn `dawnkeep`.
 
-**Grafikstil:** pixel i Drömgården-stilen (rules/pixelstil.md), med strids­figurer i större skala för detalj:
-hjältar 24×36 bildpunkter i sidovy, monster 40–96 bildpunkter, bossar störst. Skälet står i BESLUT.md.
+**Grafikstil:** högupplöst handritad cel-shading i sagoboksstil, inga pixlar (skiljer sig från Bramblegate Guild och
+Pixel Heroes). Vektorformer i kod i full skärmupplösning, tuschkontur, 2–3 toner skuggning, mjukt typsnitt. Hjältarna
+ritas i lager så att vapen och rustning syns. Skälet står i BESLUT.md.
 
 ## Vad spelaren gör
 Du är kastellan i Dawnkeep, en gammal borg vid världens kant där solen går upp. Hjältarna bor i borgen.
@@ -39,6 +40,6 @@ Du är kastellan i Dawnkeep, en gammal borg vid världens kant där solen går u
 Inga annonser, inga slumplådor. Allt går att klara utan att betala.
 
 ## Grundreglerna (bockas av före inskick)
-0 15 språk · 1 egna menyer i gryningsstil · 1b pixel = Drömgården · 1c guiden pekar på riktiga knappar · 2 korta vägar ·
+0 15 språk · 1 egna menyer i gryningsstil · 1b egen högupplöst stil (inte pixel) · 1c guiden pekar på riktiga knappar · 2 korta vägar ·
 3 ljud från lokal AI · 4 lokala notiser · 5 servernotiser · 6 progression · 7 köp i 1.0 · 8 betygsfråga · 9 Fler spel ·
 10 stats8 · G1–G7.

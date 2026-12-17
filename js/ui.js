@@ -75,8 +75,12 @@ const KINDS = {
   pap: { top: PAL.vit, mid: PAL.pap0, low: PAL.pap2, edge: PAL.tra4, ink: PAL.ink },
   red: { top: PAL.rod0, mid: PAL.rod1, low: PAL.rod2, edge: PAL.rod3, ink: PAL.vit },
   dark: { top: PAL.plum2, mid: PAL.plum1, low: PAL.plum0, edge: PAL.kontur, ink: PAL.sten2 },
+  night: { top: PAL.natt1, mid: PAL.natt2, low: PAL.natt3, edge: PAL.kontur, ink: PAL.vit },
+  rose: { top: PAL.ros0, mid: PAL.ros1, low: PAL.ros2, edge: PAL.ros3, ink: PAL.ink },
+  lila: { top: PAL.lila0, mid: PAL.lila1, low: PAL.lila2, edge: PAL.lila3, ink: PAL.vit },
 };
 const kindOf = (k) => KINDS[k] || KINDS.wood;
+const px1 = (c, x, y) => rect(c, x, y, 1, 1, PAL.gul0);
 export function button(c, x, y, w, h, label, fn, o = {}) {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
   const K = o.disabled ? KINDS.dark : kindOf(o.kind || 'wood');
@@ -108,15 +112,16 @@ export function iconButton(c, x, y, name, fn, o = {}) {
 }
 // mörk slöja + ett pergament i träram med rött rubrikband. → { x, y, w, h } för innehållet
 export function modal(c, w, h, title, onClose, kind = 'pap') {
-  rect(c, 0, 0, V.W, V.H, 'rgba(30,18,20,0.72)');
+  rect(c, 0, 0, V.W, V.H, 'rgba(20,14,36,0.74)');
   block();
   hit(0, 0, V.W, V.H, onClose || null, { quiet: true });
   w = Math.min(w, V.cw - 8); h = Math.min(h, V.H - V.top - V.bot - 20);
   const x = Math.round((V.W - w) / 2), y = Math.round(V.top + 6 + (V.H - V.top - V.bot - h) / 2);
   hit(x, y, w, h, null, { quiet: true });
   // träram
-  rect(c, x - 3, y - 3, w + 6, h + 6, PAL.kontur); rect(c, x - 2, y - 2, w + 4, h + 4, PAL.tra2); rect(c, x - 2, y - 2, w + 4, 1, PAL.tra1); rect(c, x - 2, y + h + 1, w + 4, 1, PAL.tra4);
-  for (const [cx, cy] of [[x - 3, y - 3], [x + w - 1, y - 3], [x - 3, y + h - 1], [x + w - 1, y + h - 1]]) { rect(c, cx, cy, 4, 4, PAL.gul2); rect(c, cx, cy, 3, 1, PAL.gul0); }
+  rect(c, x - 3, y - 3, w + 6, h + 6, PAL.kontur); rect(c, x - 2, y - 2, w + 4, h + 4, PAL.natt2); rect(c, x - 2, y - 2, w + 4, 1, PAL.natt1); rect(c, x - 2, y + h + 1, w + 4, 1, PAL.natt3);
+  rect(c, x - 1, y - 1, w + 2, 1, PAL.gul2); rect(c, x - 1, y + h, w + 2, 1, PAL.gul3);
+  for (const [cx, cy] of [[x - 3, y - 3], [x + w - 1, y - 3], [x - 3, y + h - 1], [x + w - 1, y + h - 1]]) { rect(c, cx, cy, 4, 4, PAL.gul2); rect(c, cx, cy, 3, 1, PAL.gul0); px1(c, cx + 1, cy + 1); }
   panel(c, x, y, w, h, kind);
   if (title) ribbon(c, V.W / 2, y - 8, title);
   if (onClose) iconButton(c, x + w - 15, y - 10, 'close', onClose, { size: 20, kind: 'pap' });
