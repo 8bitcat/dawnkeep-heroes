@@ -1,6 +1,7 @@
-# Dawnkeep Heroes – la página de la App Store en español (es-ES)
+# Dawnkeep Heroes – la página de App Store en español (es-ES)
 
-Traducida de `app/appstore-en.md`. La lee `node asc/asc-app.mjs` (los bloques de código bajo cada título en negrita).
+Translated from `app/appstore-en.md` (ASC agent, 2026-12-17). Read by `node asc/asc-app.mjs` (the code blocks under each
+bold heading). Version 1.0 has no What's New.
 
 **Name** (max 30)
 ```
@@ -9,64 +10,52 @@ Dawnkeep Heroes
 
 **Subtitle** (max 30)
 ```
-Envía héroes a misiones
+RPG por turnos de héroes
 ```
 
 **Promotional Text** (max 170)
 ```
-Llevas los libros de un pequeño gremio de aventureros. Elige misiones del tablón, envía grupos de tres héroes y descubre qué pasó cuando vuelvan a casa.
+Guía a los héroes de Dawnkeep en batallas pixeladas por turnos. Lanza hechizos, desata el Dawnburst, forja mejor equipo y derrota al jefe de cada reino.
 ```
 
 **Description** (max 4,000)
 ```
-Bienvenido a Dawnkeep, un pequeño pueblo fronterizo con un gremio de aventureros muy concurrido, y desde hoy tú llevas sus libros. Granjeros, curas y marineros cuelgan sus problemas en el TABLÓN DE MISIONES. Tú decides quién va.
+Dawnkeep es un viejo castillo en el borde del mundo, donde el sol sale primero. Sus héroes viven tras las murallas, y tú eres el castellano que los envía a la aventura.
 
-ELIGE UNA MISIÓN, FORMA UN GRUPO
-Cada misión muestra su riesgo, cuánto dura y qué clases necesita. Forma un grupo de tres héroes, comprueba sus posibilidades de éxito y toca ENVIAR.
+ELIGE UNA MISIÓN DEL TABLÓN
+Granjeros, sacerdotes y viajeros perdidos clavan sus problemas en el tablón de misiones de la muralla. Elige una misión, forma un grupo de tres héroes y en marcha.
 
-AVENTURAS EN TIEMPO REAL
-Los grupos viajan con temporizadores reales, de dos minutos a seis horas. Míralos como figuritas en el MAPA mientras haces otras cosas. Al volver traen oro, equipo, fama y una historia corta y divertida para el diario del gremio.
+BATALLAS POR TURNOS
+Batallas clásicas en vista lateral con el orden de turnos arriba. Cada héroe tiene Atacar, Habilidades, Defender y Objetos. Cura a un héroe o a todo el grupo, revive a los caídos, alza una Barrera contra los golpes o una Égida contra la magia, sube la Fuerza y la Velocidad, y golpea a los monstruos con fuego, hielo o rayo donde son débiles.
 
-HÉROES CON CARÁCTER
-• Caballero – valiente, con un casco un poco grande
-• Bruja – dormilona, con una capa de retales
-• Ladrón – de buen corazón, bajo una gran capucha
-• Arquera – con una pluma en el sombrero
-• Cura marino – de Costa Salada
-• Forjabrasas – de Monteceniza
-• Bardo rúnico – de Montehielo, canta a los lobos
-Equipa a cada héroe con un arma, una armadura y un amuleto, súbelos de nivel y recluta otros nuevos.
+DAWNBURST
+El daño que recibe y causa cada héroe llena su barra Dawnburst. Cuando está llena, desata un enorme ataque especial con su propia animación para cada clase.
 
-UN MAPA QUE CRECE
-La FAMA del gremio abre nuevas regiones: Valle Zarzal, Bosquebruma, Costa Salada y Monteceniza, cada una con sus propias misiones y su propio héroe por conocer. Más allá del paso del norte espera un mundo nevado totalmente nuevo: Montehielo, con yetis, dragones de escarcha y Lyktholm, el pueblo de los farolillos. Los trofeos de las misiones cumplidas llenan las estanterías de la sala del gremio.
+EQUIPO QUE SE VE
+Armas, armaduras y amuletos en seis niveles. Todo lo que equipas se ve en el héroe durante la batalla.
 
-ALGO NUEVO CADA DÍA
-Misiones nuevas cada día, tres tareas diarias, una misión semanal contada en varias partes y un regalo diario con racha. Colecciona curiosidades raras para la vitrina, cuelga estandartes y ten una mascota junto al fuego, consigue 16 logros y escala en las clasificaciones de Game Center.
+CINCO REINOS, CINCO JEFES
+Cada reino del mapa tiene seis misiones de historia, y la sexta es un jefe. Derrótalo para abrir el siguiente reino.
 
-AYUDA A TUS AMIGOS
-Intercambiad un código de gremio de seis cifras, presta un héroe al gremio de un amigo y recibe parte del botín. Sin cuentas ni chat.
+MEJORA EL CASTILLO
+• Tesoro: acumula oro mientras no estás
+• Forja: mejores armas y armaduras
+• Capilla: pociones antes de cada batalla
+• Patio de entrenamiento: los héroes en casa ganan experiencia
 
-Pixel art cálido, sonidos suaves y un aviso cuando un grupo vuelve a casa.
+MOTIVOS PARA VOLVER
+Una recompensa diaria con una racha indulgente, tres cacerías diarias con botín extra, y el próximo jefe, el próximo nivel de equipo y el próximo héroe siempre a la vista. Intercambia un código de amigo para seguir el castillo de un amigo.
 
-Gratis, sin anuncios, sin sorteos de héroes al azar y sin rastreo. Todo se puede desbloquear jugando; las compras solo ahorran tiempo y añaden huecos de grupo. Compras opcionales: Caballos Veloces, Gremio Inicial, Tercera Mesa, Mapa de Monteceniza, Expedición a Montehielo, Pack Farolillo y Llave de Oro del Gremio.
+Pixel art detallado, botón Auto y velocidad x2 para misiones ya superadas, y batallas cortas pensadas para jugar con una mano en vertical.
+
+Gratis, sin anuncios, sin cajas de botín y sin rastreo. Todo el juego se puede terminar sin pagar. Compras opcionales: Plumas del alba, Pack inicial, Aurelia la Lancera solar, Tesoro real y Corona del alba.
 
 Disponible en 15 idiomas.
 ```
 
-**Keywords** (max 100, comas sin espacios)
+**Keywords** (max 100, commas without spaces)
 ```
-idle,rpg,gremio,aventura,caballero,bruja,ladrón,arquera,fantasía,pixel,gestión,reclutar
-```
-
-**What's New** (solo a partir de la primera actualización)
-```
-UN MUNDO NUEVO: MONTEHIELO
-• Un mundo nevado más allá del paso del norte, con 12 misiones y dos nuevas historias semanales
-• El Bardo rúnico, yetis, muñecos de nieve, dragones de escarcha y equipo de escarcha
-• La vitrina: dos tesoros curiosos se esconden en cada región
-• Estandartes y mascotas para la sala del gremio
-• Tres tareas diarias, 16 logros y clasificaciones en Game Center
-• La Fiesta de Farolillos de Escarcha, del 20 de diciembre al 10 de enero
+pixel,fantasía,retro,rpg,rol,magia,hechizos,misión,jefe,caballero,mago,táctica,castillo,jrpg
 ```
 
 **Support URL**

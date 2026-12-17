@@ -7,10 +7,10 @@
 require 'spaceship'
 
 BUNDLE = 'io.eightbitcat.dawnkeep'
-# Dawnkeep Heroes (1.0, 2026-12-15, ASC-agenten), allt inte kopplat till någon identitet (inga konton), ingen spårning:
-# - kompiskoden och «låna ut en hjälte» skickar ett slumpat installations-id och hjältens/gillets läge till
+# Dawnkeep Heroes (1.0, 2026-12-17, ASC-agenten), allt inte kopplat till någon identitet (inga konton), ingen spårning:
+# - kompiskoden (FRIENDS) skickar ett slumpat installations-id och hjältarnas/borgens läge till
 #   dawnkeep.8bitcat.io = USER_ID + GAMEPLAY_CONTENT, appens funktion
-# - pushkoden (notiser när en lånad hjälte kommer hem) = DEVICE_ID, appens funktion
+# - pushkoden (servernotiser) = DEVICE_ID, appens funktion
 # - stats8 (anonym statistik) = PRODUCT_INTERACTION + DEVICE_ID, Analytics (samma som stats-server/tools/privacy-statistik.rb)
 DEKLARATION = [
   { 'category' => 'GAMEPLAY_CONTENT', 'purposes' => %w[APP_FUNCTIONALITY], 'data_protections' => %w[DATA_NOT_LINKED_TO_YOU] },

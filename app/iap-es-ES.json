@@ -1,30 +1,7 @@
 {
- "hastar": [
-  "Caballos Veloces",
-  "Todos los grupos fuera vuelven ya"
- ],
- "startgille": [
-  "Gremio Inicial",
-  "Arquera, hueco de grupo extra y 500 de oro"
- ],
- "bord3": [
-  "Tercera Mesa",
-  "Un grupo más fuera a la vez, para siempre"
- ],
- "askkarta": [
-  "Mapa de Monteceniza",
-  "Abre Monteceniza y el Forjabrasas ya"
- ],
- "guldnyckel": [
-  "Llave de Oro del Gremio",
-  "Todas las regiones y clases, oro doble"
- ],
- "frostkarta": [
-  "Expedición a Montehielo",
-  "Abre Montehielo ya, con un Bardo rúnico"
- ],
- "lyktpaket": [
-  "Pack Farolillo",
-  "Estandarte estelar, búho nival y 300 de oro"
- ]
+  "feathers": ["Plumas del alba ×5", "Revive a todo el grupo en plena batalla"],
+  "starter": ["Pack inicial", "1500 de oro, armas de acero solar, 5 plumas"],
+  "sunlancer": ["Aurelia la Lancera solar", "Nueva heroína que salta desde el cielo"],
+  "treasury": ["Tesoro real", "Oro doble para siempre, cámara mayor"],
+  "crown": ["Corona del alba", "Todo + armadura dorada para todos"]
 }

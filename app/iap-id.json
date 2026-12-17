@@ -1,9 +1,7 @@
 {
-  "hastar": ["Kuda Kilat", "Semua regu yang pergi langsung pulang"],
-  "startgille": ["Serikat Pemula", "Pemanah, slot regu ekstra, dan 500 emas"],
-  "bord3": ["Meja Ketiga", "Satu regu lagi pergi bersamaan, selamanya"],
-  "askkarta": ["Peta Puncak Abu", "Buka Puncak Abu dan Pandai Bara sekarang"],
-  "guldnyckel": ["Kunci Emas Serikat", "Semua wilayah & kelas, emas ganda"],
-  "frostkarta": ["Ekspedisi Bukit Beku", "Buka Bukit Beku dan Pujangga Rune sekarang"],
-  "lyktpaket": ["Paket Lentera", "Panji Malam Bintang, Celepuk, dan 300 emas"]
+  "feathers": ["Bulu Fajar ×5", "Hidupkan lagi seluruh regu saat bertarung"],
+  "starter": ["Paket Pemula", "1500 emas, senjata baja surya, 5 bulu"],
+  "sunlancer": ["Aurelia sang Penombak Surya", "Pahlawan baru yang melompat dari langit"],
+  "treasury": ["Perbendaharaan Kerajaan", "Emas ganda selamanya, brankas lebih besar"],
+  "crown": ["Mahkota Fajar", "Semuanya + zirah emas untuk semua"]
 }

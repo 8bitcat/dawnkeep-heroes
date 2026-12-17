@@ -1,6 +1,7 @@
 # Dawnkeep Heroes – la page App Store en français (fr-FR)
 
-Traduit depuis `app/appstore-en.md`. Lu par `node asc/asc-app.mjs` (les blocs de code sous chaque titre en gras).
+Translated from `app/appstore-en.md` (ASC agent, 2026-12-17). Read by `node asc/asc-app.mjs` (the code blocks under each
+bold heading). Version 1.0 has no What's New.
 
 **Name** (max 30)
 ```
@@ -9,64 +10,52 @@ Dawnkeep Heroes
 
 **Subtitle** (max 30)
 ```
-Envoie des héros en quête
+RPG au tour par tour
 ```
 
 **Promotional Text** (max 170)
 ```
-Tu tiens les registres d’une petite guilde d’aventuriers. Choisis des quêtes, envoie des groupes de trois héros et découvre leur histoire à leur retour.
+Menez les héros de Dawnkeep dans des combats pixel au tour par tour. Lancez des sorts, déchaînez le Dawnburst, forgez un meilleur équipement et battez chaque boss.
 ```
 
 **Description** (max 4,000)
 ```
-Bienvenue à Dawnkeep, une petite ville frontalière dotée d’une guilde d’aventuriers très animée – et c’est toi qui en tiens désormais les registres. Fermiers, prêtres et marins affichent leurs soucis au TABLEAU DES QUÊTES. À toi de choisir qui part.
+Dawnkeep est un vieux château au bout du monde, là où le soleil se lève en premier. Ses héros vivent derrière les remparts – et vous êtes le châtelain qui les envoie en mission.
 
-CHOISIS UNE QUÊTE, FORME UN GROUPE
-Chaque quête indique son risque, sa durée et les classes nécessaires. Forme un groupe de trois héros, vérifie leurs chances de réussite et touche ENVOYER.
+CHOISISSEZ UNE QUÊTE AU TABLEAU
+Fermiers, prêtres et voyageurs égarés épinglent leurs soucis au tableau des quêtes sur le mur du château. Choisissez une quête, formez un groupe de trois héros et partez.
 
-DES AVENTURES EN TEMPS RÉEL
-Les groupes voyagent en temps réel, de deux minutes à six heures. Suis leurs petites silhouettes sur la CARTE pendant que tu fais autre chose. À leur retour, ils rapportent de l’or, de l’équipement, de la réputation et une petite histoire drôle pour le journal de la guilde.
+COMBATS AU TOUR PAR TOUR
+Des combats classiques en vue de côté, avec l'ordre des tours affiché en haut. Chaque héros dispose d'Attaque, Compétences, Défense et Objets. Soignez un héros ou tout le groupe, ranimez les tombés, dressez une Barrière contre les coups ou une Égide contre la magie, augmentez la Force et la Vitesse – et frappez les monstres par le feu, le givre ou la foudre là où ils sont faibles.
 
-DES HÉROS QUI ONT DU CARACTÈRE
-• Chevalier – courageux, avec un casque un peu trop grand
-• Sorcière – endormie, dans sa cape en patchwork
-• Voleur – grand cœur, sous une large capuche
-• Archère – une plume au chapeau
-• Prêtre marin – venu de la Côte Salée
-• Forgebraise – venu de Cendremont
-• Scalde runique – venu de Givremont, chante pour les loups
-Équipe chaque héros d’une arme, d’une armure et d’une amulette, fais-le progresser et recrute-en de nouveaux.
+DAWNBURST
+Les dégâts subis et infligés remplissent la jauge Dawnburst de chaque héros. Pleine, elle déchaîne une immense attaque spéciale avec sa propre animation pour chaque classe.
 
-UNE CARTE QUI S’AGRANDIT
-La RÉPUTATION de la guilde ouvre de nouvelles régions : le Val des Ronces, Brumebois, la Côte Salée et Cendremont, chacune avec ses quêtes et son héros à rencontrer. Au-delà du col du nord s’étend un tout nouveau monde enneigé : Givremont, avec ses yétis, ses dragons de givre et Lyktholm, le village des lanternes. Les trophées des quêtes réussies remplissent les étagères de la salle de la guilde.
+UN ÉQUIPEMENT QUI SE VOIT
+Armes, armures et talismans sur six niveaux. Chaque pièce équipée apparaît sur le héros en combat.
 
-DU NOUVEAU CHAQUE JOUR
-De nouvelles quêtes chaque jour, trois tâches du jour, une quête de la semaine racontée en plusieurs parties et un cadeau du jour avec une série à tenir. Collectionne d’étranges curiosités pour la vitrine, accroche des bannières, garde un animal près du feu, décroche 16 exploits et grimpe dans les classements Game Center.
+CINQ ROYAUMES, CINQ BOSS
+Chaque royaume de la carte compte six quêtes d'histoire, et la sixième est un boss. Battez-le pour ouvrir le royaume suivant.
 
-AIDE TES AMIS
-Échangez un code de guilde à six chiffres, prête un héros à la guilde d’un ami et reçois une part du butin. Pas de compte, pas de chat.
+DÉVELOPPEZ LE CHÂTEAU
+• Trésor – amasse de l'or pendant votre absence
+• Forge – de meilleures armes et armures
+• Chapelle – des potions avant chaque combat
+• Cour d'entraînement – les héros restés au château gagnent de l'expérience
 
-Un pixel art chaleureux, des sons tout doux et une notification quand un groupe est de retour.
+UNE RAISON DE REVENIR
+Une récompense quotidienne avec une série indulgente, trois chasses quotidiennes avec du butin en plus, et le prochain boss, le prochain niveau d'équipement et le prochain héros toujours en vue. Échangez un code ami pour suivre le château d'un ami.
 
-Gratuit, sans publicité, sans tirage de héros au hasard et sans pistage. Tout se débloque en jouant ; les achats font seulement gagner du temps et ajoutent des places de groupe. Achats facultatifs : Chevaux rapides, Guilde de départ, Troisième table, Carte de Cendremont, Expédition Givremont, Pack Lanterne et Clé d’or de la guilde.
+Un pixel art détaillé, un bouton Auto et la vitesse x2 pour les quêtes déjà réussies, et des combats courts pensés pour une main en mode portrait.
+
+Gratuit, sans publicité, sans coffres à butin et sans pistage. Tout le jeu peut être terminé sans payer. Achats facultatifs : Plumes de l'aube, Pack de départ, Aurelia la Lancière solaire, Trésor royal et Couronne de l'aube.
 
 Disponible en 15 langues.
 ```
 
-**Keywords** (max 100, virgules sans espaces)
+**Keywords** (max 100, commas without spaces)
 ```
-idle,rpg,guilde,aventure,chevalier,sorcière,voleur,archer,fantasy,pixel,taverne,mission,gestion
-```
-
-**What's New** (seulement à partir de la première mise à jour)
-```
-UN NOUVEAU MONDE : GIVREMONT
-• Un monde enneigé au-delà du col du nord, avec 12 quêtes et deux nouvelles histoires de la semaine
-• Le Scalde runique, des yétis, des bonshommes de neige, des dragons de givre et de l’équipement de givre
-• La vitrine : deux trésors étranges se cachent dans chaque région
-• Des bannières et des animaux pour la salle de la guilde
-• Trois tâches du jour, 16 exploits et des classements dans Game Center
-• La Fête des lanternes de givre, du 20 décembre au 10 janvier
+pixel,fantasy,retro,rpg,jeu de rôle,magie,sorts,quête,boss,chevalier,mage,tactique,château,jrpg
 ```
 
 **Support URL**

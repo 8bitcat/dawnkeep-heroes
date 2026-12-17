@@ -1,9 +1,7 @@
 {
-  "hastar": ["Cavalos Velozes", "Todo grupo fora volta agora"],
-  "startgille": ["Guilda Inicial", "Arqueiro, vaga extra e 500 de ouro"],
-  "bord3": ["Terceira Mesa", "Mais um grupo fora de vez, para sempre"],
-  "askkarta": ["Mapa dos Picos", "Abre já os Picos de Cinza e o Ferreiro Ígneo"],
-  "guldnyckel": ["Chave de Ouro", "Todas as regiões e classes, ouro em dobro"],
-  "frostkarta": ["Expedição Gelada", "Abre já a Serra Fria, com um Bardo Rúnico"],
-  "lyktpaket": ["Pacote Lanterna", "Estandarte estrelado, Corujinha e 300 de ouro"]
+  "feathers": ["Penas da aurora ×5", "Reviva todo o grupo no meio da batalha"],
+  "starter": ["Pacote inicial", "1500 de ouro, armas de aço solar, 5 penas"],
+  "sunlancer": ["Aurelia, a Lanceira solar", "Nova heroína que salta do céu"],
+  "treasury": ["Tesouro real", "Ouro em dobro para sempre, cofre maior"],
+  "crown": ["Coroa da aurora", "Tudo + armadura dourada para todos"]
 }

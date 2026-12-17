@@ -1,9 +1,7 @@
 {
-  "hastar": ["Rącze konie", "Wszystkie drużyny w drodze wracają teraz"],
-  "startgille": ["Gildia startowa", "Łuczniczka, miejsce na drużynę i 500 złota"],
-  "bord3": ["Trzeci stół", "Jeszcze jedna drużyna naraz, na zawsze"],
-  "askkarta": ["Mapa Popielnych Gór", "Otwiera Popielne Góry i Kowala Żaru"],
-  "guldnyckel": ["Złoty klucz gildii", "Wszystkie krainy i klasy, podwójne złoto"],
-  "frostkarta": ["Wyprawa w Mroźne Hale", "Otwiera teraz Mroźne Hale i Skalda Run"],
-  "lyktpaket": ["Pakiet Lampionów", "Gwiaździsty sztandar, biała sowa i 300 złota"]
+  "feathers": ["Pióra świtu ×5", "Wskrześ całą drużynę w trakcie bitwy"],
+  "starter": ["Pakiet startowy", "1500 złota, broń ze słonecznej stali, 5 piór"],
+  "sunlancer": ["Słoneczna lansjerka Aurelia", "Nowa bohaterka skacząca z nieba"],
+  "treasury": ["Królewski skarbiec", "Podwójne złoto na zawsze, większy skarbiec"],
+  "crown": ["Korona świtu", "Wszystko + złota zbroja dla wszystkich"]
 }

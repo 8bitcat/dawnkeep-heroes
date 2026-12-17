@@ -1,6 +1,7 @@
-# Dawnkeep Heroes – App Store page in Danish (da)
+# Dawnkeep Heroes – den danske App Store-side (da)
 
-Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the game translation in `js/i18n/da.js`.
+Translated from `app/appstore-en.md` (ASC agent, 2026-12-17). Read by `node asc/asc-app.mjs` (the code blocks under each
+bold heading). Version 1.0 has no What's New.
 
 **Name** (max 30)
 ```
@@ -9,64 +10,52 @@ Dawnkeep Heroes
 
 **Subtitle** (max 30)
 ```
-Hyggelige eventyr for helte
+Turbaseret RPG med helte
 ```
 
 **Promotional Text** (max 170)
 ```
-Du er den nye skriver i et lille eventyrerlaug. Vælg opgaver fra tavlen, send hold på tre helte ud, og læs, hvad der skete, når de kommer hjem.
+Før Dawnkeeps helte ind i turbaserede pixelkampe. Kast trylleformularer, slip Dawnburst løs, smed bedre udstyr og besejr hvert riges boss.
 ```
 
 **Description** (max 4,000)
 ```
-Velkommen til Dawnkeep, en lille grænseby med et travlt eventyrerlaug – og du er dets nye skriver. Bønder, præster og sømænd sætter deres problemer op på OPGAVETAVLEN. Det er op til dig at vælge, hvem der tager af sted.
+Dawnkeep er en gammel borg ved verdens ende, hvor solen står op først. Heltene bor inden for murene – og du er kastellanen, der sender dem ud.
 
-VÆLG EN OPGAVE, SAML ET HOLD
-Hver opgave viser risikoen, hvor lang tid den tager, og hvilke klasser den kræver. Saml et hold på tre helte, tjek deres chance for at lykkes, og tryk på SEND UD.
+VÆLG EN OPGAVE PÅ TAVLEN
+Bønder, præster og vildfarne rejsende sætter deres bekymringer op på opgavetavlen på borgmuren. Vælg en opgave, sæt et hold af tre helte sammen og drag ud.
 
-EVENTYR I ÆGTE TID
-Holdene rejser i ægte tid, fra to minutter til seks timer. Følg dem som små figurer på kortet, mens du laver andre ting. Når de kommer hjem, har de guld, udstyr, ry og en kort, sjov historie med til laugets logbog.
+TURBASEREDE KAMPE
+Klassiske kampe set fra siden med turrækkefølgen øverst. Hver helt har Angreb, Evner, Forsvar og Genstande. Helbred én helt eller hele holdet, genopliv de faldne, rejs en Barriere mod slag eller et Skjold mod magi, øg Styrke og Fart – og ram monstrene med ild, frost eller lyn, hvor de er svage.
 
-HELTE MED KARAKTER
-• Ridder – modig, i en hjelm der er lidt for stor
-• Heks – søvnig, i en kappe af kludetæppe
-• Tyv – godhjertet, under en dyb hætte
-• Bueskytte – med en fjer i huen
-• Tidevandspræst – fra Saltkysten
-• Glødesmed – fra Askebjergene
-• Runeskjald – fra Frostfjeld, synger for ulvene
-Giv hver helt et våben, en rustning og en amulet, få dem op i niveau, og hverv nye.
+DAWNBURST
+Skade, som helten tager og giver, fylder Dawnburst-måleren. Når den er fuld, slipper du et kæmpe specialangreb løs med sin egen animation for hver klasse.
 
-ET KORT DER VOKSER
-Laugets RY åbner nye områder: Brombærdalen, Tågeskoven, Saltkysten og Askebjergene, hver med sine egne opgaver og sin egen helt at møde. Bag det nordlige pas venter en helt ny snedækket verden: Frostfjeld, med yetier, frostdrager og lygtelandsbyen Lyktholm. Trofæer fra løste opgaver fylder hylderne i laugshallen.
+UDSTYR DER KAN SES
+Våben, rustninger og amuletter i seks niveauer. Alt, hvad du giver helten på, kan ses i kampen.
 
-NOGET NYT HVER DAG
-Nye opgaver hver dag, tre daglige ærinder, en ugeopgave fortalt i flere dele og en daglig gave med en stime af dage. Saml sære rariteter til Raritetshylden, hæng bannere op og hav et kæledyr ved ilden, og hent 16 præstationer og klatr op ad ranglisterne i Game Center.
+FEM RIGER, FEM BOSSER
+Hvert rige på kortet har seks historieopgaver, og den sjette er en boss. Besejr den for at åbne det næste rige.
 
-HJÆLP EN VEN
-Byt en sekscifret vennekode, lån en helt ud til en vens laug, og få en del af byttet. Ingen konti, ingen chat.
+BYG BORGEN OP
+• Skatkammeret – samler guld, mens du er væk
+• Smedjen – bedre våben og rustninger
+• Kapellet – eliksirer før hver kamp
+• Øvelsespladsen – helte derhjemme får erfaring
 
-Varm pixelkunst, bløde lyde og en besked, når et hold er hjemme igen.
+EN GRUND TIL AT KOMME TILBAGE
+Dagens belønning med en tilgivende stime, tre daglige jagter med ekstra bytte, og den næste boss, det næste udstyrsniveau og den næste helt er altid i sigte. Byt en vennekode og følg en vens borg.
 
-Gratis at spille, uden reklamer, uden tilfældige heltetrækninger og uden sporing. Alt kan låses op ved at spille; køb sparer kun tid og giver flere holdpladser. Valgfrie køb: Hurtige Heste, Startlaug, Tredje Bord, Askebjergkortet, Frostfjeld-ekspeditionen, Lygtepakken og Laugets Guldnøgle.
+Detaljeret pixelgrafik, Auto og dobbelt fart til opgaver, du allerede har klaret, og korte kampe til én hånd på højkant.
+
+Gratis at spille, uden reklamer, uden lootbokse og uden sporing. Hele spillet kan klares uden at betale. Valgfrie køb: Daggryfjer, Startpakke, Sollansereren Aurelia, Det kongelige skatkammer og Daggrykronen.
 
 Fås på 15 sprog.
 ```
 
 **Keywords** (max 100, commas without spaces)
 ```
-idle,rpg,ridder,heks,tyv,bueskytte,fantasy,pixel,kro,laug,opgave,mission,hold,hverve,strategi
-```
-
-**What's New**
-```
-EN NY VERDEN: FROSTFJELD
-• En snedækket verden bag det nordlige pas, med 12 opgaver og to nye ugefortællinger
-• Runeskjalden, yetier, snemænd, frostdrager og frostudstyr
-• Raritetshylden: to sære skatte gemmer sig i hvert område
-• Bannere og kæledyr til laugshallen
-• Tre daglige ærinder, 16 præstationer og ranglister i Game Center
-• Frostlygtefesten, 20. december til 10. januar
+pixel,fantasy,retro,rpg,rollespil,magi,trylleformler,opgave,boss,ridder,magiker,taktik,borg,jrpg
 ```
 
 **Support URL**

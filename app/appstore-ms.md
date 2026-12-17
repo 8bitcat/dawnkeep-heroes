@@ -1,6 +1,7 @@
-# Dawnkeep Heroes – App Store page in Malay (ms)
+# Dawnkeep Heroes – halaman App Store bahasa Melayu (ms)
 
-Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the game translation in `js/i18n/ms.js`.
+Translated from `app/appstore-en.md` (ASC agent, 2026-12-17). Read by `node asc/asc-app.mjs` (the code blocks under each
+bold heading). Version 1.0 has no What's New.
 
 **Name** (max 30)
 ```
@@ -9,64 +10,52 @@ Dawnkeep Heroes
 
 **Subtitle** (max 30)
 ```
-Hantar wira ke misi santai
+RPG wira berasaskan giliran
 ```
 
 **Promotional Text** (max 170)
 ```
-Kamu kerani baharu sebuah persatuan pengembara kecil. Pilih misi dari papan, hantar pasukan tiga wira dan baca kisah mereka apabila mereka pulang.
+Pimpin wira Dawnkeep dalam pertempuran piksel berasaskan giliran. Lontarkan sihir, lepaskan Dawnburst, tempa kelengkapan lebih baik dan kalahkan bos setiap kerajaan.
 ```
 
 **Description** (max 4,000)
 ```
-Selamat datang ke Dawnkeep, pekan kecil di sempadan dengan persatuan pengembara yang sibuk – dan kamu ialah kerani baharunya. Petani, paderi dan kelasi menampal masalah mereka di PAPAN MISI. Kamulah yang memilih siapa yang pergi.
+Dawnkeep ialah istana lama di hujung dunia, tempat matahari terbit paling awal. Wira-wiranya tinggal di sebalik tembok, dan anda ialah penjaga istana yang menghantar mereka keluar.
 
-PILIH MISI, BINA PASUKAN
-Setiap misi menunjukkan risiko, berapa lama masa yang diambil dan kelas yang diperlukan. Bentuk pasukan tiga wira, semak peluang untuk berjaya dan ketik HANTAR.
+PILIH MISI DARI PAPAN
+Petani, paderi dan pengembara yang sesat menampal masalah mereka pada papan misi di tembok istana. Pilih misi, bentuk pasukan tiga wira dan bertolak.
 
-PENGEMBARAAN MASA NYATA
-Pasukan bergerak dengan pemasa sebenar, dari dua minit hingga enam jam. Tonton mereka sebagai figura kecil di peta sementara kamu buat perkara lain. Apabila pulang, mereka membawa emas, kelengkapan, reputasi dan cerita pendek yang lucu untuk buku log persatuan.
+PERTEMPURAN BERASASKAN GILIRAN
+Pertempuran klasik pandangan sisi dengan susunan giliran di bahagian atas. Setiap wira ada Serang, Kebolehan, Bertahan dan Item. Pulihkan seorang wira atau seluruh pasukan, hidupkan semula yang tumbang, dirikan Penghadang terhadap pukulan atau Perisai terhadap sihir, tingkatkan Kekuatan dan Kelajuan, dan serang raksasa dengan api, ais atau petir pada kelemahannya.
 
-WIRA BERWATAK
-• Kesatria – berani, topi besinya terlebih besar
-• Ahli Sihir – mengantuk, berjubah bertampal
-• Pencuri – baik hati, di bawah hud yang dalam
-• Pemanah – dengan bulu pada topinya
-• Paderi Ombak – dari Pantai Garam
-• Tukang Bara – dari Puncak Abu
-• Penyair Rune – dari Bukit Beku, menyanyi untuk serigala
-Pakaikan setiap wira senjata, zirah dan azimat, naikkan tahap mereka dan rekrut wira baharu.
+DAWNBURST
+Kerosakan yang diterima dan diberikan wira mengisi meter Dawnburst. Apabila penuh, lepaskan serangan khas yang hebat dengan animasi tersendiri bagi setiap kelas.
 
-PETA YANG SEMAKIN LUAS
-REPUTASI persatuan membuka kawasan baharu: Lembah Duri, Hutan Kabus, Pantai Garam dan Puncak Abu, masing-masing dengan misinya sendiri dan wiranya sendiri untuk ditemui. Di sebalik genting utara terbentang dunia salji yang serba baharu: Bukit Beku, dengan yeti, naga ais dan kampung tanglung Lyktholm. Trofi daripada misi yang selesai memenuhi rak di dewan persatuan.
+KELENGKAPAN YANG KELIHATAN
+Senjata, perisai badan dan azimat dalam enam peringkat. Semua yang anda pakaikan kelihatan pada wira dalam pertempuran.
 
-SESUATU YANG BAHARU SETIAP HARI
-Misi baharu setiap hari, tiga tugas harian, misi mingguan yang diceritakan dalam beberapa bahagian, dan hadiah harian dengan bonus berturut-turut. Kumpul barang pelik untuk Rak Barang Pelik, gantung panji, bela haiwan peliharaan di tepi unggun api, raih 16 pencapaian dan daki papan pendahulu di Game Center.
+LIMA KERAJAAN, LIMA BOS
+Setiap kerajaan di peta ada enam misi cerita, dan yang keenam ialah bos. Kalahkannya untuk membuka kerajaan seterusnya.
 
-BANTU KAWAN
-Bertukar kod kawan enam digit, pinjamkan wira kepada persatuan kawan dan dapatkan sebahagian rampasan. Tiada akaun, tiada sembang.
+BINA ISTANA
+• Perbendaharaan – mengumpul emas semasa anda tiada
+• Bengkel Tukang Besi – senjata dan perisai lebih baik
+• Kapel – ramuan sebelum setiap pertempuran
+• Padang Latihan – wira di rumah mendapat pengalaman
 
-Seni piksel yang mesra, bunyi yang lembut dan notifikasi apabila pasukan sudah pulang.
+SEBAB UNTUK KEMBALI
+Ganjaran harian dengan rentetan yang memaafkan, tiga pemburuan harian dengan rampasan tambahan, dan bos seterusnya, peringkat kelengkapan seterusnya serta wira seterusnya sentiasa kelihatan. Tukar kod rakan dan ikuti istana rakan anda.
 
-Percuma untuk dimainkan, tanpa iklan, tanpa cabutan wira rawak dan tanpa penjejakan. Semuanya boleh dibuka dengan bermain; pembelian hanya menjimatkan masa dan menambah slot pasukan. Pembelian pilihan: Kuda Pantas, Persatuan Awal, Meja Ketiga, Peta Puncak Abu, Ekspedisi Bukit Beku, Pek Tanglung dan Kunci Emas Persatuan.
+Seni piksel yang terperinci, Auto dan kelajuan 2x untuk misi yang sudah selesai, dan pertempuran singkat untuk satu tangan dalam mod potret.
+
+Percuma dimainkan, tanpa iklan, tanpa kotak rampasan dan tanpa penjejakan. Seluruh permainan boleh ditamatkan tanpa membayar. Pembelian pilihan: Bulu Fajar, Pek Permulaan, Aurelia si Penombak Suria, Perbendaharaan Diraja dan Mahkota Fajar.
 
 Tersedia dalam 15 bahasa.
 ```
 
-**Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
+**Keywords** (max 100, commas without spaces)
 ```
-idle,rpg,pengembaraan,kesatria,sihir,pencuri,pemanah,fantasi,piksel,persatuan,pasukan,strategi
-```
-
-**What's New** (only used from the first update on)
-```
-DUNIA BAHARU: BUKIT BEKU
-• Dunia salji di sebalik genting utara, dengan 12 misi dan dua kisah mingguan baharu
-• Penyair Rune, yeti, orang salji, naga ais dan kelengkapan ais
-• Rak Barang Pelik: dua harta pelik tersembunyi di setiap kawasan
-• Panji dan haiwan peliharaan untuk dewan persatuan
-• Tiga tugas harian, 16 pencapaian dan papan pendahulu di Game Center
-• Pesta Tanglung Beku, 20 Disember hingga 10 Januari
+piksel,fantasi,retro,rpg,sihir,jampi,misi,bos,kesatria,ahli sihir,taktik,istana,pengembaraan,jrpg
 ```
 
 **Support URL**

@@ -1,6 +1,7 @@
-# Dawnkeep Heroes – App Store page in Polish (pl)
+# Dawnkeep Heroes – polska strona App Store (pl)
 
-Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the game translation in `js/i18n/pl.js`.
+Translated from `app/appstore-en.md` (ASC agent, 2026-12-17). Read by `node asc/asc-app.mjs` (the code blocks under each
+bold heading). Version 1.0 has no What's New.
 
 **Name** (max 30)
 ```
@@ -9,64 +10,52 @@ Dawnkeep Heroes
 
 **Subtitle** (max 30)
 ```
-Przytulne wyprawy bohaterów
+Turowe RPG z bohaterami
 ```
 
 **Promotional Text** (max 170)
 ```
-Obejmujesz posadę skryby w małej gildii poszukiwaczy przygód. Wybieraj zadania z tablicy, wysyłaj trzyosobowe drużyny i czytaj, co się stało, gdy wrócą.
+Poprowadź bohaterów Dawnkeep do turowych pikselowych bitew. Rzucaj czary, uwolnij Dawnburst, wykuwaj lepszy ekwipunek i pokonaj bossa każdej krainy.
 ```
 
 **Description** (max 4,000)
 ```
-Witaj w Dawnkeep, małym miasteczku na pograniczu z ruchliwą gildią poszukiwaczy przygód – a ty właśnie obejmujesz w niej posadę skryby. Rolnicy, kapłani i marynarze przypinają swoje kłopoty do tablicy. TABLICA ZADAŃ czeka, a to ty decydujesz, kto wyrusza.
+Dawnkeep to stary zamek na krańcu świata, gdzie słońce wschodzi najwcześniej. Bohaterowie mieszkają za jego murami, a ty jesteś kasztelanem, który wysyła ich na wyprawy.
 
-WYBIERZ ZADANIE, ZBIERZ DRUŻYNĘ
-Każde zadanie pokazuje ryzyko, czas trwania i potrzebne klasy. Złóż drużynę z trzech bohaterów, sprawdź szansę na sukces i dotknij WYŚLIJ.
+WYBIERZ ZADANIE Z TABLICY
+Rolnicy, kapłani i zagubieni wędrowcy przypinają swoje kłopoty do tablicy zadań na murze zamku. Wybierz zadanie, zbierz drużynę trzech bohaterów i ruszaj.
 
-PRZYGODY W CZASIE RZECZYWISTYM
-Drużyny podróżują na prawdziwych licznikach czasu, od dwóch minut do sześciu godzin. Oglądaj je jako małe postacie na mapie, gdy zajmujesz się czymś innym. Po powrocie przynoszą złoto, sprzęt, sławę i krótką, zabawną historię do kroniki gildii.
+BITWY TUROWE
+Klasyczne bitwy w widoku z boku, z kolejnością tur na górze. Każdy bohater ma Atak, Umiejętności, Obronę i Przedmioty. Ulecz jednego bohatera lub całą drużynę, wskrześ poległych, wznieś Barierę przed ciosami lub Osłonę przed magią, zwiększ Siłę i Szybkość – i trafiaj potwory ogniem, mrozem lub błyskawicą tam, gdzie są słabe.
 
-BOHATEROWIE Z CHARAKTEREM
-• Rycerz – odważny, w nieco za dużym hełmie
-• Wiedźma – senna, w płaszczu z łatek
-• Złodziej – dobre serce pod głębokim kapturem
-• Łuczniczka – z piórkiem przy czapce
-• Kapłan Fal – z Solnego Brzegu
-• Kowal Żaru – z Popielnych Gór
-• Skald Run – z Mroźnych Hal, śpiewa wilkom
-Daj każdemu bohaterowi broń, zbroję i amulet, podnoś ich poziom i werbuj nowych.
+DAWNBURST
+Obrażenia, które bohater przyjmuje i zadaje, napełniają jego pasek Dawnburst. Gdy jest pełny, uwolnij potężny atak specjalny z własną animacją dla każdej klasy.
 
-ROSNĄCA MAPA
-SŁAWA gildii otwiera nowe krainy: Jeżynową Dolinę, Mglisty Las, Solny Brzeg i Popielne Góry – każda ma własne zadania i własnego bohatera do poznania. Za północną przełęczą czeka zupełnie nowy, śnieżny świat: Mroźne Hale, z yeti, mroźnymi smokami i wioską lampionów Lyktholm. Trofea z ukończonych zadań zapełniają półki w sali gildii.
+EKWIPUNEK, KTÓRY WIDAĆ
+Broń, zbroje i amulety na sześciu poziomach. Wszystko, co założysz, widać na bohaterze w bitwie.
 
-CODZIENNIE COŚ NOWEGO
-Świeże zadania każdego dnia, trzy cele dnia, zadanie tygodnia opowiedziane w kilku częściach i codzienny prezent za serię. Zbieraj dziwne drobiazgi na Półkę dziwów, wieszaj sztandary, trzymaj zwierzaka przy ognisku, zdobądź 16 osiągnięć i wspinaj się w rankingach Game Center.
+PIĘĆ KRAIN, PIĘCIU BOSSÓW
+Każda kraina na mapie ma sześć zadań fabularnych, a szóste to boss. Pokonaj go, aby otworzyć kolejną krainę.
 
-POMÓŻ ZNAJOMEMU
-Wymieńcie się sześciocyfrowymi kodami, użycz bohatera do gildii znajomego i zgarnij część łupu. Bez kont, bez czatu.
+ROZBUDUJ ZAMEK
+• Skarbiec – zbiera złoto, gdy cię nie ma
+• Kuźnia – lepsza broń i zbroje
+• Kaplica – mikstury przed każdą bitwą
+• Plac ćwiczeń – bohaterowie w domu zdobywają doświadczenie
 
-Ciepła grafika pixel art, łagodne dźwięki i powiadomienie, gdy drużyna wróci do domu.
+POWÓD, BY WRACAĆ
+Codzienna nagroda z wyrozumiałą serią, trzy codzienne polowania z dodatkowym łupem, a następny boss, następny poziom ekwipunku i następny bohater zawsze w zasięgu wzroku. Wymień kod znajomego i śledź zamek przyjaciela.
 
-Darmowa gra bez reklam, bez losowania bohaterów i bez śledzenia. Wszystko da się odblokować, grając; zakupy tylko oszczędzają czas i dodają miejsca na drużyny. Opcjonalne zakupy: Rącze konie, Gildia startowa, Trzeci stół, Mapa Popielnych Gór, Wyprawa w Mroźne Hale, Pakiet Lampionów i Złoty klucz gildii.
+Szczegółowa grafika pikselowa, Auto i podwójna prędkość dla ukończonych zadań oraz krótkie bitwy na jedną rękę w pionie.
+
+Za darmo, bez reklam, bez skrzynek z łupami i bez śledzenia. Całą grę można ukończyć bez płacenia. Zakupy opcjonalne: Pióra świtu, Pakiet startowy, Słoneczna lansjerka Aurelia, Królewski skarbiec i Korona świtu.
 
 Dostępna w 15 językach.
 ```
 
-**Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
+**Keywords** (max 100, commas without spaces)
 ```
-idle,rpg,przygoda,rycerz,wiedźma,złodziej,łucznik,fantasy,pixel,gildia,karczma,misja,drużyna
-```
-
-**What's New** (only used from the first update on)
-```
-NOWY ŚWIAT: MROŹNE HALE
-• Śnieżny świat za północną przełęczą, z 12 zadaniami i dwiema nowymi opowieściami tygodnia
-• Skald Run, yeti, bałwany, mroźne smoki i mroźny ekwipunek
-• Półka dziwów: w każdej krainie kryją się dwa dziwne skarby
-• Sztandary i zwierzaki do sali gildii
-• Trzy cele dnia, 16 osiągnięć i rankingi w Game Center
-• Święto Mroźnych Lampionów, od 20 grudnia do 10 stycznia
+piksel,fantasy,retro,rpg,magia,czary,zadanie,boss,rycerz,mag,taktyka,zamek,przygoda,drużyna,jrpg
 ```
 
 **Support URL**

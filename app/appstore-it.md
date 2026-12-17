@@ -1,6 +1,7 @@
 # Dawnkeep Heroes – la pagina App Store in italiano (it)
 
-Tradotta da `app/appstore-en.md`. Letta da `node asc/asc-app.mjs` (i blocchi di codice sotto ogni titolo in grassetto).
+Translated from `app/appstore-en.md` (ASC agent, 2026-12-17). Read by `node asc/asc-app.mjs` (the code blocks under each
+bold heading). Version 1.0 has no What's New.
 
 **Name** (max 30)
 ```
@@ -9,64 +10,52 @@ Dawnkeep Heroes
 
 **Subtitle** (max 30)
 ```
-Manda gli eroi in missione
+GDR a turni di eroi
 ```
 
 **Promotional Text** (max 170)
 ```
-Tieni i registri di una piccola gilda di avventurieri. Scegli le missioni in bacheca, invia gruppi di tre eroi e scopri cosa è successo quando tornano.
+Guida gli eroi di Dawnkeep in battaglie pixel a turni. Lancia incantesimi, scatena il Dawnburst, forgia equipaggiamento migliore e sconfiggi il boss di ogni regno.
 ```
 
 **Description** (max 4,000)
 ```
-Benvenuto a Dawnkeep, una piccola città di confine con una gilda di avventurieri sempre affollata – e da oggi i suoi registri li tieni tu. Contadini, preti e marinai appendono i loro guai alla BACHECA. Sta a te scegliere chi parte.
+Dawnkeep è un vecchio castello ai confini del mondo, dove il sole sorge per primo. I suoi eroi vivono dentro le mura, e tu sei il castellano che li manda in missione.
 
-SCEGLI UNA MISSIONE, FORMA UN GRUPPO
-Ogni missione mostra il rischio, quanto dura e quali classi servono. Forma un gruppo di tre eroi, controlla le probabilità di successo e tocca INVIA.
+SCEGLI UNA MISSIONE DALLA BACHECA
+Contadini, sacerdoti e viandanti smarriti appendono i loro guai alla bacheca delle missioni sulle mura. Scegli una missione, forma un gruppo di tre eroi e parti.
 
-AVVENTURE IN TEMPO REALE
-I gruppi viaggiano con timer reali, da due minuti a sei ore. Guardali muoversi come figurine sulla MAPPA mentre fai altro. Al ritorno portano oro, equipaggiamento, fama e una breve storia divertente per il diario della gilda.
+BATTAGLIE A TURNI
+Battaglie classiche in vista laterale, con l'ordine dei turni in alto. Ogni eroe ha Attacco, Abilità, Difesa e Oggetti. Cura un eroe o tutto il gruppo, rianima i caduti, alza una Barriera contro i colpi o un'Egida contro la magia, aumenta Forza e Velocità, e colpisci i mostri con fuoco, gelo o fulmine dove sono deboli.
 
-EROI CON CARATTERE
-• Cavaliere – coraggioso, con un elmo un po’ troppo grande
-• Strega – assonnata, con un mantello di toppe
-• Ladro – di buon cuore, sotto un ampio cappuccio
-• Arciera – con una piuma sul cappello
-• Prete marino – dalla Costa Salata
-• Forgiabrace – da Montecenere
-• Bardo runico – da Montegelo, canta ai lupi
-Dai a ogni eroe un’arma, un’armatura e un amuleto, fallo salire di livello e recluta nuovi compagni.
+DAWNBURST
+I danni subiti e inflitti riempiono la barra Dawnburst di ogni eroe. Quando è piena scateni un enorme attacco speciale con un'animazione propria per ogni classe.
 
-UNA MAPPA CHE CRESCE
-La FAMA della gilda apre nuove regioni: Valle dei Rovi, Boscobruma, Costa Salata e Montecenere, ognuna con le sue missioni e il suo eroe da incontrare. Oltre il passo del nord si apre un mondo innevato tutto nuovo: Montegelo, con yeti, draghi di ghiaccio e Lyktholm, il villaggio delle lanterne. I trofei delle missioni compiute riempiono gli scaffali della sala della gilda.
+EQUIPAGGIAMENTO CHE SI VEDE
+Armi, armature e amuleti in sei livelli. Ogni pezzo equipaggiato si vede sull'eroe in battaglia.
 
-OGNI GIORNO QUALCOSA DI NUOVO
-Missioni nuove ogni giorno, tre sfide giornaliere, una missione settimanale raccontata in più parti e un regalo del giorno con serie. Raccogli strane curiosità per la mensola delle curiosità, appendi stendardi, tieni un animaletto accanto al fuoco, ottieni 16 obiettivi e scala le classifiche di Game Center.
+CINQUE REGNI, CINQUE BOSS
+Ogni regno sulla mappa ha sei missioni della storia, e la sesta è un boss. Sconfiggilo per aprire il regno successivo.
 
-AIUTA I TUOI AMICI
-Scambiatevi un codice gilda di sei cifre, presta un eroe alla gilda di un amico e ricevi parte del bottino. Niente account, niente chat.
+POTENZIA IL CASTELLO
+• Tesoreria: raccoglie oro mentre sei via
+• Fucina: armi e armature migliori
+• Cappella: pozioni prima di ogni battaglia
+• Cortile d'addestramento: gli eroi a casa guadagnano esperienza
 
-Pixel art calda, suoni delicati e una notifica quando un gruppo torna a casa.
+UN MOTIVO PER TORNARE
+Una ricompensa giornaliera con una serie indulgente, tre cacce giornaliere con bottino extra, e il prossimo boss, il prossimo livello di equipaggiamento e il prossimo eroe sempre in vista. Scambia un codice amico per seguire il castello di un amico.
 
-Gratis, senza pubblicità, senza estrazioni casuali di eroi e senza tracciamento. Tutto si sblocca giocando; gli acquisti fanno solo risparmiare tempo e aggiungono posti gruppo. Acquisti facoltativi: Cavalli Veloci, Gilda Iniziale, Terzo Tavolo, Mappa di Montecenere, Spedizione al gelo, Kit Lanterne e Chiave d’Oro della Gilda.
+Pixel art dettagliata, Auto e velocità x2 per le missioni già superate, e battaglie brevi pensate per una mano in verticale.
+
+Gratis, senza pubblicità, senza loot box e senza tracciamento. Tutto il gioco si può finire senza pagare. Acquisti facoltativi: Piume dell'alba, Pacchetto iniziale, Aurelia la Lanciera solare, Tesoreria reale e Corona dell'alba.
 
 Disponibile in 15 lingue.
 ```
 
-**Keywords** (max 100, virgole senza spazi)
+**Keywords** (max 100, commas without spaces)
 ```
-idle,rpg,gilda,avventura,cavaliere,strega,ladro,arciera,fantasy,pixel,taverna,gestionale,reclute
-```
-
-**What's New** (solo dal primo aggiornamento)
-```
-UN NUOVO MONDO: MONTEGELO
-• Un mondo innevato oltre il passo del nord, con 12 missioni e due nuove storie settimanali
-• Il Bardo runico, yeti, pupazzi di neve, draghi di ghiaccio ed equipaggiamento di gelo
-• Le curiosità: due strani tesori si nascondono in ogni regione
-• Stendardi e animaletti per la sala della gilda
-• Tre sfide giornaliere, 16 obiettivi e classifiche in Game Center
-• La Festa delle Lanterne, dal 20 dicembre al 10 gennaio
+pixel,fantasy,retro,rpg,gdr,magia,incantesimi,missione,boss,cavaliere,mago,tattica,castello,jrpg
 ```
 
 **Support URL**

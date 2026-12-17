@@ -1,6 +1,7 @@
-# Dawnkeep Heroes – App Store page in Dutch (nl-NL)
+# Dawnkeep Heroes – de Nederlandse App Store-pagina (nl-NL)
 
-Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the game translation in `js/i18n/nl.js`.
+Translated from `app/appstore-en.md` (ASC agent, 2026-12-17). Read by `node asc/asc-app.mjs` (the code blocks under each
+bold heading). Version 1.0 has no What's New.
 
 **Name** (max 30)
 ```
@@ -9,64 +10,52 @@ Dawnkeep Heroes
 
 **Subtitle** (max 30)
 ```
-Gezellige heldenavonturen
+Turn-based RPG met helden
 ```
 
 **Promotional Text** (max 170)
 ```
-Jij bent de nieuwe klerk van een klein avonturiersgilde. Kies opdrachten van het bord, stuur groepen van drie helden op pad en lees wat er gebeurde als ze thuiskomen.
+Leid de helden van Dawnkeep in turn-based pixelgevechten. Spreek spreuken uit, ontketen Dawnburst, smeed betere uitrusting en versla de baas van elk rijk.
 ```
 
 **Description** (max 4,000)
 ```
-Welkom in Dawnkeep, een klein grensstadje met een druk avonturiersgilde – en jij bent de nieuwe klerk. Boeren, priesters en zeelui hangen hun problemen op het OPDRACHTENBORD. Jij bepaalt wie er gaat.
+Dawnkeep is een oude burcht aan de rand van de wereld, waar de zon het eerst opkomt. De helden wonen binnen de muren, en jij bent de slotvoogd die hen op pad stuurt.
 
-KIES EEN OPDRACHT, STEL EEN GROEP SAMEN
-Elke opdracht laat het risico zien, hoe lang hij duurt en welke klassen nodig zijn. Stel een groep van drie helden samen, bekijk hun kans op succes en tik op UITSTUREN.
+KIES EEN OPDRACHT VAN HET BORD
+Boeren, priesters en verdwaalde reizigers prikken hun zorgen op het opdrachtenbord aan de burchtmuur. Kies een opdracht, stel een groep van drie helden samen en trek ten strijde.
 
-AVONTUREN IN ECHTE TIJD
-Groepen reizen in echte tijd, van twee minuten tot zes uur. Volg ze als kleine figuurtjes op de kaart terwijl jij iets anders doet. Als ze thuiskomen, brengen ze goud, uitrusting, reputatie en een kort, grappig verhaal voor het gildelogboek mee.
+TURN-BASED GEVECHTEN
+Klassieke gevechten in zijaanzicht, met de beurtvolgorde bovenaan. Elke held heeft Aanval, Vaardigheden, Verdedigen en Voorwerpen. Genees één held of de hele groep, breng gevallenen weer tot leven, zet een Barrière op tegen klappen of een Schild tegen magie, verhoog Kracht en Snelheid, en raak monsters met vuur, vorst of bliksem waar ze zwak zijn.
 
-HELDEN MET KARAKTER
-• Ridder – dapper, met een helm die net te groot is
-• Heks – slaperig, in een lappendekenmantel
-• Dief – goed van hart, onder een diepe kap
-• Boogschutter – met een veer op de hoed
-• Getijpriester – van de Zoutkust
-• Gloedsmid – uit de Asbergen
-• Runenzanger – uit Vorstland, zingt voor de wolven
-Geef elke held een wapen, een pantser en een bedel, laat ze een niveau stijgen en werf nieuwe helden.
+DAWNBURST
+Schade die een held krijgt en uitdeelt vult zijn Dawnburst-meter. Is die vol, dan ontketen je een enorme speciale aanval met een eigen animatie voor elke klasse.
 
-EEN KAART DIE GROEIT
-De REPUTATIE van het gilde opent nieuwe gebieden: Braamdal, Nevelwoud, Zoutkust en de Asbergen, elk met eigen opdrachten en een eigen held om te ontmoeten. Achter de noordelijke pas ligt een gloednieuwe sneeuwwereld: Vorstland, met yeti’s, vorstdraken en het lantaarndorp Lyktholm. Trofeeën van voltooide opdrachten vullen de planken in de gildezaal.
+UITRUSTING DIE JE ZIET
+Wapens, harnassen en amuletten in zes niveaus. Alles wat je uitrust zie je op de held in het gevecht.
 
-ELKE DAG IETS NIEUWS
-Elke dag nieuwe opdrachten, drie dagtaken, een weekopdracht in meerdere delen en een dagcadeau met een reeks. Verzamel vreemde rariteiten voor de rariteitenplank, hang vaandels op en houd een huisdier bij het vuur, verdien 16 prestaties en klim in de ranglijsten van Game Center.
+VIJF RIJKEN, VIJF BAZEN
+Elk rijk op de kaart heeft zes verhaalopdrachten, en de zesde is een baas. Versla hem om het volgende rijk te openen.
 
-HELP EEN VRIEND
-Wissel een vriendcode van zes cijfers uit, leen een held uit aan het gilde van een vriend en krijg een deel van de buit. Geen accounts, geen chat.
+BOUW DE BURCHT UIT
+• Schatkamer – verzamelt goud terwijl je weg bent
+• Smidse – betere wapens en harnassen
+• Kapel – drankjes voor elk gevecht
+• Oefenplaats – helden die thuis zijn krijgen ervaring
 
-Warme pixelart, zachte geluiden en een melding als een groep weer thuis is.
+EEN REDEN OM TERUG TE KOMEN
+Een dagelijkse beloning met een vergevingsgezinde reeks, drie dagelijkse jachten met extra buit, en de volgende baas, het volgende uitrustingsniveau en de volgende held altijd in zicht. Wissel een vriendcode en volg de burcht van een vriend.
 
-Gratis te spelen, zonder advertenties, zonder willekeurige heldentrekkingen en zonder tracking. Alles is vrij te spelen; aankopen besparen alleen tijd en geven extra groepsplekken. Optionele aankopen: Snelle Paarden, Startgilde, Derde Tafel, Asbergenkaart, Vorstexpeditie, Lantaarnpakket en de Gouden Gildesleutel.
+Gedetailleerde pixelart, Auto en dubbele snelheid voor opdrachten die je al hebt gehaald, en korte gevechten voor één hand in staande stand.
+
+Gratis te spelen, zonder advertenties, zonder lootboxen en zonder tracking. Het hele spel is uit te spelen zonder te betalen. Optionele aankopen: Dageraadveren, Starterspakket, Zonnelansier Aurelia, Koninklijke schatkamer en Dageraadkroon.
 
 Beschikbaar in 15 talen.
 ```
 
 **Keywords** (max 100, commas without spaces)
 ```
-idle,rpg,ridder,heks,dief,boogschutter,fantasy,pixel,taverne,gilde,opdracht,missie,groep,werven
-```
-
-**What's New**
-```
-EEN NIEUWE WERELD: VORSTLAND
-• Een sneeuwwereld achter de noordelijke pas, met 12 opdrachten en twee nieuwe weekverhalen
-• De Runenzanger, yeti’s, sneeuwpoppen, vorstdraken en vorstuitrusting
-• De rariteitenplank: in elk gebied liggen twee vreemde schatten verstopt
-• Vaandels en huisdieren voor de gildezaal
-• Drie dagtaken, 16 prestaties en ranglijsten in Game Center
-• Het Vorstlantaarnfeest, van 20 december tot 10 januari
+pixel,fantasy,retro,rpg,rollenspel,magie,spreuken,opdracht,baas,ridder,magiër,tactiek,burcht,jrpg
 ```
 
 **Support URL**

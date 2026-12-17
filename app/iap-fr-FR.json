@@ -1,30 +1,7 @@
 {
- "hastar": [
-  "Chevaux rapides",
-  "Tous les groupes rentrent tout de suite"
- ],
- "startgille": [
-  "Guilde de départ",
-  "Archère, place de groupe en plus et 500 or"
- ],
- "bord3": [
-  "Troisième table",
-  "Un groupe de plus en route, pour toujours"
- ],
- "askkarta": [
-  "Carte de Cendremont",
-  "Ouvre Cendremont et le Forgebraise"
- ],
- "guldnyckel": [
-  "Clé d’or de la guilde",
-  "Toutes les régions et classes, or doublé"
- ],
- "frostkarta": [
-  "Expédition Givremont",
-  "Ouvre Givremont et le Scalde runique"
- ],
- "lyktpaket": [
-  "Pack Lanterne",
-  "Bannière Nuit étoilée, harfang et 300 or"
- ]
+  "feathers": ["Plumes de l'aube ×5", "Ranimez tout le groupe en plein combat"],
+  "starter": ["Pack de départ", "1500 or, armes d'acier solaire, 5 plumes"],
+  "sunlancer": ["Aurelia la Lancière solaire", "Nouvelle héroïne qui bondit du ciel"],
+  "treasury": ["Trésor royal", "Or doublé pour toujours, coffre plus grand"],
+  "crown": ["Couronne de l'aube", "Tout + armure dorée pour tous"]
 }

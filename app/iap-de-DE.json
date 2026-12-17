@@ -1,30 +1,7 @@
 {
- "hastar": [
-  "Schnelle Pferde",
-  "Alle Gruppen unterwegs kommen sofort heim"
- ],
- "startgille": [
-  "Startergilde",
-  "Schützin, extra Gruppenplatz und 500 Gold"
- ],
- "bord3": [
-  "Dritter Tisch",
-  "Für immer eine Gruppe mehr gleichzeitig"
- ],
- "askkarta": [
-  "Aschegipfel-Karte",
-  "Öffnet sofort Aschegipfel und Glutschmied"
- ],
- "guldnyckel": [
-  "Gilden-Goldschlüssel",
-  "Alle Gebiete und Klassen, doppeltes Gold"
- ],
- "frostkarta": [
-  "Frostfjell-Expedition",
-  "Öffnet sofort Frostfjell und Runenskalde"
- ],
- "lyktpaket": [
-  "Laternenpaket",
-  "Sternennacht-Banner, Schneeeule und 300 Gold"
- ]
+  "feathers": ["Morgenfedern ×5", "Belebe die ganze Gruppe im Kampf wieder"],
+  "starter": ["Starterpaket", "1500 Gold, Sonnenstahlwaffen, 5 Federn"],
+  "sunlancer": ["Sonnenlanzerin Aurelia", "Neue Heldin, die vom Himmel springt"],
+  "treasury": ["Königliche Schatzkammer", "Doppeltes Gold für immer, größerer Tresor"],
+  "crown": ["Morgenkrone", "Alles + goldene Rüstung für alle"]
 }

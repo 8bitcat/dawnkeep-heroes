@@ -1,9 +1,7 @@
 {
-  "hastar": ["Snelle Paarden", "Elke groep op pad komt nu thuis"],
-  "startgille": ["Startgilde", "Boogschutter, extra groep en 500 goud"],
-  "bord3": ["Derde Tafel", "Voor altijd een groep extra op pad"],
-  "askkarta": ["Asbergenkaart", "Opent de Asbergen en de Gloedsmid nu"],
-  "guldnyckel": ["Gouden Gildesleutel", "Alle gebieden en klassen, dubbel goud"],
-  "frostkarta": ["Vorstexpeditie", "Opent Vorstland nu, met een Runenzanger"],
-  "lyktpaket": ["Lantaarnpakket", "Sterrennacht-vaandel, sneeuwuil en 300 goud"]
+  "feathers": ["Dageraadveren ×5", "Breng de hele groep terug in het gevecht"],
+  "starter": ["Starterspakket", "1500 goud, zonnestalen wapens, 5 veren"],
+  "sunlancer": ["Zonnelansier Aurelia", "Nieuwe held die uit de lucht springt"],
+  "treasury": ["Koninklijke schatkamer", "Voor altijd dubbel goud, grotere kluis"],
+  "crown": ["Dageraadkroon", "Alles + gouden harnas voor iedereen"]
 }

@@ -1,6 +1,7 @@
-# Dawnkeep Heroes – App Store page in Brazilian Portuguese (pt-BR)
+# Dawnkeep Heroes – a página da App Store em português (pt-BR)
 
-Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the game translation in `js/i18n/pt.js`.
+Translated from `app/appstore-en.md` (ASC agent, 2026-12-17). Read by `node asc/asc-app.mjs` (the code blocks under each
+bold heading). Version 1.0 has no What's New.
 
 **Name** (max 30)
 ```
@@ -9,64 +10,52 @@ Dawnkeep Heroes
 
 **Subtitle** (max 30)
 ```
-Envie heróis em missões fofas
+RPG de heróis por turnos
 ```
 
 **Promotional Text** (max 170)
 ```
-Você cuida do balcão de uma pequena guilda de aventureiros. Escolha missões no mural, envie grupos de três heróis e leia o que aconteceu quando eles voltarem.
+Comande os heróis de Dawnkeep em batalhas pixeladas por turnos. Lance magias, solte o Dawnburst, forje equipamentos melhores e derrote o chefe de cada reino.
 ```
 
 **Description** (max 4,000)
 ```
-Bem-vindo a Dawnkeep, uma pequena cidade de fronteira com uma guilda de aventureiros sempre movimentada – e você é quem cuida do balcão. Fazendeiros, padres e marinheiros afixam seus problemas no MURAL DE MISSÕES. Cabe a você escolher quem vai.
+Dawnkeep é um velho castelo na beira do mundo, onde o sol nasce primeiro. Os heróis moram dentro das muralhas, e você é o castelão que os envia em missões.
 
-ESCOLHA UMA MISSÃO, MONTE UM GRUPO
-Cada missão mostra o risco, quanto tempo leva e quais classes precisa. Monte um grupo de três heróis, confira a chance de sucesso e toque em ENVIAR.
+ESCOLHA UMA MISSÃO NO QUADRO
+Fazendeiros, sacerdotes e viajantes perdidos pregam seus problemas no quadro de missões da muralha. Escolha uma missão, monte um grupo de três heróis e parta.
 
-AVENTURAS EM TEMPO REAL
-Os grupos viajam em tempo real, de dois minutos a seis horas. Acompanhe as figurinhas no mapa enquanto faz outras coisas. Quando voltam, trazem ouro, equipamento, reputação e uma historinha divertida para o diário da guilda.
+BATALHAS POR TURNOS
+Batalhas clássicas em visão lateral, com a ordem dos turnos no topo. Cada herói tem Atacar, Habilidades, Defender e Itens. Cure um herói ou o grupo todo, reviva os caídos, erga uma Barreira contra golpes ou uma Égide contra magia, aumente Força e Velocidade, e acerte os monstros com fogo, gelo ou raio onde eles são fracos.
 
-HERÓIS COM PERSONALIDADE
-• Cavaleiro – corajoso, com um elmo um pouco grande demais
-• Bruxa – sonolenta, com uma capa de retalhos
-• Ladrão – bom de coração, sob um capuz fundo
-• Arqueiro – com uma pena no chapéu
-• Padre da Maré – da Costa do Sal
-• Ferreiro Ígneo – dos Picos de Cinza
-• Bardo Rúnico – da Serra Fria, canta para os lobos
-Dê a cada herói uma arma, uma armadura e um amuleto, suba o nível deles e recrute novos.
+DAWNBURST
+O dano que cada herói recebe e causa enche sua barra de Dawnburst. Quando ela enche, solte um enorme ataque especial com animação própria para cada classe.
 
-UM MAPA QUE CRESCE
-A REPUTAÇÃO da guilda abre novas regiões: Vale das Amoras, Bosque da Névoa, Costa do Sal e os Picos de Cinza, cada uma com suas próprias missões e seu próprio herói para conhecer. Além do passo do norte fica um mundo nevado todo novo: a Serra Fria, com yetis, dragões de gelo e Lyktholm, a vila das lanternas. Os troféus das missões cumpridas enchem as estantes do salão da guilda.
+EQUIPAMENTO QUE APARECE
+Armas, armaduras e amuletos em seis níveis. Tudo o que você equipa aparece no herói durante a batalha.
 
-ALGO NOVO TODO DIA
-Missões novas todo dia, três tarefas do dia, uma missão da semana contada em várias partes e um presente diário com sequência de dias. Junte curiosidades estranhas para a estante de Curiosidades, pendure estandartes e tenha um bichinho junto à lareira, ganhe 16 conquistas e suba nos placares do Game Center.
+CINCO REINOS, CINCO CHEFES
+Cada reino do mapa tem seis missões de história, e a sexta é um chefe. Derrote-o para abrir o próximo reino.
 
-AJUDE UM AMIGO
-Troque um código de amigo de seis dígitos, empreste um herói para a guilda de um amigo e ganhe parte do espólio. Sem contas, sem chat.
+MELHORE O CASTELO
+• Tesouro: junta ouro enquanto você está fora
+• Forja: armas e armaduras melhores
+• Capela: poções antes de cada batalha
+• Pátio de treino: os heróis em casa ganham experiência
 
-Pixel art aconchegante, sons suaves e um aviso quando um grupo volta para casa.
+MOTIVOS PARA VOLTAR
+Uma recompensa diária com uma sequência tolerante, três caçadas diárias com saque extra, e o próximo chefe, o próximo nível de equipamento e o próximo herói sempre à vista. Troque um código de amigo para acompanhar o castelo de um amigo.
 
-Grátis para jogar, sem anúncios, sem sorteio de heróis e sem rastreamento. Tudo pode ser desbloqueado jogando; as compras só economizam tempo e dão mais vagas de grupo. Compras opcionais: Cavalos Velozes, Guilda Inicial, Terceira Mesa, Mapa dos Picos, Expedição Gelada, Pacote Lanterna e a Chave de Ouro.
+Pixel art detalhada, Auto e velocidade x2 para missões já vencidas, e batalhas curtas feitas para jogar com uma mão na vertical.
+
+Grátis, sem anúncios, sem caixas de recompensa e sem rastreamento. Dá para terminar o jogo inteiro sem pagar. Compras opcionais: Penas da aurora, Pacote inicial, Aurelia, a Lanceira solar, Tesouro real e Coroa da aurora.
 
 Disponível em 15 idiomas.
 ```
 
 **Keywords** (max 100, commas without spaces)
 ```
-idle,rpg,aventura,grupo,cavaleiro,bruxa,ladrão,arqueiro,fantasia,pixel,taverna,guilda,recrutar
-```
-
-**What's New**
-```
-UM MUNDO NOVO: SERRA FRIA
-• Um mundo nevado além do passo do norte, com 12 missões e duas novas histórias da semana
-• O Bardo Rúnico, yetis, bonecos de neve, dragões de gelo e equipamento de gelo
-• Curiosidades: dois tesouros estranhos se escondem em cada região
-• Estandartes e bichinhos para o salão da guilda
-• Três tarefas do dia, 16 conquistas e placares no Game Center
-• A Festa das Lanternas, de 20 de dezembro a 10 de janeiro
+pixel,fantasia,retro,rpg,magia,feitiço,missão,chefe,cavaleiro,mago,tática,castelo,aventura,jrpg
 ```
 
 **Support URL**

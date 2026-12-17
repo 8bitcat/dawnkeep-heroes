@@ -1,6 +1,7 @@
-# Dawnkeep Heroes – App Store page in Norwegian Bokmål (no)
+# Dawnkeep Heroes – den norske App Store-siden (no)
 
-Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the game translation in `js/i18n/nb.js`.
+Translated from `app/appstore-en.md` (ASC agent, 2026-12-17). Read by `node asc/asc-app.mjs` (the code blocks under each
+bold heading). Version 1.0 has no What's New.
 
 **Name** (max 30)
 ```
@@ -9,64 +10,52 @@ Dawnkeep Heroes
 
 **Subtitle** (max 30)
 ```
-Koselige oppdrag for helter
+Turbasert RPG med helter
 ```
 
 **Promotional Text** (max 170)
 ```
-Du er den nye skriveren i et lite eventyrerlaug. Velg oppdrag fra tavlen, send ut grupper på tre helter og les hva som skjedde når de kommer hjem.
+Led Dawnkeeps helter inn i turbaserte pikselkamper. Kast trylleformler, slipp løs Dawnburst, smi bedre utstyr og beseir hvert rikes boss.
 ```
 
 **Description** (max 4,000)
 ```
-Velkommen til Dawnkeep, en liten grenseby med et travelt eventyrerlaug – og du er den nye skriveren. Bønder, prester og sjøfolk setter opp problemene sine på OPPDRAGSTAVLEN. Det er opp til deg å velge hvem som drar.
+Dawnkeep er en gammel borg ved verdens ende, der solen står opp først. Heltene bor innenfor murene – og du er kastellanen som sender dem ut.
 
-VELG ET OPPDRAG, SETT SAMMEN EN GRUPPE
-Hvert oppdrag viser risikoen, hvor lang tid det tar og hvilke klasser det trenger. Sett sammen en gruppe på tre helter, sjekk sjansen for å lykkes og trykk på SEND UT.
+VELG ET OPPDRAG PÅ TAVLEN
+Bønder, prester og villfarne reisende fester bekymringene sine på oppdragstavlen på borgmuren. Velg et oppdrag, sett sammen en gruppe på tre helter og dra ut.
 
-EVENTYR I EKTE TID
-Gruppene reiser i ekte tid, fra to minutter til seks timer. Følg dem som små figurer på kartet mens du gjør andre ting. Når de kommer hjem, har de med seg gull, utstyr, rykte og en kort, morsom historie til laugets loggbok.
+TURBASERTE KAMPER
+Klassiske kamper sett fra siden, med turrekkefølgen øverst. Hver helt har Angrep, Evner, Forsvar og Gjenstander. Helbred én helt eller hele gruppen, gjenoppliv de falne, reis en Barriere mot slag eller et Skjold mot magi, øk Styrke og Fart – og treff monstrene med ild, frost eller lyn der de er svake.
 
-HELTER MED KARAKTER
-• Ridder – modig, i en hjelm som er litt for stor
-• Heks – søvnig, i en kappe av lappeteppe
-• Tyv – godhjertet, under en dyp hette
-• Bueskytter – med en fjær i lua
-• Tidevannsprest – fra Saltkysten
-• Glødesmed – fra Askefjellene
-• Runeskald – fra Frostvidda, synger for ulvene
-Gi hver helt et våpen, en rustning og en amulett, få dem opp i nivå og verv nye.
+DAWNBURST
+Skade helten tar og deler ut fyller Dawnburst-måleren. Når den er full, slipper du løs et stort spesialangrep med egen animasjon for hver klasse.
 
-ET KART SOM VOKSER
-Laugets RYKTE åpner nye områder: Bjørnebærdalen, Tåkeskogen, Saltkysten og Askefjellene, hvert med egne oppdrag og en egen helt å møte. Bak nordpasset venter en helt ny snøverden: Frostvidda, med yetier, frostdrager og lyktelandsbyen Lyktholm. Trofeer fra løste oppdrag fyller hyllene i laugshallen.
+UTSTYR SOM SYNES
+Våpen, rustninger og amuletter i seks nivåer. Alt du gir helten på, synes i kampen.
 
-NOE NYTT HVER DAG
-Nye oppdrag hver dag, tre daglige ærend, et ukeoppdrag fortalt i flere deler og en daglig gave med en rekke av dager. Samle rare rariteter til Raritetshylla, heng opp bannere og ha et kjæledyr ved peisen, ta 16 prestasjoner og klatre på topplistene i Game Center.
+FEM RIKER, FEM BOSSER
+Hvert rike på kartet har seks historieoppdrag, og det sjette er en boss. Beseir den for å åpne neste rike.
 
-HJELP EN VENN
-Bytt en sekssifret vennekode, lån ut en helt til en venns laug og få en del av byttet. Ingen kontoer, ingen chat.
+BYGG OPP BORGEN
+• Skattkammeret – samler gull mens du er borte
+• Smia – bedre våpen og rustninger
+• Kapellet – eliksirer før hver kamp
+• Øvingsplassen – helter som er hjemme får erfaring
 
-Varm pikselkunst, myke lyder og et varsel når en gruppe er hjemme igjen.
+EN GRUNN TIL Å KOMME TILBAKE
+Dagens belønning med en tilgivende rekke, tre daglige jakter med ekstra bytte, og neste boss, neste utstyrsnivå og neste helt er alltid i sikte. Bytt vennekode og følg en venns borg.
 
-Gratis å spille, uten reklame, uten tilfeldige heltetrekninger og uten sporing. Alt kan låses opp ved å spille; kjøp sparer bare tid og gir flere gruppeplasser. Valgfrie kjøp: Raske Hester, Startlaug, Tredje Bord, Askefjellkartet, Frostvidda-ekspedisjonen, Lyktepakken og Laugets Gullnøkkel.
+Detaljert pikselgrafikk, Auto og dobbel fart for oppdrag du allerede har klart, og korte kamper for én hånd i stående format.
 
-Tilgjengelig på 15 språk.
+Gratis å spille, uten reklame, uten lootbokser og uten sporing. Hele spillet kan klares uten å betale. Frivillige kjøp: Gryfjær, Startpakke, Sollanseren Aurelia, Det kongelige skattkammeret og Grykronen.
+
+Finnes på 15 språk.
 ```
 
 **Keywords** (max 100, commas without spaces)
 ```
-idle,rpg,eventyr,ridder,heks,tyv,bueskytter,fantasy,pixel,vertshus,laug,gruppe,verve,strategi
-```
-
-**What's New**
-```
-EN NY VERDEN: FROSTVIDDA
-• En snøverden bak nordpasset, med 12 oppdrag og to nye ukesagaer
-• Runeskalden, yetier, snømenn, frostdrager og frostutstyr
-• Raritetshylla: to rare skatter gjemmer seg i hvert område
-• Bannere og kjæledyr til laugshallen
-• Tre daglige ærend, 16 prestasjoner og topplister i Game Center
-• Frostlyktefesten, 20. desember til 10. januar
+piksel,fantasy,retro,rpg,rollespill,magi,trylleformler,oppdrag,boss,ridder,magiker,taktikk,borg,jrpg
 ```
 
 **Support URL**

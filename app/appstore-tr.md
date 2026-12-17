@@ -1,6 +1,7 @@
-# Dawnkeep Heroes – App Store page in Turkish (tr)
+# Dawnkeep Heroes – Türkçe App Store sayfası (tr)
 
-Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the game translation in `js/i18n/tr.js`.
+Translated from `app/appstore-en.md` (ASC agent, 2026-12-17). Read by `node asc/asc-app.mjs` (the code blocks under each
+bold heading). Version 1.0 has no What's New.
 
 **Name** (max 30)
 ```
@@ -9,64 +10,52 @@ Dawnkeep Heroes
 
 **Subtitle** (max 30)
 ```
-Kahramanlarla sıcak maceralar
+Sıra tabanlı kahraman RPG
 ```
 
 **Promotional Text** (max 170)
 ```
-Küçük bir maceracılar loncasının yeni kâtibisin. Panodan görev seç, üç kahramanlık ekipler gönder ve eve döndüklerinde neler olduğunu oku.
+Dawnkeep kahramanlarını sıra tabanlı piksel savaşlarına götür. Büyü yap, Dawnburst saldırısını serbest bırak, daha iyi teçhizat döv ve her diyarın bossunu yen.
 ```
 
 **Description** (max 4,000)
 ```
-Dawnkeep’e hoş geldin! Sınırda küçük bir kasaba, kasabada hareketli bir maceracılar loncası var – ve sen onun yeni kâtibisin. Çiftçiler, rahipler ve denizciler dertlerini panoya asıyor. GÖREV PANOSU dolu; kimin gideceğine sen karar veriyorsun.
+Dawnkeep, dünyanın kıyısında, güneşin ilk doğduğu yerde eski bir kaledir. Kahramanlar surların içinde yaşar ve onları yola çıkaran kale muhafızı sensin.
 
-GÖREV SEÇ, EKİP KUR
-Her görev riskini, ne kadar süreceğini ve hangi sınıflara ihtiyaç duyduğunu gösterir. Üç kahramanlık bir ekip kur, başarı şansına bak ve GÖNDER’e dokun.
+PANODAN BİR GÖREV SEÇ
+Çiftçiler, rahipler ve yolunu kaybetmiş yolcular dertlerini kale duvarındaki görev panosuna asar. Bir görev seç, üç kahramanlık bir grup kur ve yola çık.
 
-GERÇEK ZAMANLI MACERALAR
-Ekipler gerçek sayaçlarla yolculuk eder; iki dakikadan altı saate kadar. Sen başka işlerle uğraşırken onları haritada minik figürler olarak izle. Eve döndüklerinde altın, teçhizat, ün ve lonca günlüğü için kısa, komik bir hikâye getirirler.
+SIRA TABANLI SAVAŞLAR
+Yandan görünümlü klasik savaşlar, sıra düzeni en üstte. Her kahramanın Saldırı, Yetenekler, Savunma ve Eşyalar komutları var. Bir kahramanı ya da tüm grubu iyileştir, düşenleri dirilt, darbelere karşı Bariyer ya da büyüye karşı Kalkan kur, Güç ve Hızı artır, canavarları zayıf oldukları yerden ateş, buz ya da yıldırımla vur.
 
-KARAKTERLİ KAHRAMANLAR
-• Şövalye – cesur, biraz büyük bir miğferle
-• Cadı – uykucu, yamalı pelerinli
-• Hırsız – iyi kalpli, derin bir kapüşonun altında
-• Okçu – şapkasında bir tüyle
-• Gelgit Rahibi – Tuzlu Kıyı’dan
-• Köz Demircisi – Kül Dağları’ndan
-• Rün Ozanı – Buz Dağları’ndan, kurtlara şarkı söyler
-Her kahramana bir silah, bir zırh ve bir tılsım kuşandır, seviyelerini yükselt ve yenilerini işe al.
+DAWNBURST
+Kahramanın aldığı ve verdiği hasar Dawnburst göstergesini doldurur. Dolduğunda, her sınıf için kendine özgü animasyonu olan dev bir özel saldırı yap.
 
-BÜYÜYEN HARİTA
-Loncanın ÜNÜ yeni bölgeler açar: Böğürtlen Vadisi, Sisli Orman, Tuzlu Kıyı ve Kül Dağları. Her birinin kendi görevleri ve tanışılacak kendi kahramanı var. Kuzey geçidinin ötesinde yepyeni, karlı bir dünya bekliyor: yetileri, buz ejderleri ve fener köyü Lyktholm’uyla Buz Dağları. Tamamlanan görevlerin kupaları lonca salonundaki rafları doldurur.
+GÖRÜNEN TEÇHİZAT
+Altı seviyede silah, zırh ve tılsım. Kuşandığın her parça savaşta kahramanın üzerinde görünür.
 
-HER GÜN YENİ BİR ŞEY
-Her gün taze görevler, günün üç işi, birkaç bölümde anlatılan haftalık bir görev ve seriyle büyüyen günlük bir hediye. Biblo Rafı için tuhaf biblolar topla, sancak as, ocağın başında bir evcil hayvan besle, 16 başarım kazan ve Game Center’daki liderlik tablolarında yüksel.
+BEŞ DİYAR, BEŞ BOSS
+Haritadaki her diyarın altı hikâye görevi var ve altıncısı bir boss. Bir sonraki diyarı açmak için onu yen.
 
-DOSTUNA YARDIM ET
-Altı haneli kodlarınızı paylaşın, dostunun loncasına bir kahraman ödünç ver ve ganimetten pay al. Hesap yok, sohbet yok.
+KALEYİ GELİŞTİR
+• Hazine – sen yokken altın biriktirir
+• Demirhane – daha iyi silah ve zırhlar
+• Şapel – her savaştan önce iksirler
+• Talim Alanı – evdeki kahramanlar deneyim kazanır
 
-Sıcak piksel sanatı, yumuşak sesler ve ekip eve döndüğünde bir bildirim.
+GERİ DÖNMEK İÇİN BİR NEDEN
+Affedici serili günlük ödül, ekstra ganimetli üç günlük av, ve sıradaki boss, sıradaki teçhizat seviyesi ve sıradaki kahraman her zaman gözünün önünde. Arkadaş kodu paylaş ve bir arkadaşının kalesini takip et.
 
-Ücretsiz oyna: reklam yok, rastgele kahraman çekilişi yok, takip yok. Her şeyin kilidi oynayarak açılabilir; satın alımlar yalnızca zaman kazandırır ve ekip yeri ekler. İsteğe bağlı satın alımlar: Hızlı Atlar, Başlangıç Loncası, Üçüncü Masa, Kül Dağları Haritası, Buz Dağları Seferi, Fener Paketi ve Lonca Altın Anahtarı.
+Ayrıntılı piksel sanatı, bitirdiğin görevler için Otomatik ve 2x hız, dikey ekranda tek elle oynanan kısa savaşlar.
+
+Ücretsiz, reklamsız, ganimet kutusu yok ve takip yok. Oyunun tamamı ödeme yapmadan bitirilebilir. İsteğe bağlı satın almalar: Şafak Tüyleri, Başlangıç Paketi, Güneş Mızrakçısı Aurelia, Kraliyet Hazinesi ve Şafak Tacı.
 
 15 dilde mevcut.
 ```
 
-**Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
+**Keywords** (max 100, commas without spaces)
 ```
-idle,rpg,şövalye,cadı,hırsız,okçu,fantastik,piksel,lonca,görev,ekip,strateji,yönetim,han,ortaçağ
-```
-
-**What's New** (only used from the first update on)
-```
-YENİ BİR DÜNYA: BUZ DAĞLARI
-• Kuzey geçidinin ötesinde karlı bir dünya: 12 görev ve iki yeni hafta masalı
-• Rün Ozanı, yetiler, kardan adamlar, buz ejderleri ve buz teçhizatı
-• Biblo Rafı: her bölgede iki tuhaf hazine saklı
-• Lonca salonu için sancaklar ve evcil hayvanlar
-• Günün üç işi, 16 başarım ve Game Center’da liderlik tabloları
-• Ayaz Fener Şenliği, 20 Aralık – 10 Ocak
+piksel,fantastik,retro,rpg,rol yapma,büyü,görev,boss,şövalye,büyücü,taktik,kale,macera,jrpg
 ```
 
 **Support URL**

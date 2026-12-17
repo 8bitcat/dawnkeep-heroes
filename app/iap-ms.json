@@ -1,9 +1,7 @@
 {
-  "hastar": ["Kuda Pantas", "Semua pasukan yang keluar pulang sekarang"],
-  "startgille": ["Persatuan Awal", "Pemanah, slot pasukan tambahan, 500 emas"],
-  "bord3": ["Meja Ketiga", "Satu lagi pasukan keluar serentak, selamanya"],
-  "askkarta": ["Peta Puncak Abu", "Buka Puncak Abu dan Tukang Bara sekarang"],
-  "guldnyckel": ["Kunci Emas Persatuan", "Semua kawasan & kelas, emas berganda"],
-  "frostkarta": ["Ekspedisi Bukit Beku", "Buka Bukit Beku dan Penyair Rune sekarang"],
-  "lyktpaket": ["Pek Tanglung", "Panji Malam Bintang, Pungguk dan 300 emas"]
+  "feathers": ["Bulu Fajar ×5", "Hidupkan semula pasukan semasa bertempur"],
+  "starter": ["Pek Permulaan", "1500 emas, senjata keluli suria, 5 bulu"],
+  "sunlancer": ["Aurelia si Penombak Suria", "Wira baharu yang melompat dari langit"],
+  "treasury": ["Perbendaharaan Diraja", "Emas berganda selamanya, peti lebih besar"],
+  "crown": ["Mahkota Fajar", "Semua + perisai emas untuk semua"]
 }

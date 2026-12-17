@@ -1,8 +1,8 @@
 // Dawnkeep Heroes i App Store Connect via App Store Connect API – kopierad från
 // mobilfabriken/app/tools/asc-app.mjs 2026-12-13 och anpassad: en app, stående skärmbilder iPhone 6,9" + 6,5" + iPad 13",
-// kategori Games → Role Playing, Simulation (Dawnkeep Heroes 2026-12-15, Apple ID 6848601191). Texterna läses ur app/appstore-en.md (en-US, huvudspråk) och app/appstore.md (sv).
+// kategori Games → Role Playing, Strategy (Dawnkeep Heroes 2026-12-17, Apple ID 6848601191). Texterna läses ur app/appstore-en.md (en-US, huvudspråk) och app/appstore.md (sv).
 //   node asc/asc-app.mjs koll        finns appen? versioner, språk, bygge, pris, granskning, åldersgräns
-//   node asc/asc-app.mjs info        kategorier, innehållsrättigheter, åldersgräns (mild fantasivåld), namn/undertitel/integritets-URL
+//   node asc/asc-app.mjs info        kategorier, innehållsrättigheter, åldersgräns (tecknat fantasivåld, ofta), namn/undertitel/integritets-URL
 //   node asc/asc-app.mjs version     copyright, släpps efter godkännande, beskrivning, nyckelord, promo, support-URL
 //   node asc/asc-app.mjs bilder [--om]   app/store/skarmbilder/<en|sv>/ (tools/storebilder.mjs)
 //   node asc/asc-app.mjs granskning  App Review: kontakt (kopieras från Pixelcity) + Notes
@@ -12,7 +12,7 @@
 //   node asc/asc-app.mjs skicka      Add for Review – körs BARA när Carl sagt till
 //   node asc/asc-app.mjs avbryt      dra tillbaka ett inskick som väntar på granskning (för att byta bygge/bilder)
 //   --bundle <id>   annan app – bara för koll
-// App Privacy är redan satt (stats-server/tools/privacy-statistik.rb io.eightbitcat.dawnkeep lagg-till) efter asc/apple-privacy.rb satt.
+// App Privacy sätts med asc/apple-privacy.rb satt (hela deklarationen, inklusive stats8).
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
@@ -130,8 +130,8 @@ async function info() {
   const app = await appen(), i = await infoAv(app);
   await call('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } });
   console.log('✓ innehållsrättigheter: inget tredjepartsinnehåll');
-  await call('PATCH', `/v1/appInfos/${i.id}`, { data: { type: 'appInfos', id: i.id, relationships: { primaryCategory: rel('appCategories', 'GAMES'), primarySubcategoryOne: rel('appCategories', 'GAMES_ROLE_PLAYING'), primarySubcategoryTwo: rel('appCategories', 'GAMES_SIMULATION') } } });
-  console.log('✓ kategori: Games → Role Playing, Simulation');
+  await call('PATCH', `/v1/appInfos/${i.id}`, { data: { type: 'appInfos', id: i.id, relationships: { primaryCategory: rel('appCategories', 'GAMES'), primarySubcategoryOne: rel('appCategories', 'GAMES_ROLE_PLAYING'), primarySubcategoryTwo: rel('appCategories', 'GAMES_STRATEGY') } } });
+  console.log('✓ kategori: Games → Role Playing, Strategy');
   const lok = await alla(`/v1/appInfos/${i.id}/appInfoLocalizations`);
   for (const [loc, T] of Object.entries(SPRAK)) {
     const finns = lokal(lok, loc);
@@ -146,9 +146,9 @@ async function info() {
   // En ny app har null i alla fält, så typen avgörs av listorna (samma svar som Pixelcity har, 2026-11-25).
   // Ja/nej-frågorna → false, gradfrågorna → NONE. Okända fält med värde följer typen på värdet.
   const JANEJ = ['messagingAndChat', 'gambling', 'parentalControls', 'advertising', 'healthOrWellnessTopics', 'unrestrictedWebAccess', 'lootBox', 'socialMedia', 'ageAssurance', 'userGeneratedContent', 'socialMediaAgeRestricted', 'sharedLocation', 'datingAndRelationships'];
-  // Dawnkeep Heroes: hjältar slåss mot vargar och spöken utanför bild, bara berättat i loggens text → tecknat/fantasivåld
-  // INFREQUENT_OR_MILD; inget annat (ingen chatt, inget konto, köp i appen anges separat).
-  const MILD = { violenceCartoonOrFantasy: 'INFREQUENT_OR_MILD' };
+  // Dawnkeep Heroes: turbaserade pixelstrider mot monster är kärnan i spelet (inget blod) → tecknat/fantasivåld
+  // FREQUENT_OR_INTENSE; inget annat (ingen chatt, inget konto, köp i appen anges separat).
+  const MILD = { violenceCartoonOrFantasy: 'FREQUENT_OR_INTENSE' };
   const GRAD = ['sexualContentGraphicAndNudity', 'horrorOrFearThemes', 'violenceRealisticProlongedGraphicOrSadistic', 'matureOrSuggestiveThemes', 'violenceCartoonOrFantasy', 'medicalOrTreatmentInformation', 'alcoholTobaccoOrDrugUseOrReferences', 'gamblingSimulated', 'violenceRealistic', 'profanityOrCrudeHumor', 'contests', 'gunsOrOtherWeapons', 'sexualContentOrNudity'];
   for (const k of JANEJ) ny[k] = false;
   for (const k of GRAD) ny[k] = 'NONE';

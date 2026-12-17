@@ -1,8 +1,9 @@
 # Dawnkeep Heroes – svenska App Store-sidan (sv)
 
 Läses av `node asc/asc-app.mjs` (kodblocken under varje fetstilt rubrik). Engelska sidan (huvudspråk) är
-`app/appstore-en.md`, där också granskningsnoterna står. Skriven 2026-12-15 ur konceptet (ASC-agenten). Spelsessionen
-rättar områdes-, klass- och fliknamnen om spelets svenska blir andra, och kör sedan `node asc/asc-app.mjs version`.
+`app/appstore-en.md`, där också granskningsnoterna står. Skriven 2026-12-17 ur planen (ASC-agenten), innan spelet var
+klart. Spelsessionen rättar byggnads-, flik- och trollformelnamnen om spelets svenska blir andra, och kör sedan
+`node asc/asc-app.mjs version`. Inget **What's New**-block: version 1.0 har inget (Apple nekar det på första versionen).
 
 **Name** (max 30)
 ```
@@ -11,64 +12,52 @@ Dawnkeep Heroes
 
 **Subtitle** (max 30)
 ```
-Skicka hjältar på uppdrag
+Turbaserat rollspel i borgen
 ```
 
 **Promotional Text** (max 170)
 ```
-Du är ny skrivare på ett litet äventyrargille. Välj uppdrag på tavlan, skicka ut grupper med tre hjältar och läs vad som hände när de kommer hem.
+Led Dawnkeeps hjältar i turbaserade pixelstrider. Kasta trollformler, släpp lös Dawnburst, smid bättre utrustning och besegra varje rikes boss.
 ```
 
 **Description** (max 4 000)
 ```
-Välkommen till Dawnkeep, en liten gränsstad med ett livligt äventyrargille – och du är gillets nya skrivare. Bönder, präster och sjöfolk spikar upp sina bekymmer på UPPDRAGSTAVLAN. Det är du som väljer vem som går.
+Dawnkeep är en gammal borg vid världens kant, där solen går upp först. Hjältarna bor innanför murarna – och du är kastellanen som skickar ut dem.
 
-VÄLJ UPPDRAG, SÄTT IHOP EN GRUPP
-Varje uppdrag visar risken, hur lång tid det tar och vilka klasser som behövs. Sätt ihop en grupp på tre hjältar, se chansen att lyckas och tryck SKICKA UT.
+VÄLJ UPPDRAG PÅ TAVLAN
+Bönder, präster och vilsna resenärer spikar upp sina bekymmer på uppdragstavlan på borgmuren. Välj ett uppdrag, välj en grupp på tre hjältar och tåga ut.
 
-ÄVENTYR I RIKTIG TID
-Grupperna är ute på riktiga timers, från två minuter till sex timmar. Följ dem som små figurer på kartan medan du gör annat. När de kommer hem har de med sig guld, utrustning, rykte och en kort, rolig berättelse till gillets logg.
+TURBASERADE STRIDER
+Klassiska strider i sidovy med turordningen överst. Varje hjälte har Anfall, Förmågor, Försvar och Föremål. Läk en hjälte eller hela gruppen, återuppliva de fallna, res en Barriär mot slag eller ett Skydd mot magi, höj Styrka och Hastighet – och träffa monstren med eld, frost eller blixt där de är svaga.
 
-HJÄLTAR MED PERSONLIGHET
-• Riddaren – modig, i en lite för stor hjälm
-• Häxan – sömnig, i en lapptäcksmantel
-• Tjuven – med gott hjärta och djup luva
-• Bågskytten – med en fjäder i mössan
-• Tidvattenprästen – från Saltkusten
-• Glödsmeden – från Askbergen
-• Runskalden – från Frostfjällen, sjunger för vargarna
-Utrusta varje hjälte med vapen, rustning och amulett, höj deras nivå och värva nya.
+DAWNBURST
+Skada som hjälten tar och delar ut fyller Dawnburst-mätaren. När den är full släpper du lös en stor specialattack med egen animation för varje klass.
 
-EN KARTA SOM VÄXER
-Gillets RYKTE öppnar nya områden: Björnbärsdalen, Dimskogen, Saltkusten och Askbergen, vart och ett med egna uppdrag och en egen hjälte att möta. Bortom norra passet väntar en helt ny snövärld: Frostfjällen, med jetier, frostdrakar och lyktbyn Lyktholm. Troféerna från klarade uppdrag fyller hyllorna i gillesalen.
+UTRUSTNING SOM SYNS
+Vapen, rustningar och smycken i sex nivåer. Allt du sätter på hjälten syns i striden.
 
-NÅGOT NYTT VARJE DAG
-Nya uppdrag varje dag, tre dagliga uppgifter, ett veckouppdrag som berättas i flera delar och dagens gåva med svit. Samla konstiga kuriosa till kuriosahyllan, häng upp fanor och ha ett husdjur vid brasan, och ta 16 prestationer och klättra på topplistorna i Game Center.
+FEM RIKEN, FEM BOSSAR
+Varje rike på kartan har sex berättelseuppdrag, och det sjätte är en boss. Besegra den för att öppna nästa rike.
 
-HJÄLP EN VÄN
-Byt sexsiffrig kompiskod, låna ut en hjälte till en väns gille och få en del av bytet. Inga konton och ingen chatt.
+BYGG UPP BORGEN
+• Skattkammaren – samlar guld medan du är borta
+• Smedjan – bättre vapen och rustningar
+• Kapellet – drycker inför varje strid
+• Övningsgården – hjältarna som är hemma får erfarenhet
 
-Varm pixelgrafik, lugna ljud och en notis när en grupp är hemma igen.
+ETT SKÄL ATT KOMMA TILLBAKA
+Dagens belöning med förlåtande svit, tre dagliga jakter med extra byte, och nästa boss, nästa utrustningsnivå och nästa hjälte syns alltid. Byt kompiskod och följ en väns borg.
 
-Gratis att spela, utan annonser, utan slumpdragningar av hjältar och utan spårning. Allt går att låsa upp genom att spela; köpen sparar bara tid och ger fler gruppplatser. Köpen är frivilliga: Snabba hästar, Startgille, Tredje bordet, Askbergens karta, Frostfjällsexpeditionen, Lyktpaketet och Gillets guldnyckel.
+Detaljerad pixelgrafik, Auto och dubbel fart för uppdrag du redan klarat, och korta strider gjorda för en hand i stående läge.
+
+Gratis att spela, utan annonser, utan slumplådor och utan spårning. Hela spelet går att klara utan att betala. Köpen är frivilliga: Gryningsfjädrar, Startpaket, Sollansiären Aurelia, Kungliga skattkammaren och Gryningskronan.
 
 Finns på 15 språk.
 ```
 
 **Keywords** (max 100, kommatecken utan mellanslag – ord i namn och undertitel indexeras ändå)
 ```
-idle,rpg,äventyr,rollspel,riddare,häxa,tjuv,bågskytt,fantasy,pixel,gille,grupp,värva,krog,strategi
-```
-
-**What's New** (används först från första uppdateringen)
-```
-EN NY VÄRLD: FROSTFJÄLLEN
-• En snövärld bortom norra passet, med 12 uppdrag och två nya veckosagor
-• Runskalden, jetier, snögubbar, frostdrakar och frostutrustning
-• Kuriosahyllan: två konstiga skatter gömmer sig i varje område
-• Fanor och husdjur till gillesalen
-• Tre dagliga uppgifter, 16 prestationer och topplistor i Game Center
-• Frostlyktefesten, 20 december till 10 januari
+pixel,fantasy,retro,rpg,magi,trollformler,uppdrag,boss,riddare,magiker,strategi,äventyr,hjältar,jrpg
 ```
 
 **Support URL**

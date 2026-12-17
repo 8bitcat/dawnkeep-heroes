@@ -1,6 +1,6 @@
-// Dawnkeep Heroess köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
-// quillmoor-cases/app/tools/asc-iap.mjs 2026-12-13 (via Pebblepond, Sudsbury House), köpen ändrade för Dawnkeep Heroes 2026-12-15. Priser i USD med USA som basland (Apple räknar om övriga länder):
-// exakt dollarpriset i BESLUT.md. En förbrukningsvara (CONSUMABLE, Snabba hästar) och fyra engångsköp. Alla länder utom Kina.
+// Dawnkeep Heroes köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
+// quillmoor-cases/app/tools/asc-iap.mjs 2026-12-13 (via Bramblegate Guild), köpen ändrade för Dawnkeep Heroes 2026-12-17. Priser i USD med USA som basland (Apple räknar om övriga länder):
+// exakt dollarpriset i PLAN.md. En förbrukningsvara (CONSUMABLE, Dawn Feathers) och fyra engångsköp. Alla länder utom Kina.
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut. Verktyget skickar aldrig in något
 // (köpen följer med 1.0 i samma reviewSubmission: node asc/asc-app.mjs skicka).
 //   node asc/asc-iap.mjs lista            vad som finns: produkter, språk, pris, länder, bild
@@ -17,7 +17,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6848601191';   // Dawnkeep Heroes
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 1242×2208 (spelsessionen tar den)
-const REVIEW = 'The shop opens with the SHOP tab in the tab bar at the bottom of the screen. Swift Horses (consumable): every party that is out on a quest comes home now. Starter Guild (non-consumable): the Archer hero, one extra party slot and 500 gold. Third Table (non-consumable): one more party out at the same time, forever. Ashpeaks Map (non-consumable): opens the Ashpeaks region and the Ember Smith hero now instead of at reputation 220. Guild Golden Key (non-consumable, best value): all regions and hero classes and double gold from quests. Frostfell Expedition (non-consumable, new in 1.1): opens the Frostfell region (the snowy map page reached by the sign at the top of the MAP tab) and the Rune Skald hero now instead of at reputation 400. Lantern Pack (non-consumable, new in 1.1): the Starry Night banner and the Snow Owl pet for the guild hall (see the banner button in the bar under the hall) and 300 gold. Everything can also be unlocked by playing; there are no random draws. Restore purchases is at the bottom of the SHOP tab and under More (the gear icon at the top right).';
+const REVIEW = 'The shop opens with the SHOP tab in the tab bar at the bottom of the screen. Dawn Feathers x5 (consumable): each feather revives the whole party in the middle of a battle, so a lost battle can continue. Starter Pack (non-consumable, shown once after the first won battle): 1500 gold, Sunsteel weapons for the first three heroes and 5 Dawn Feathers. Sunlancer Aurelia (non-consumable): a new hero with a lance and a leaping attack; she can also be unlocked by defeating the final boss. Royal Treasury (non-consumable, most popular): double gold from battles and from the Treasury building forever, and a bigger vault. Dawn Crown (non-consumable, best value): everything above plus the golden Dawn armour for all heroes. Everything except the feathers and the Dawn Crown armour can also be unlocked by playing; there are no random draws or loot boxes. Restore purchases is at the bottom of the SHOP tab and in the settings (the gear icon at the top right).';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -40,24 +40,19 @@ async function call(method, p, body) {
 async function alla(p) { const out = []; let next = p; while (next) { const j = await call('GET', next); out.push(...(j.data || [])); next = j.links?.next || null; } return out; }
 const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; throw e; });
 
-// ---------- köpen (1.0, betalplanen i BESLUT.md). Namn ≤ 30, beskrivning ≤ 45 tecken. usd = pris i USA (basland). ----------
+// ---------- köpen (1.0, betalplanen i PLAN.md). Namn ≤ 30, beskrivning ≤ 45 tecken. usd = pris i USA (basland). ----------
 const PFX = 'io.eightbitcat.dawnkeep.';
 const PRODUKTER = [
-  { sku: PFX + 'hastar', typ: 'CONSUMABLE', usd: 0.99, loc: {
-    'en-US': ['Swift Horses', 'Every party out comes home now'], sv: ['Snabba hästar', 'Alla grupper som är ute kommer hem direkt'] } },
-  { sku: PFX + 'startgille', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
-    'en-US': ['Starter Guild', 'Archer, extra party slot and 500 gold'], sv: ['Startgille', 'Bågskytt, extra gruppplats och 500 guld'] } },
-  { sku: PFX + 'bord3', typ: 'NON_CONSUMABLE', usd: 4.99, loc: {
-    'en-US': ['Third Table', 'One more party out at once, forever'], sv: ['Tredje bordet', 'En grupp till ute samtidigt, för alltid'] } },
-  { sku: PFX + 'askkarta', typ: 'NON_CONSUMABLE', usd: 9.99, loc: {
-    'en-US': ['Ashpeaks Map', 'Opens Ashpeaks and the Ember Smith now'], sv: ['Askbergens karta', 'Öppnar Askbergen och Glödsmeden direkt'] } },
-  { sku: PFX + 'guldnyckel', typ: 'NON_CONSUMABLE', usd: 19.99, loc: {
-    'en-US': ['Guild Golden Key', 'All regions & classes, double gold'], sv: ['Gillets guldnyckel', 'Alla områden och klasser, dubbelt guld'] } },
-  // 1.1 (2026-12-15): Frostfjällen. Samma prisnivåer som butiken redan har ($4.99 och $1.99).
-  { sku: PFX + 'frostkarta', typ: 'NON_CONSUMABLE', usd: 4.99, bild: 'granskning-1.1.jpg', loc: {
-    'en-US': ['Frostfell Expedition', 'Opens Frostfell now, with a Rune Skald'], sv: ['Frostfjällsexpeditionen', 'Öppnar Frostfjällen direkt, med runskald'] } },
-  { sku: PFX + 'lyktpaket', typ: 'NON_CONSUMABLE', usd: 1.99, bild: 'granskning-1.1.jpg', loc: {
-    'en-US': ['Lantern Pack', 'Starry banner, Snow Owl and 300 gold'], sv: ['Lyktpaketet', 'Stjärnfanan, snöuggla och 300 guld'] } },
+  { sku: PFX + 'feathers', typ: 'CONSUMABLE', usd: 0.99, loc: {
+    'en-US': ['Dawn Feathers ×5', 'Revive your whole party mid-battle'], sv: ['Gryningsfjädrar ×5', 'Återuppliva hela gruppen i striden'] } },
+  { sku: PFX + 'starter', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
+    'en-US': ['Starter Pack', '1500 gold, Sunsteel weapons, 5 feathers'], sv: ['Startpaket', '1500 guld, solstålsvapen, 5 fjädrar'] } },
+  { sku: PFX + 'sunlancer', typ: 'NON_CONSUMABLE', usd: 2.99, loc: {
+    'en-US': ['Sunlancer Aurelia', 'A new hero who leaps from the sky'], sv: ['Sollansiären Aurelia', 'Ny hjälte som hoppar från himlen'] } },
+  { sku: PFX + 'treasury', typ: 'NON_CONSUMABLE', usd: 4.99, loc: {
+    'en-US': ['Royal Treasury', 'Double gold forever, bigger vault'], sv: ['Kungliga skattkammaren', 'Dubbelt guld för alltid, större valv'] } },
+  { sku: PFX + 'crown', typ: 'NON_CONSUMABLE', usd: 19.99, loc: {
+    'en-US': ['Dawn Crown', 'Everything + golden Dawn armor for all'], sv: ['Gryningskronan', 'Allt + gyllene rustning åt alla'] } },
 ];
 // övriga språk: app/iap-<ASC-språk>.json { "<nyckel>": [namn, beskrivning] } (skrivs av spelsessionen med översättningarna)
 const IAPDIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'app');
@@ -69,7 +64,7 @@ for (const P of PRODUKTER) {
   P.namn = P.loc['en-US'][0];   // referensnamnet i App Store Connect
   for (const [l, [n, d]] of Object.entries(P.loc)) if (!n || !d || n.length > 30 || d.length > 45) throw new Error(`fel längd (${P.sku} ${l}): "${n}" ${n?.length}/30, "${d}" ${d?.length}/45`);
 }
-// Dawnkeep Heroes (2026-12-14): USA är basland och dollarpriset sätts exakt. Övriga länder räknas om av Apple;
+// Dawnkeep Heroes (2026-12-17): USA är basland och dollarpriset sätts exakt. Övriga länder räknas om av Apple;
 // det svenska kronpriset visas för loggen.
 async function prispunkt(id, usd) {
   const usa = await alla(`/v2/inAppPurchases/${id}/pricePoints?filter[territory]=USA&limit=200`);

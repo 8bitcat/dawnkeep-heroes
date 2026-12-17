@@ -1,6 +1,7 @@
-# Dawnkeep Heroes – App Store page in Finnish (fi)
+# Dawnkeep Heroes – suomenkielinen App Store -sivu (fi)
 
-Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the game translation in `js/i18n/fi.js`.
+Translated from `app/appstore-en.md` (ASC agent, 2026-12-17). Read by `node asc/asc-app.mjs` (the code blocks under each
+bold heading). Version 1.0 has no What's New.
 
 **Name** (max 30)
 ```
@@ -9,64 +10,52 @@ Dawnkeep Heroes
 
 **Subtitle** (max 30)
 ```
-Kodikkaita sankariseikkailuja
+Vuoropohjainen sankari-RPG
 ```
 
 **Promotional Text** (max 170)
 ```
-Olet pienen seikkailijakillan uusi kirjuri. Valitse tehtäviä taululta, lähetä kolmen sankarin ryhmiä matkaan ja lue, mitä tapahtui, kun he palaavat kotiin.
+Johda Dawnkeepin sankarit vuoropohjaisiin pikselitaisteluihin. Loitsi, päästä Dawnburst valloilleen, takoa parempia varusteita ja kukista jokaisen valtakunnan pomo.
 ```
 
 **Description** (max 4,000)
 ```
-Tervetuloa Dawnkeepen, pieneen rajakaupunkiin, jossa on vilkas seikkailijakilta – ja sinä olet sen uusi kirjuri. Viljelijät, papit ja merimiehet kiinnittävät murheensa killan TEHTÄVÄTAULU-ilmoitustaululle. Sinä päätät, kuka lähtee.
+Dawnkeep on vanha linna maailman laidalla, siellä missä aurinko nousee ensimmäisenä. Sankarit asuvat muurien sisällä – ja sinä olet linnanherra, joka lähettää heidät matkaan.
 
-VALITSE TEHTÄVÄ, KOKOA RYHMÄ
-Jokaisessa tehtävässä näkyy riski, kesto ja tarvittavat luokat. Kokoa kolmen sankarin ryhmä, tarkista onnistumisen mahdollisuus ja napauta LÄHETÄ.
+VALITSE TEHTÄVÄ TAULULTA
+Maanviljelijät, papit ja eksyneet matkalaiset kiinnittävät huolensa linnan muurin tehtävätaululle. Valitse tehtävä, kokoa kolmen sankarin ryhmä ja lähde liikkeelle.
 
-SEIKKAILUT OIKEASSA AJASSA
-Ryhmät matkaavat oikeilla ajastimilla kahdesta minuutista kuuteen tuntiin. Seuraa niitä pieninä hahmoina kartalla, kun teet muuta. Kotiin palatessaan ne tuovat kultaa, varusteita, mainetta ja lyhyen, hauskan tarinan killan päiväkirjaan.
+VUOROPOHJAISET TAISTELUT
+Klassiset sivukuvakulman taistelut, vuorojärjestys näkyy ylhäällä. Jokaisella sankarilla on Hyökkäys, Kyvyt, Puolustus ja Esineet. Paranna yksi sankari tai koko ryhmä, herätä kaatuneet henkiin, nosta Muuri iskuja vastaan tai Suoja taikaa vastaan, kasvata Voimaa ja Nopeutta – ja iske hirviöitä tulella, pakkasella tai salamalla niiden heikkoon kohtaan.
 
-SANKAREITA, JOILLA ON LUONNETTA
-• Ritari – rohkea, kypärä hieman liian iso
-• Noita – unelias, tilkkuviitta harteilla
-• Varas – hyväsydäminen, syvän hupun alla
-• Jousimies – sulka hatussa
-• Vuoksipappi – Suolarannalta
-• Hehkuseppä – Tuhkahuipuilta
-• Riimulaulaja – Hallatunturilta, laulaa susille
-Anna jokaiselle sankarille ase, panssari ja koru, nosta heidän tasoaan ja värvää uusia.
+DAWNBURST
+Sankarin ottama ja tekemä vahinko täyttää Dawnburst-mittarin. Kun se on täynnä, päästä valloilleen valtava erikoishyökkäys, jolla on oma animaationsa jokaiselle luokalle.
 
-KASVAVA KARTTA
-Killan MAINE avaa uusia alueita: Vatukkalaakso, Usvametsä, Suolaranta ja Tuhkahuiput, joissa kussakin on omat tehtävänsä ja oma sankarinsa tavattavaksi. Pohjoisen solan takana odottaa kokonaan uusi lumimaailma: Hallatunturi, jossa on jetejä, hallalohikäärmeitä ja lyhtykylä Lyktholm. Valmiiden tehtävien palkinnot täyttävät kiltasalin hyllyt.
+VARUSTEET NÄKYVÄT
+Aseet, haarniskat ja amuletit kuudella tasolla. Kaikki, mitä sankarille puet, näkyy taistelussa.
 
-JOKA PÄIVÄ JOTAIN UUTTA
-Uusia tehtäviä joka päivä, kolme päivän puuhaa, monesta osasta kerrottu viikon tehtävä ja päivän lahja, joka kasvaa putkesta. Kerää outoja kummajaisia Kummajaishyllyyn, ripusta viirejä, pidä lemmikkiä takan ääressä, ansaitse 16 saavutusta ja kiipeä Game Centerin tulostaulukoilla.
+VIISI VALTAKUNTAA, VIISI POMOA
+Jokaisessa kartan valtakunnassa on kuusi tarinatehtävää, ja kuudes on pomo. Kukista se avataksesi seuraavan valtakunnan.
 
-AUTA YSTÄVÄÄ
-Vaihda kuusinumeroinen kiltakoodi ystävän kanssa, lainaa sankari hänen kiltaansa ja saat osuuden saaliista. Ei tilejä, ei chattia.
+RAKENNA LINNAA
+• Aarrekammio – kerää kultaa, kun olet poissa
+• Paja – parempia aseita ja haarniskoja
+• Kappeli – juomia ennen jokaista taistelua
+• Harjoituskenttä – kotona olevat sankarit saavat kokemusta
 
-Lämmintä pikselitaidetta, lempeitä ääniä ja ilmoitus, kun ryhmä on palannut kotiin.
+SYY PALATA
+Päivän palkinto anteeksiantavalla putkella, kolme päivittäistä metsästystä lisäsaaliilla, ja seuraava pomo, seuraava varustetaso ja seuraava sankari aina näkyvissä. Vaihda kaverikoodi ja seuraa ystävän linnaa.
 
-Ilmainen pelata, ei mainoksia, ei sattumanvaraisia sankariarvontoja eikä seurantaa. Kaiken voi avata pelaamalla; ostokset vain säästävät aikaa ja lisäävät ryhmäpaikkoja. Valinnaiset ostokset: Pikaratsut, Aloituskilta, Kolmas pöytä, Tuhkahuippukartta, Hallatunturin retki, Lyhtypaketti ja Killan kultaavain.
+Yksityiskohtainen pikseligrafiikka, Auto ja tuplanopeus jo läpäistyille tehtäville, ja lyhyet taistelut yhdellä kädellä pystyasennossa.
+
+Ilmainen pelata, ei mainoksia, ei aarrearkkuja eikä seurantaa. Koko pelin voi pelata läpi maksamatta. Vapaaehtoiset ostot: Aamunkoiton höyhenet, Aloituspaketti, Aurinkokeihäs Aurelia, Kuninkaallinen aarrekammio ja Aamunkoiton kruunu.
 
 Saatavilla 15 kielellä.
 ```
 
-**Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
+**Keywords** (max 100, commas without spaces)
 ```
-idle,rpg,seikkailu,ritari,noita,varas,jousimies,fantasia,pikseli,kilta,tehtävä,taverna,strategia
-```
-
-**What's New** (only used from the first update on)
-```
-UUSI MAAILMA: HALLATUNTURI
-• Lumimaailma pohjoisen solan takana: 12 tehtävää ja kaksi uutta viikkotarinaa
-• Riimulaulaja, jetit, lumiukot, hallalohikäärmeet ja huurrevarusteet
-• Kummajaishylly: joka alueella piilee kaksi outoa aarretta
-• Viirejä ja lemmikkejä kiltasaliin
-• Kolme päivän puuhaa, 16 saavutusta ja tulostaulukot Game Centerissä
-• Pakkaslyhtyjen juhla 20. joulukuuta – 10. tammikuuta
+pikseli,fantasia,retro,rpg,roolipeli,taika,loitsu,tehtävä,pomo,ritari,velho,taktiikka,linna,jrpg
 ```
 
 **Support URL**
