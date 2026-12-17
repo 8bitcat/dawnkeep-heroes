@@ -20,8 +20,13 @@
   - three.js ligger i `tools/stilprov/vendor/`, som git ignorerar. Kopiera den från santa-surfer och jsdelivr three@0.170.0 om den saknas.
   - Artefakten: https://claude.ai/artifact/JR6b1vprPy6rZ5S7EBBtdi (version 2, prov 2 överst).
 
+- **Grafikprov 3 (17 dec kväll):** åtta animehjältar i gotisk kraftrustning och törnlingen som animemonster.
+  - Bygg alla: `bash tools/blender/bygg_alla.sh [namn ...]` (ansikten med `ansikte.py`, fabriken i `fabrik.py`, figurerna i `hjalte.py`, färgerna i `hjaltar_data.py`). Det tar 15 sekunder och skriver `tools/stilprov/modeller/h_*.glb`.
+  - Bilder: `node tools/stilprov/hjaltar.mjs`, `hjaltar_ark.py <vy>` och `hjaltar_rad.mjs`. Striden: `strid3d.html?hjalte=h_rowan&monster=h_tornling`.
+  - Artefakten (version 3, prov 3 överst): https://claude.ai/artifact/JR6b1vprPy6rZ5S7EBBtdi
+
 ## Väntar
-1. **Carls svar på grafikprovet.** Frågan till honom: «Vill du att jag fortsätter så här? Förbättra Rowan och törnlingen ett varv till, sedan Mira, Pell och nästa monster.»
+1. **Carls svar på prov 3.** Vilka av de åtta ska behållas eller göras om, och ska Brann bli en ny klass? Bara Rowan och törnlingen har hugg och träff. De andra har bara vila.
    - Bygg inte om hela spelet i ny stil innan han har sagt ja.
    - Den nya stilen släpps först efter att 1.0 är godkänd, enligt hans val.
 2. **Apples granskning av 1.0.** När 1.0 är godkänd släpps rapportvalen med självuppdatering via `tools/slapp.mjs`, och klart.mjs-notiserna skickas.
