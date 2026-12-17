@@ -1,6 +1,6 @@
 // Dawnkeep Heroes i App Store Connect via App Store Connect API – kopierad från
 // mobilfabriken/app/tools/asc-app.mjs 2026-12-13 och anpassad: en app, stående skärmbilder iPhone 6,9" + 6,5" + iPad 13",
-// kategori Games → Role Playing, Simulation (Dawnkeep Heroes 2026-12-15, Apple ID 0000000000). Texterna läses ur app/appstore-en.md (en-US, huvudspråk) och app/appstore.md (sv).
+// kategori Games → Role Playing, Simulation (Dawnkeep Heroes 2026-12-15, Apple ID 6848601191). Texterna läses ur app/appstore-en.md (en-US, huvudspråk) och app/appstore.md (sv).
 //   node asc/asc-app.mjs koll        finns appen? versioner, språk, bygge, pris, granskning, åldersgräns
 //   node asc/asc-app.mjs info        kategorier, innehållsrättigheter, åldersgräns (mild fantasivåld), namn/undertitel/integritets-URL
 //   node asc/asc-app.mjs version     copyright, släpps efter godkännande, beskrivning, nyckelord, promo, support-URL

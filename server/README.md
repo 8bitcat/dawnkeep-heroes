@@ -24,7 +24,7 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://dawnkeep.8bit
 | `POST /tack` | `{ id, kod, guld, klass, namn }` | `{ ok }` eller `{ ok:false, fel }` |
 | `POST /tack/hamta` | `{ id }` | `{ guld, fran:[{ namn, klass, guld, hjalte, t }] }` |
 | `POST /bort` | `{ id }` | `{ ok }` – tar bort allt om installationen |
-| `GET /v/<kod>` | | landningssida med «Open Dawnkeep Heroes» → `dawnkeep://v/<kod>` + App Store-länk (id 0000000000) |
+| `GET /v/<kod>` | | landningssida med «Open Dawnkeep Heroes» → `dawnkeep://v/<kod>` + App Store-länk (id 6848601191) |
 | `GET /handelse` | | `{ id, start, end }` – spelets händelse (Frostlyktefesten), t.ex. `{ "id":"lyktfest-2026", "start":"2026-12-20", "end":"2027-01-10" }` |
 | `GET /` | | 200, en rad text |
 
@@ -88,7 +88,7 @@ Titel «Dawnkeep Heroes», texten på mottagarens språk (15 språk, se `TEXT` i
   the Frost Lantern Festival has begun.» / «En ny värld är öppen! Frostfjällen väntar bortom norra passet, och
   Frostlyktefesten har börjat.» En gång per spelare (kolumnen `nv`) till den som inte varit inne på 3 dagar (men inom
   60), 17–20 i mottagarens tid, i samma timvarv som kom tillbaka och inom samma 40 anrop. Går först när App Store
-  (itunes lookup, id 0000000000, kollas högst var 6:e timme) visar version 1.1 eller senare. `NY_VARLD_NU=1` slår på
+  (itunes lookup, id 6848601191, kollas högst var 6:e timme) visar version 1.1 eller senare. `NY_VARLD_NU=1` slår på
   den direkt (bara för prov med `wrangler dev`). `POST /test/nyvarld { nyckel, nu, koder:[…] }` torrkör den.
 - Svarar Apple 410, `BadDeviceToken` eller `Unregistered` tas pushkoden bort.
 

@@ -213,7 +213,7 @@ try {
 
   // ---- landningssidan och CORS ----
   const ls = await fetch(`${URL_}/v/${A.kod}`), html = await ls.text();
-  check(ls.status === 200 && html.includes(`dawnkeep://v/${A.kod}`) && html.includes('Open Dawnkeep Heroes') && html.includes('https://apps.apple.com/app/id0000000000'), 'GET /v/<kod>: landningssida med knappen och App Store-länken');
+  check(ls.status === 200 && html.includes(`dawnkeep://v/${A.kod}`) && html.includes('Open Dawnkeep Heroes') && html.includes('https://apps.apple.com/app/id6848601191'), 'GET /v/<kod>: landningssida med knappen och App Store-länken');
   check((await fetch(`${URL_}/v/abc`)).status === 404, 'GET /v/<trasig kod> → 404');
   const o1 = await fetch(URL_ + '/reg', { method: 'OPTIONS', headers: { origin: 'capacitor://localhost', 'access-control-request-method': 'POST' } });
   check(o1.headers.get('access-control-allow-origin') === 'capacitor://localhost', 'CORS: capacitor://localhost släpps in');

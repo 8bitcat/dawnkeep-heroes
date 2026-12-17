@@ -18,7 +18,7 @@ const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const DISTKEY = path.join(os.homedir(), '.secrets', 'apple-dist-8bitcat.key');
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args.splice(i, 2)[1] : d; };
-const VARIANTER = { dawnkeep: ['io.eightbitcat.dawnkeep', '0000000000'] };
+const VARIANTER = { dawnkeep: ['io.eightbitcat.dawnkeep', '6848601191'] };
 const VAR = opt('variant', 'dawnkeep');
 if (!VARIANTER[VAR]) { console.error(`okänd variant ${VAR}`); process.exit(1); }
 const BUNDLE = opt('bundle', VARIANTER[VAR][0]);
