@@ -5,7 +5,8 @@
 // skada man gör och tar.
 import { SKILLS, BURSTS, MSKILLS, MONSTERS, CLASSES } from './data.js';
 
-export const HERO_MUL = 1.6, FOE_MUL = 1.35, BURST_MAX = 100;
+const T = globalThis.__dkTune || {};
+export const HERO_MUL = T.hm ?? 1.6, FOE_MUL = T.fm ?? 1.35, FOE_HP = T.fh ?? 1, BURST_MAX = 100;
 const ST_TURNS = { poison: 4, barrier: 3, ward: 3, might: 3, haste: 3, taunt: 3, regen: 4, stun: 1 };
 
 // ---------- figurer ----------
@@ -15,8 +16,8 @@ export function heroUnit(h, s) {
 }
 // monster: scale höjer värdena för jaktuppdrag i ett område man kommit längre i
 export function foeUnit(mid, idx, scale = 1) {
-  const m = MONSTERS[mid], k = scale;
-  return { side: 'm', id: 'm' + idx, mid, art: m.art, pal: m.pal, name: m.n, boss: !!m.boss, hp: Math.round(m.hp * k), mhp: Math.round(m.hp * k), mp: 0, mmp: 0,
+  const m = MONSTERS[mid], k = scale, kh = scale * FOE_HP;
+  return { side: 'm', id: 'm' + idx, mid, art: m.art, pal: m.pal, name: m.n, boss: !!m.boss, hp: Math.round(m.hp * kh), mhp: Math.round(m.hp * kh), mp: 0, mmp: 0,
     atk: Math.round(m.atk * Math.sqrt(k)), def: Math.round(m.def * Math.sqrt(k)), mag: Math.round(m.mag * Math.sqrt(k)), mdef: Math.round((m.def + m.mag) / 2 * Math.sqrt(k)), spd: m.spd,
     weak: m.weak || [], res: m.res || [], ai: m.ai, st: {}, ct: 0, charge: null, stolen: false };
 }
@@ -45,7 +46,7 @@ export function nextActor(B) {
   for (const u of all) { const t = (100 - u.ct) / speedOf(u); if (t < bt) { bt = t; best = u; } }
   if (!best) return null;
   for (const u of all) u.ct += speedOf(u) * Math.max(0, bt);
-  best.ct = 100;
+  best.ct = 0;
   return best;
 }
 // de kommande n turerna (för tidslinjen överst), utan att ändra striden
@@ -146,7 +147,7 @@ export function heroAct(B, u, act) {
     for (const t of tg) {
       if (sk.revive && t.hp <= 0) { t.hp = t.mhp; ev.push({ t: 'revive', tgt: t }); }
       if (t.hp <= 0) continue;
-      const amt = sk.pct ? Math.round(t.mhp * sk.pct) : sk.pow >= 99 ? t.mhp : Math.round(sk.pow * u.mag * 1.5 + t.mhp * 0.06);
+      const amt = sk.pct ? Math.round(t.mhp * sk.pct) : sk.pow >= 99 ? t.mhp : Math.round(sk.pow * u.mag * 0.8 + t.mhp * 0.08);
       t.hp = Math.min(t.mhp, t.hp + amt);
       if (sk.cleanse) delete t.st.poison;
       if (sk.pow >= 99) { delete t.st.poison; t.mp = Math.min(t.mmp, t.mp + Math.round(t.mmp * 0.3)); }

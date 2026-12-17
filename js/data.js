@@ -79,6 +79,8 @@ export const CLASSES = {
 export const CLS_ORDER = ['knight', 'cleric', 'mage', 'rogue', 'ranger', 'monk', 'sunlancer'];
 export const START_CLASSES = ['knight', 'cleric', 'mage'];
 export const MAX_LVL = 30;
+// guld som en strid ungefär ska ge på nivå l (monstrens guld och belöningarna är räknade ur den, se tools/simprov.mjs)
+export const goldT = (l) => Math.round(22 * Math.pow(1.175, l));
 
 // ---------- utrustning ----------
 // Sex nivåer. Föremålets id = typ + nivå, t.ex. 'sword3'. Namnet = nivåns namn + typens namn.
@@ -135,30 +137,30 @@ export const MSKILLS = {
 };
 export const MONSTERS = {
   // Gröndalen
-  glob: { n: ['Dewglob', 'Daggklump'], art: 'glob', pal: 0, hp: 34, atk: 8, def: 2, mag: 4, spd: 6, xp: 6, gold: 4, weak: ['fire'], ai: [['hit', 1]] },
-  goblin: { n: ['Thornling', 'Törnling'], art: 'goblin', pal: 0, hp: 48, atk: 11, def: 4, mag: 4, spd: 9, xp: 9, gold: 7, ai: [['hit', 1]] },
-  wolf: { n: ['Greyfang', 'Gråtand'], art: 'wolf', pal: 0, hp: 52, atk: 12, def: 4, mag: 3, spd: 13, xp: 10, gold: 6, weak: ['fire'], ai: [['hit', 3], ['bite', 2], ['howl', 1]] },
-  boar: { n: ['Old Tusk', 'Gamle Bete'], art: 'boar', pal: 0, hp: 460, atk: 19, def: 8, mag: 6, spd: 8, xp: 90, gold: 120, boss: true, weak: ['frost'], ai: [['hit', 3], ['charge', 2], ['stomp', 2], ['howl', 1]] },
+  glob: { n: ['Dewglob', 'Daggklump'], art: 'glob', pal: 0, hp: 119, atk: 18, def: 2, mag: 9, spd: 6, xp: 10, gold: 9, weak: ['fire'], ai: [['hit', 1]] },
+  goblin: { n: ['Thornling', 'Törnling'], art: 'goblin', pal: 0, hp: 168, atk: 25, def: 4, mag: 9, spd: 9, xp: 12, gold: 7, ai: [['hit', 1]] },
+  wolf: { n: ['Greyfang', 'Gråtand'], art: 'wolf', pal: 0, hp: 182, atk: 28, def: 4, mag: 7, spd: 13, xp: 14, gold: 8, weak: ['fire'], ai: [['hit', 3], ['bite', 2], ['howl', 1]] },
+  boar: { n: ['Old Tusk', 'Gamle Bete'], art: 'boar', pal: 0, hp: 1380, atk: 44, def: 8, mag: 14, spd: 8, xp: 287, gold: 102, boss: true, weak: ['frost'], ai: [['hit', 3], ['charge', 2], ['stomp', 2], ['howl', 1]] },
   // Törnskogen
-  shroom: { n: ['Sporecap', 'Sporhatt'], art: 'shroom', pal: 0, hp: 96, atk: 15, def: 8, mag: 14, spd: 7, xp: 18, gold: 12, weak: ['fire'], ai: [['hit', 2], ['spores', 1]] },
-  bat: { n: ['Duskbat', 'Skymningsfladdermus'], art: 'bat', pal: 0, hp: 74, atk: 16, def: 6, mag: 12, spd: 17, xp: 17, gold: 11, weak: ['spark'], ai: [['hit', 2], ['drain', 1]] },
-  mossglob: { n: ['Mossglob', 'Mossklump'], art: 'glob', pal: 1, hp: 120, atk: 17, def: 9, mag: 10, spd: 7, xp: 19, gold: 13, weak: ['fire'], res: ['frost'], ai: [['hit', 1]] },
-  treant: { n: ['Elder Thornback', 'Äldste Törnrygg'], art: 'treant', pal: 0, hp: 1250, atk: 29, def: 15, mag: 18, spd: 7, xp: 260, gold: 340, boss: true, weak: ['fire'], res: ['frost'], ai: [['hit', 3], ['vines', 2], ['root', 1], ['regrow', 1]] },
+  shroom: { n: ['Sporecap', 'Sporhatt'], art: 'shroom', pal: 0, hp: 182, atk: 45, def: 8, mag: 42, spd: 7, xp: 56, gold: 18, weak: ['fire'], ai: [['hit', 2], ['spores', 1]] },
+  bat: { n: ['Duskbat', 'Skymningsfladdermus'], art: 'bat', pal: 0, hp: 141, atk: 48, def: 6, mag: 36, spd: 17, xp: 56, gold: 18, weak: ['spark'], ai: [['hit', 2], ['drain', 1]] },
+  mossglob: { n: ['Mossglob', 'Mossklump'], art: 'glob', pal: 1, hp: 228, atk: 51, def: 9, mag: 30, spd: 7, xp: 59, gold: 18, weak: ['fire'], res: ['frost'], ai: [['hit', 1]] },
+  treant: { n: ['Elder Thornback', 'Äldste Törnrygg'], art: 'treant', pal: 0, hp: 2500, atk: 91, def: 15, mag: 57, spd: 7, xp: 862, gold: 268, boss: true, weak: ['fire'], res: ['frost'], ai: [['hit', 3], ['vines', 2], ['root', 1], ['regrow', 1]] },
   // Den sjunkna kryptan
-  skeleton: { n: ['Bonewalker', 'Bengångare'], art: 'skeleton', pal: 0, hp: 170, atk: 27, def: 15, mag: 8, spd: 10, xp: 32, gold: 20, weak: ['light'], ai: [['hit', 1]] },
-  wraith: { n: ['Hollow Wraith', 'Tomhetsande'], art: 'wraith', pal: 0, hp: 150, atk: 18, def: 22, mag: 26, spd: 12, xp: 34, gold: 22, weak: ['light', 'fire'], res: ['frost'], ai: [['hit', 1], ['icebolt', 2]] },
-  gloomglob: { n: ['Gloomglob', 'Dysterklump'], art: 'glob', pal: 2, hp: 200, atk: 25, def: 12, mag: 18, spd: 8, xp: 30, gold: 19, weak: ['light'], ai: [['hit', 2], ['drain', 1]] },
-  warden: { n: ['Bone Warden', 'Benväktaren'], art: 'warden', pal: 0, hp: 2700, atk: 40, def: 20, mag: 30, spd: 9, xp: 620, gold: 800, boss: true, weak: ['light'], res: ['dark'], ai: [['hit', 3], ['bonecleave', 2], ['curse', 2]] },
+  skeleton: { n: ['Bonewalker', 'Bengångare'], art: 'skeleton', pal: 0, hp: 289, atk: 86, def: 15, mag: 26, spd: 10, xp: 135, gold: 48, weak: ['light'], ai: [['hit', 1]] },
+  wraith: { n: ['Hollow Wraith', 'Tomhetsande'], art: 'wraith', pal: 0, hp: 255, atk: 58, def: 22, mag: 83, spd: 12, xp: 139, gold: 50, weak: ['light', 'fire'], res: ['frost'], ai: [['hit', 1], ['icebolt', 2]] },
+  gloomglob: { n: ['Gloomglob', 'Dysterklump'], art: 'glob', pal: 2, hp: 340, atk: 80, def: 12, mag: 58, spd: 8, xp: 136, gold: 48, weak: ['light'], ai: [['hit', 2], ['drain', 1]] },
+  warden: { n: ['Bone Warden', 'Benväktaren'], art: 'warden', pal: 0, hp: 5400, atk: 141, def: 20, mag: 106, spd: 9, xp: 1635, gold: 704, boss: true, weak: ['light'], res: ['dark'], ai: [['hit', 3], ['bonecleave', 2], ['curse', 2]] },
   // Glödtopparna
-  salamander: { n: ['Cinderkin', 'Glödödla'], art: 'salamander', pal: 0, hp: 280, atk: 35, def: 18, mag: 30, spd: 12, xp: 52, gold: 32, weak: ['frost'], res: ['fire'], ai: [['hit', 2], ['firebreath', 1]] },
-  golem: { n: ['Basalt Golem', 'Basaltgolem'], art: 'golem', pal: 0, hp: 460, atk: 42, def: 34, mag: 10, spd: 5, xp: 62, gold: 40, weak: ['spark'], res: ['fire'], ai: [['hit', 2], ['slam', 1]] },
-  imp: { n: ['Ember Imp', 'Glödimp'], art: 'imp', pal: 0, hp: 210, atk: 26, def: 14, mag: 38, spd: 18, xp: 50, gold: 34, weak: ['frost'], res: ['fire'], ai: [['hit', 1], ['fireball', 2]] },
-  wyvern: { n: ['Cinder Wyvern', 'Glödwyvern'], art: 'wyvern', pal: 0, hp: 4800, atk: 52, def: 26, mag: 44, spd: 13, xp: 1300, gold: 1700, boss: true, weak: ['frost'], res: ['fire'], ai: [['hit', 2], ['firebreath', 2], ['tail', 2], ['dive', 1]] },
+  salamander: { n: ['Cinderkin', 'Glödödla'], art: 'salamander', pal: 0, hp: 504, atk: 116, def: 18, mag: 99, spd: 12, xp: 233, gold: 124, weak: ['frost'], res: ['fire'], ai: [['hit', 2], ['firebreath', 1]] },
+  golem: { n: ['Basalt Golem', 'Basaltgolem'], art: 'golem', pal: 0, hp: 828, atk: 139, def: 34, mag: 33, spd: 5, xp: 235, gold: 128, weak: ['spark'], res: ['fire'], ai: [['hit', 2], ['slam', 1]] },
+  imp: { n: ['Ember Imp', 'Glödimp'], art: 'imp', pal: 0, hp: 378, atk: 86, def: 14, mag: 125, spd: 18, xp: 220, gold: 120, weak: ['frost'], res: ['fire'], ai: [['hit', 1], ['fireball', 2]] },
+  wyvern: { n: ['Cinder Wyvern', 'Glödwyvern'], art: 'wyvern', pal: 0, hp: 6720, atk: 197, def: 26, mag: 167, spd: 13, xp: 2615, gold: 1866, boss: true, weak: ['frost'], res: ['fire'], ai: [['hit', 2], ['firebreath', 2], ['tail', 2], ['dive', 1]] },
   // Skymningstornet
-  duskknight: { n: ['Dusk Knight', 'Skymningsriddare'], art: 'duskknight', pal: 0, hp: 560, atk: 54, def: 36, mag: 20, spd: 11, xp: 90, gold: 55, weak: ['light'], res: ['dark'], ai: [['hit', 2], ['shadowblade', 1]] },
-  gloomwolf: { n: ['Gloomfang', 'Dystertand'], art: 'wolf', pal: 1, hp: 440, atk: 50, def: 22, mag: 12, spd: 20, xp: 80, gold: 48, weak: ['light', 'fire'], ai: [['hit', 2], ['bite', 2], ['howl', 1]] },
-  shade: { n: ['Dusk Shade', 'Skymningsskugga'], art: 'wraith', pal: 1, hp: 380, atk: 30, def: 30, mag: 50, spd: 15, xp: 84, gold: 50, weak: ['light'], res: ['dark', 'frost'], ai: [['hit', 1], ['darkwave', 1], ['drain', 1]] },
-  dusking: { n: ['The Dusk King', 'Skymningskungen'], art: 'dusking', pal: 0, hp: 9200, atk: 62, def: 32, mag: 58, spd: 12, xp: 3000, gold: 4000, boss: true, weak: ['light'], res: ['dark'], ai: [['hit', 2], ['darkwave', 2], ['shadowblade', 2], ['gather', 1], ['drain', 1]] },
+  duskknight: { n: ['Dusk Knight', 'Skymningsriddare'], art: 'duskknight', pal: 0, hp: 1008, atk: 184, def: 36, mag: 68, spd: 11, xp: 338, gold: 322, weak: ['light'], res: ['dark'], ai: [['hit', 2], ['shadowblade', 1]] },
+  gloomwolf: { n: ['Gloomfang', 'Dystertand'], art: 'wolf', pal: 1, hp: 792, atk: 170, def: 22, mag: 41, spd: 20, xp: 349, gold: 318, weak: ['light', 'fire'], ai: [['hit', 2], ['bite', 2], ['howl', 1]] },
+  shade: { n: ['Dusk Shade', 'Skymningsskugga'], art: 'wraith', pal: 1, hp: 684, atk: 102, def: 30, mag: 170, spd: 15, xp: 350, gold: 336, weak: ['light'], res: ['dark', 'frost'], ai: [['hit', 1], ['darkwave', 1], ['drain', 1]] },
+  dusking: { n: ['The Dusk King', 'Skymningskungen'], art: 'dusking', pal: 0, hp: 11960, atk: 221, def: 32, mag: 207, spd: 12, xp: 3745, gold: 4896, boss: true, weak: ['light'], res: ['dark'], ai: [['hit', 2], ['darkwave', 2], ['shadowblade', 2], ['gather', 1], ['drain', 1]] },
 };
 
 // ---------- områden och berättelseuppdrag ----------
@@ -166,43 +168,43 @@ export const MONSTERS = {
 export const REGIONS = [
   { id: 'greenvale', name: ['Greenvale Meadows', 'Gröndalsängarna'], bg: 'meadow', lvl: 1, quests: [
     { n: ['Slime in the Well', 'Slem i brunnen'], lvl: 1, waves: [['glob', 'glob']], par: 6 },
-    { n: ['Thornlings at the Mill', 'Törnlingar vid kvarnen'], lvl: 2, waves: [['glob', 'goblin'], ['goblin', 'goblin']], par: 10 },
-    { n: ['Howls at Dusk', 'Ylanden i skymningen'], lvl: 3, waves: [['wolf', 'glob'], ['wolf', 'wolf']], par: 11 },
-    { n: ['The Goblin Camp', 'Törnlingarnas läger'], lvl: 4, waves: [['goblin', 'goblin', 'glob'], ['wolf', 'goblin', 'goblin']], par: 13 },
-    { n: ['Tracks of a Giant', 'Spår efter en jätte'], lvl: 5, waves: [['wolf', 'wolf', 'goblin'], ['glob', 'wolf', 'goblin', 'glob']], par: 14 },
-    { n: ['Old Tusk', 'Gamle Bete'], lvl: 6, waves: [['goblin', 'goblin'], ['boar']], par: 16, boss: true, hero: 'rogue' },
+    { n: ['Thornlings at the Mill', 'Törnlingar vid kvarnen'], lvl: 2, waves: [['glob', 'goblin'], ['goblin', 'goblin']], par: 19 },
+    { n: ['Howls at Dusk', 'Ylanden i skymningen'], lvl: 3, waves: [['wolf', 'glob'], ['wolf', 'wolf']], par: 13 },
+    { n: ['The Goblin Camp', 'Törnlingarnas läger'], lvl: 4, waves: [['goblin', 'goblin', 'glob'], ['wolf', 'goblin', 'goblin']], par: 21 },
+    { n: ['Tracks of a Giant', 'Spår efter en jätte'], lvl: 5, waves: [['wolf', 'wolf', 'goblin'], ['glob', 'wolf', 'goblin', 'glob']], par: 20 },
+    { n: ['Old Tusk', 'Gamle Bete'], lvl: 6, waves: [['goblin', 'goblin'], ['boar']], par: 20, boss: true, hero: 'rogue' },
   ] },
   { id: 'thornwood', name: ['Thornwood', 'Törnskogen'], bg: 'forest', lvl: 7, quests: [
-    { n: ['Spores on the Path', 'Sporer på stigen'], lvl: 7, waves: [['shroom', 'shroom'], ['mossglob', 'shroom']], par: 11 },
-    { n: ['Wings in the Dark', 'Vingar i mörkret'], lvl: 8, waves: [['bat', 'bat'], ['bat', 'shroom', 'bat']], par: 12 },
-    { n: ['The Mossy Hollow', 'Mosshålan'], lvl: 9, waves: [['mossglob', 'mossglob'], ['shroom', 'mossglob', 'bat']], par: 13 },
-    { n: ['Lost Woodcutters', 'Vilsna vedhuggare'], lvl: 10, waves: [['bat', 'shroom', 'bat'], ['mossglob', 'mossglob', 'shroom']], par: 14 },
-    { n: ['Heart of the Wood', 'Skogens hjärta'], lvl: 11, waves: [['shroom', 'bat', 'shroom'], ['bat', 'mossglob', 'bat', 'shroom']], par: 15 },
-    { n: ['Elder Thornback', 'Äldste Törnrygg'], lvl: 12, waves: [['shroom', 'mossglob'], ['treant']], par: 18, boss: true, hero: 'ranger' },
+    { n: ['Spores on the Path', 'Sporer på stigen'], lvl: 7, waves: [['shroom', 'shroom'], ['mossglob', 'shroom']], par: 17 },
+    { n: ['Wings in the Dark', 'Vingar i mörkret'], lvl: 8, waves: [['bat', 'bat'], ['bat', 'shroom', 'bat']], par: 15 },
+    { n: ['The Mossy Hollow', 'Mosshålan'], lvl: 9, waves: [['mossglob', 'mossglob'], ['shroom', 'mossglob', 'bat']], par: 18 },
+    { n: ['Lost Woodcutters', 'Vilsna vedhuggare'], lvl: 10, waves: [['bat', 'shroom', 'bat'], ['mossglob', 'mossglob', 'shroom']], par: 18 },
+    { n: ['Heart of the Wood', 'Skogens hjärta'], lvl: 11, waves: [['shroom', 'bat', 'shroom'], ['bat', 'mossglob', 'bat', 'shroom']], par: 19 },
+    { n: ['Elder Thornback', 'Äldste Törnrygg'], lvl: 12, waves: [['shroom', 'mossglob'], ['treant']], par: 26, boss: true, hero: 'ranger' },
   ] },
   { id: 'crypt', name: ['The Sunken Crypt', 'Den sjunkna kryptan'], bg: 'crypt', lvl: 13, quests: [
-    { n: ['Rattling Bones', 'Skramlande ben'], lvl: 13, waves: [['skeleton', 'skeleton'], ['skeleton', 'gloomglob']], par: 12 },
+    { n: ['Rattling Bones', 'Skramlande ben'], lvl: 13, waves: [['skeleton', 'skeleton'], ['skeleton', 'gloomglob']], par: 16 },
     { n: ['Cold Whispers', 'Kalla viskningar'], lvl: 14, waves: [['wraith', 'skeleton'], ['wraith', 'wraith']], par: 13 },
-    { n: ['The Flooded Hall', 'Den översvämmade salen'], lvl: 15, waves: [['gloomglob', 'gloomglob'], ['skeleton', 'wraith', 'gloomglob']], par: 14 },
-    { n: ['Tomb of the Nameless', 'De namnlösas grav'], lvl: 16, waves: [['skeleton', 'skeleton', 'wraith'], ['wraith', 'gloomglob', 'skeleton']], par: 15 },
-    { n: ['The Bone Gate', 'Benporten'], lvl: 17, waves: [['wraith', 'skeleton', 'wraith'], ['skeleton', 'gloomglob', 'skeleton', 'wraith']], par: 16 },
-    { n: ['Bone Warden', 'Benväktaren'], lvl: 18, waves: [['skeleton', 'wraith'], ['warden']], par: 19, boss: true, hero: 'monk' },
+    { n: ['The Flooded Hall', 'Den översvämmade salen'], lvl: 15, waves: [['gloomglob', 'gloomglob'], ['skeleton', 'wraith', 'gloomglob']], par: 12 },
+    { n: ['Tomb of the Nameless', 'De namnlösas grav'], lvl: 16, waves: [['skeleton', 'skeleton', 'wraith'], ['wraith', 'gloomglob', 'skeleton']], par: 12 },
+    { n: ['The Bone Gate', 'Benporten'], lvl: 17, waves: [['wraith', 'skeleton', 'wraith'], ['skeleton', 'gloomglob', 'skeleton', 'wraith']], par: 11 },
+    { n: ['Bone Warden', 'Benväktaren'], lvl: 18, waves: [['skeleton', 'wraith'], ['warden']], par: 31, boss: true, hero: 'monk' },
   ] },
   { id: 'ember', name: ['Ember Peaks', 'Glödtopparna'], bg: 'volcano', lvl: 19, quests: [
     { n: ['Ash on the Wind', 'Aska i vinden'], lvl: 19, waves: [['salamander', 'imp'], ['salamander', 'salamander']], par: 12 },
-    { n: ['Stone That Walks', 'Sten som går'], lvl: 20, waves: [['golem', 'imp'], ['golem', 'salamander']], par: 14 },
-    { n: ['The Lava Bridge', 'Lavabron'], lvl: 21, waves: [['imp', 'imp', 'salamander'], ['golem', 'imp', 'imp']], par: 15 },
+    { n: ['Stone That Walks', 'Sten som går'], lvl: 20, waves: [['golem', 'imp'], ['golem', 'salamander']], par: 15 },
+    { n: ['The Lava Bridge', 'Lavabron'], lvl: 21, waves: [['imp', 'imp', 'salamander'], ['golem', 'imp', 'imp']], par: 13 },
     { n: ['Forge of the Old Kings', 'De gamla kungarnas smedja'], lvl: 22, waves: [['salamander', 'golem', 'imp'], ['golem', 'golem', 'salamander']], par: 16 },
-    { n: ['The Burning Nest', 'Det brinnande boet'], lvl: 23, waves: [['imp', 'salamander', 'imp'], ['salamander', 'golem', 'imp', 'salamander']], par: 17 },
-    { n: ['Cinder Wyvern', 'Glödwyvern'], lvl: 24, waves: [['salamander', 'imp'], ['wyvern']], par: 20, boss: true },
+    { n: ['The Burning Nest', 'Det brinnande boet'], lvl: 23, waves: [['imp', 'salamander', 'imp'], ['salamander', 'golem', 'imp', 'salamander']], par: 13 },
+    { n: ['Cinder Wyvern', 'Glödwyvern'], lvl: 24, waves: [['salamander', 'imp'], ['wyvern']], par: 30, boss: true },
   ] },
   { id: 'duskspire', name: ['Duskspire', 'Skymningstornet'], bg: 'dusk', lvl: 25, quests: [
     { n: ['The Grey Stair', 'Den grå trappan'], lvl: 25, waves: [['duskknight', 'gloomwolf'], ['gloomwolf', 'gloomwolf']], par: 13 },
-    { n: ['Shades of Evening', 'Kvällens skuggor'], lvl: 26, waves: [['shade', 'duskknight'], ['shade', 'shade']], par: 14 },
-    { n: ['The Hall of Echoes', 'Ekonas sal'], lvl: 27, waves: [['gloomwolf', 'shade', 'gloomwolf'], ['duskknight', 'duskknight']], par: 15 },
-    { n: ['The Last Watch', 'Den sista vakten'], lvl: 28, waves: [['duskknight', 'shade', 'duskknight'], ['gloomwolf', 'shade', 'gloomwolf', 'duskknight']], par: 17 },
-    { n: ['Where Light Ends', 'Där ljuset tar slut'], lvl: 29, waves: [['shade', 'duskknight', 'shade'], ['duskknight', 'gloomwolf', 'shade', 'gloomwolf']], par: 18 },
-    { n: ['The Dusk King', 'Skymningskungen'], lvl: 30, waves: [['duskknight', 'shade'], ['dusking']], par: 24, boss: true, hero: 'sunlancer' },
+    { n: ['Shades of Evening', 'Kvällens skuggor'], lvl: 26, waves: [['shade', 'duskknight'], ['shade', 'shade']], par: 12 },
+    { n: ['The Hall of Echoes', 'Ekonas sal'], lvl: 27, waves: [['gloomwolf', 'shade', 'gloomwolf'], ['duskknight', 'duskknight']], par: 13 },
+    { n: ['The Last Watch', 'Den sista vakten'], lvl: 28, waves: [['duskknight', 'shade', 'duskknight'], ['gloomwolf', 'shade', 'gloomwolf', 'duskknight']], par: 16 },
+    { n: ['Where Light Ends', 'Där ljuset tar slut'], lvl: 29, waves: [['shade', 'duskknight', 'shade'], ['duskknight', 'gloomwolf', 'shade', 'gloomwolf']], par: 14 },
+    { n: ['The Dusk King', 'Skymningskungen'], lvl: 30, waves: [['duskknight', 'shade'], ['dusking']], par: 35, boss: true, hero: 'sunlancer' },
   ] },
 ];
 // jaktuppdragen på tavlan: monster per område (de vanliga)

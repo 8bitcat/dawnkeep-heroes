@@ -3,7 +3,7 @@
 // borgens byggnader (skattkammaren, smedjan, kapellet, övningsgården), jaktuppdragen, sviten, dagens gåva och uppgifter.
 import {
   CLASSES, START_CLASSES, MAX_LVL, REGIONS, BUILDINGS, GIFTS, DAILY, DAILY_GOLD, DAILY_BONUS, NICK_A, NICK_B,
-  itemInfo, W_ATK, A_DEF, CHARMS, ITEM_PRICE, WEAPONS, ARMORS, BOUNTY_POOL, MONSTERS, CLIENTS,
+  itemInfo, goldT, W_ATK, A_DEF, CHARMS, ITEM_PRICE, WEAPONS, ARMORS, BOUNTY_POOL, MONSTERS, CLIENTS,
 } from './data.js';
 
 const KEY = 'dawnkeep.save', KOP_KEY = 'dawnkeep.kop';
@@ -184,7 +184,7 @@ export function refreshBoard() {
     const nw = 2, base = REGIONS[r].quests[Math.min(REGIONS[r].quests.length - 2, Math.max(0, questsDone(r) - 1))];
     for (let w = 0; w < nw; w++) { const cnt = 2 + Math.floor(R() * 2) + (w === 1 ? 1 : 0); const wave = []; for (let i = 0; i < Math.min(4, cnt); i++) wave.push(pool[Math.floor(R() * pool.length)]); waves.push(wave); }
     const main = waves[1][0];
-    const gold = Math.round((40 + base.lvl * 22) * (1 + R() * 0.3));
+    const gold = Math.round(goldT(base.lvl) * 0.8 * (1 + R() * 0.3));
     list.push({ kind: 'bounty', id: d + ':' + k, r, n: null, main, client: Math.floor(R() * CLIENTS.length), lvl: base.lvl, waves, par: 12, gold, done: false });
   }
   S.board = { day: d, list };
@@ -242,7 +242,7 @@ export function winRewards(res) {
   if (q.kind === 'story') {
     const before = starsOf(q.r, q.i); out.starsBefore = before;
     out.first = before === 0;
-    if (out.first) { gold += 30 + q.lvl * 25; xp += 10 + q.lvl * 8; }
+    if (out.first) { gold += Math.round(goldT(q.lvl) * 1.5); xp += Math.round(xpNeed(q.lvl) * 0.35); }
     if (res.stars > before) S.prog[q.r][q.i] = res.stars;
     if (q.boss && out.first) { S.stats.bosses++; if (q.hero && !heroOfClass(q.hero)) out.newHero = addHero(q.hero, Math.max(1, topLevel() - 1)).id; }
   }
