@@ -1,8 +1,20 @@
 // Bakgrunderna i Dawnkeep Heroes, i vektor: borggården i gryningsljus (första sidan) och en stridsmiljö per område
 // (ängen, törnskogen, kryptan, glödtopparna, skymningstornet). Ritas en gång per storlek och sparas.
-import { shape, flat, stick, line, glint, sparkle, poly, oval, box, tone, sprite, drawSprite } from './vec.js';
+import { shape, flat, stick, line, glint, sparkle, poly, oval, box, tone, sprite, drawSprite, STIL } from './vec.js';
 import { vgrad } from './gfx.js';
 
+// himmel och mark: en mjuk övergång, eller i polystilen ett nät av oregelbundna trianglar i övergångens färger
+const hexA = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+function gradAt(stops, t) { const k = Math.max(0, Math.min(1, t)) * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(k)), f = k - i, a = hexA(stops[i]), b = hexA(stops[i + 1]); return a.map((v, j) => v + (b[j] - v) * f); }
+function fillGrad(c, x, y, w, h, y0, y1, stops) {
+  if (!STIL.poly) { c.fillStyle = vgrad(c, y0, y1, stops); c.fillRect(x, y, w, h); return; }
+  const cs = 16, nx = Math.ceil(w / cs) + 1, ny = Math.ceil(h / cs) + 1, rnd = (i, j, k) => ((Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453) % 1 + 1) % 1;
+  const P = (i, j) => [x + i * cs + (i > 0 && i < nx ? (rnd(i, j, 1) - 0.5) * cs * 0.7 : 0), y + j * cs + (j > 0 && j < ny ? (rnd(i, j, 2) - 0.5) * cs * 0.7 : 0)];
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+  const tri = (a, b, d, k) => { const cy = (a[1] + b[1] + d[1]) / 3, col = gradAt(stops, (cy - y0) / (y1 - y0)), j = 1 + (rnd(a[0], cy, k) - 0.5) * 0.09; const st = `rgb(${col.map((v) => Math.round(Math.min(255, v * j))).join(',')})`; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(d[0], d[1]); c.closePath(); c.fillStyle = st; c.strokeStyle = st; c.lineWidth = 0.4; c.fill(); c.stroke(); };
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = P(i, j), b = P(i + 1, j), d = P(i, j + 1), e = P(i + 1, j + 1); if ((i + j) % 2) { tri(a, b, e, 1); tri(a, e, d, 2); } else { tri(a, b, d, 1); tri(b, e, d, 2); } }
+  c.restore();
+}
 const hills = (c, w, y, amp, col, seed, n = 5) => { const pts = [[-4, y + 40]]; for (let i = 0; i <= n; i++) pts.push([i * w / n, y - amp * (0.5 + 0.5 * Math.sin(seed + i * 1.7))]); pts.push([w + 4, y + 40]); shape(c, poly(pts), col, { line: 0.9, sd: 0, hl: 1.2 }); };
 const cloud = (c, x, y, s, col = '#fff2ec', a = 0.85) => { c.save(); c.globalAlpha = a; for (const [dx, dy, r] of [[0, 0, 6], [7, -3, 7], [15, 0, 5.5], [8, 2, 6]]) flat(c, oval(x + dx * s, y + dy * s, r * s, r * s * 0.8), col); c.restore(); };
 const tree = (c, x, y, s, L, B) => { stick(c, [[x, y], [x, y - 8 * s]], [B[0], B[1]], 2.2 * s); shape(c, oval(x, y - 13 * s, 7 * s, 8 * s), L, { line: 0.8, sd: 2 * s }); };
@@ -11,49 +23,49 @@ const pine = (c, x, y, s, L) => { for (let k = 0; k < 3; k++) shape(c, poly([[x 
 // ---------------------------------------------------------------- stridsmiljöer
 const BATTLE = {
   meadow(c, w, h) {
-    c.fillStyle = vgrad(c, 0, h * 0.62, ['#7fb4f0', '#c4dcf8', '#ffe6d0']); c.fillRect(0, 0, w, h);
+    fillGrad(c, 0, 0, w, h, 0, h * 0.62, ['#7fb4f0', '#c4dcf8', '#ffe6d0']);
     flat(c, oval(w * 0.78, h * 0.18, 14, 14), '#fff6c8', 0.9); flat(c, oval(w * 0.78, h * 0.18, 22, 22), '#fff6c8', 0.25);
     cloud(c, w * 0.1, h * 0.14, 1.2); cloud(c, w * 0.52, h * 0.24, 0.9);
     hills(c, w, h * 0.5, 16, ['#c8e8a8', '#9ccc80', '#78a864'], 1);
     hills(c, w, h * 0.58, 10, ['#b8e080', '#86c050', '#5e9a40'], 3.4, 4);
     for (const [x, s] of [[0.08, 1], [0.9, 1.2], [0.7, 0.7]]) tree(c, w * x, h * 0.58, s, ['#a8dc70', '#5ea43e', '#3a7a30'], ['#a87a4a', '#76502e']);
-    c.fillStyle = vgrad(c, h * 0.6, h, ['#92cc5a', '#6aa844', '#4e8a38']); c.fillRect(0, h * 0.6, w, h * 0.4);
+    fillGrad(c, 0, h * 0.6, w, h * 0.4, h * 0.6, h, ['#92cc5a', '#6aa844', '#4e8a38']);
     for (let i = 0; i < 26; i++) { const x = (i * 53) % w, y = h * 0.64 + ((i * 37) % 100) / 100 * h * 0.34; line(c, [[x, y], [x - 1, y - 3]], '#4e8a38', 0.8); line(c, [[x + 1.5, y], [x + 2.5, y - 2.6]], '#4e8a38', 0.8); if (i % 4 === 0) flat(c, oval(x + 4, y - 1, 1.2, 1.2), i % 8 ? '#fff6b0' : '#ffb4c0'); }
   },
   forest(c, w, h) {
-    c.fillStyle = vgrad(c, 0, h * 0.6, ['#4e7a6a', '#8ab49a', '#d8e8c0']); c.fillRect(0, 0, w, h);
+    fillGrad(c, 0, 0, w, h, 0, h * 0.6, ['#4e7a6a', '#8ab49a', '#d8e8c0']);
     for (let i = 0; i < 9; i++) pine(c, (i + 0.3) * w / 8, h * 0.52, 1.3 + (i % 3) * 0.25, ['#6a9a6a', '#46704c', '#2e5038']);
     for (let i = 0; i < 6; i++) { const x = (i * 0.19 + 0.05) * w; stick(c, [[x, h * 0.66], [x, 0]], ['#8a6a4a', '#5a4030'], 8); }
     c.save(); c.globalAlpha = 0.25; c.fillStyle = '#fffbe0'; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(w * (0.2 + i * 0.22), 0); c.lineTo(w * (0.3 + i * 0.22), 0); c.lineTo(w * (0.22 + i * 0.22) + 30, h * 0.7); c.lineTo(w * (0.12 + i * 0.22) + 30, h * 0.7); c.fill(); } c.restore();
-    c.fillStyle = vgrad(c, h * 0.62, h, ['#6a9a4a', '#4e7a3a', '#365a2c']); c.fillRect(0, h * 0.62, w, h * 0.38);
+    fillGrad(c, 0, h * 0.62, w, h * 0.38, h * 0.62, h, ['#6a9a4a', '#4e7a3a', '#365a2c']);
     for (let i = 0; i < 12; i++) { const x = (i * 71) % w, y = h * 0.68 + ((i * 29) % 100) / 100 * h * 0.28; shape(c, oval(x, y, 4, 2.4), ['#c4ec80', '#78b448', '#457a30'], { line: 0.6 }); if (i % 3 === 0) { stick(c, [[x + 6, y], [x + 6, y - 4]], ['#fffaf0', '#f0e2c8'], 1.4); shape(c, oval(x + 6, y - 5, 3, 2), ['#ffb4a0', '#ec5a4a', '#a8303a'], { line: 0.5 }); } }
   },
   crypt(c, w, h) {
-    c.fillStyle = vgrad(c, 0, h, ['#2a2848', '#3e3a5e', '#24203a']); c.fillRect(0, 0, w, h);
+    fillGrad(c, 0, 0, w, h, 0, h, ['#2a2848', '#3e3a5e', '#24203a']);
     for (let x = 0; x < w; x += 40) { shape(c, poly([[x + 4, h * 0.66], [x + 4, h * 0.2], [x + 20, h * 0.08], [x + 36, h * 0.2], [x + 36, h * 0.66]], true), ['#6a6688', '#4e4a6c', '#36324e'], { line: 0.9, sd: 3 }); flat(c, poly([[x + 10, h * 0.6], [x + 10, h * 0.26], [x + 20, h * 0.17], [x + 30, h * 0.26], [x + 30, h * 0.6]], true), '#1a1830'); }
     for (const x of [0.15, 0.55, 0.92]) { flat(c, oval(w * x, h * 0.36, 9, 11), '#ffd080', 0.18); stick(c, [[w * x, h * 0.42], [w * x, h * 0.38]], ['#c89a6a', '#76502e'], 1.6); shape(c, poly([[w * x - 2, h * 0.38], [w * x, h * 0.31], [w * x + 2, h * 0.38]]), ['#fff6b0', '#ffb040', '#e85a2c'], { line: 0.5 }); }
-    c.fillStyle = vgrad(c, h * 0.64, h, ['#5a5674', '#433f5c', '#2e2a44']); c.fillRect(0, h * 0.64, w, h * 0.36);
+    fillGrad(c, 0, h * 0.64, w, h * 0.36, h * 0.64, h, ['#5a5674', '#433f5c', '#2e2a44']);
     for (let y = h * 0.68; y < h; y += 12) for (let x = ((y / 12) % 2) * 14; x < w; x += 28) { c.strokeStyle = '#2e2a44'; c.lineWidth = 0.8; c.strokeRect(x, y, 28, 12); }
     c.save(); c.globalAlpha = 0.18; flat(c, box(0, h * 0.8, w, h * 0.2, 0), '#a8d0f0'); c.restore();
   },
   volcano(c, w, h) {
-    c.fillStyle = vgrad(c, 0, h * 0.62, ['#4a2438', '#a04a40', '#f0a060']); c.fillRect(0, 0, w, h);
+    fillGrad(c, 0, 0, w, h, 0, h * 0.62, ['#4a2438', '#a04a40', '#f0a060']);
     shape(c, poly([[w * 0.2, h * 0.6], [w * 0.42, h * 0.16], [w * 0.52, h * 0.15], [w * 0.8, h * 0.6]]), ['#8a5a5a', '#5a3a40', '#3a2430'], { line: 1, hl: 2 });
     flat(c, poly([[w * 0.43, h * 0.16], [w * 0.47, h * 0.3], [w * 0.5, h * 0.2], [w * 0.52, h * 0.15]]), '#ffb040');
     for (let i = 0; i < 5; i++) flat(c, oval(w * (0.42 + i * 0.03), h * (0.1 - i * 0.02), 6 + i * 2, 4 + i), '#6a4a50', 0.5);
     hills(c, w, h * 0.6, 8, ['#7a5a58', '#56403e', '#3a2a2c'], 2, 4);
-    c.fillStyle = vgrad(c, h * 0.62, h, ['#5e4440', '#46322e', '#2e2020']); c.fillRect(0, h * 0.62, w, h * 0.38);
+    fillGrad(c, 0, h * 0.62, w, h * 0.38, h * 0.62, h, ['#5e4440', '#46322e', '#2e2020']);
     for (const [x, y, l] of [[0.1, 0.8, 30], [0.6, 0.92, 44], [0.35, 0.72, 20]]) { line(c, [[w * x, h * y], [w * x + l * 0.5, h * y - 2], [w * x + l, h * y + 1]], '#e85a2c', 2.6); line(c, [[w * x, h * y], [w * x + l * 0.5, h * y - 2], [w * x + l, h * y + 1]], '#ffd060', 1); }
     for (let i = 0; i < 10; i++) flat(c, oval((i * 47) % w, h * 0.1 + ((i * 31) % 50) / 100 * h, 0.9, 0.9), '#ffc060', 0.8);
   },
   dusk(c, w, h) {
-    c.fillStyle = vgrad(c, 0, h * 0.62, ['#1e1838', '#4a3a7a', '#c86a8a']); c.fillRect(0, 0, w, h);
+    fillGrad(c, 0, 0, w, h, 0, h * 0.62, ['#1e1838', '#4a3a7a', '#c86a8a']);
     for (let i = 0; i < 30; i++) flat(c, oval((i * 67) % w, ((i * 41) % 40) / 100 * h, 0.6, 0.6), '#fffaf0', 0.5 + (i % 3) * 0.15);
     flat(c, oval(w * 0.2, h * 0.16, 9, 9), '#f0e0ff', 0.9); flat(c, oval(w * 0.2 + 3, h * 0.16 - 2, 8, 8), '#4a3a7a');
     shape(c, poly([[w * 0.62, h * 0.62], [w * 0.64, h * 0.12], [w * 0.68, h * 0.04], [w * 0.72, h * 0.12], [w * 0.74, h * 0.62]], true), ['#5a4a8a', '#3a2e62', '#241c44'], { line: 1 });
     for (let k = 0; k < 4; k++) flat(c, box(w * 0.67, h * (0.18 + k * 0.1), 3, 4, 1), '#ffd080', 0.8);
     hills(c, w, h * 0.6, 10, ['#5a4a7a', '#3e3260', '#2a2044'], 5, 5);
-    c.fillStyle = vgrad(c, h * 0.62, h, ['#4a3e6a', '#342a52', '#221a3a']); c.fillRect(0, h * 0.62, w, h * 0.38);
+    fillGrad(c, 0, h * 0.62, w, h * 0.38, h * 0.62, h, ['#4a3e6a', '#342a52', '#221a3a']);
     for (let y = h * 0.7; y < h; y += 14) for (let x = ((y / 14) % 2) * 18; x < w; x += 36) { c.strokeStyle = '#221a3a'; c.lineWidth = 0.8; c.strokeRect(x, y, 36, 14); }
   },
 };
@@ -68,7 +80,7 @@ export const KEEP_SPOTS = { treasury: [0.17, 96], forge: [0.84, 100], chapel: [0
 export const KEEP_H = 150;
 export function keepBg(c, x, y, w, h) {
   const s = sprite(`keep:${w}x${h}`, w, h, 0, 0, (g) => {
-    g.fillStyle = vgrad(g, 0, h * 0.7, ['#5a4a9a', '#c87aa0', '#ffc8a0', '#ffe8c8']); g.fillRect(0, 0, w, h);
+    fillGrad(g, 0, 0, w, h, 0, h * 0.7, ['#5a4a9a', '#c87aa0', '#ffc8a0', '#ffe8c8']);
     flat(g, oval(w * 0.5, h * 0.42, 34, 34), '#fff0c0', 0.25); flat(g, oval(w * 0.5, h * 0.42, 18, 18), '#fff6d8', 0.9);
     cloud(g, w * 0.08, h * 0.12, 1, '#ffe0e8'); cloud(g, w * 0.66, h * 0.2, 1.1, '#ffe0e8');
     // borgens bakre mur och torn
@@ -87,7 +99,7 @@ export function keepBg(c, x, y, w, h) {
     shape(g, poly([[w * 0.5 - 13, wallY + 26], [w * 0.5 - 13, wallY + 8], [w * 0.5, wallY - 2], [w * 0.5 + 13, wallY + 8], [w * 0.5 + 13, wallY + 26]], true), ['#b07a46', '#86542e', '#5a3a20'], { line: 1 });
     for (let k = -1; k <= 1; k++) line(g, [[w * 0.5 + k * 6, wallY + 4], [w * 0.5 + k * 6, wallY + 26]], '#5a3a20', 0.8);
     // gården
-    g.fillStyle = vgrad(g, h * 0.52, h, ['#d8c4a0', '#c4ac84', '#a8906c']); g.fillRect(0, h * 0.52, w, h * 0.48);
+    fillGrad(g, 0, h * 0.52, w, h * 0.48, h * 0.52, h, ['#d8c4a0', '#c4ac84', '#a8906c']);
     for (let i = 0; i < 40; i++) { const xx = (i * 37) % w, yy = h * 0.56 + ((i * 53) % 100) / 100 * h * 0.42; flat(g, oval(xx, yy, 3.2, 1.6), '#b8a07a', 0.6); }
     shape(g, oval(w * 0.5, h * 0.8, 18, 6), ['#9ad8f0', '#5aa8d8', '#3a7ab0'], { line: 1 });
     shape(g, box(w * 0.5 - 2, h * 0.8 - 14, 4, 12, 1), ['#f2e8de', '#c8bcb4', '#948884'], { line: 0.8 });
