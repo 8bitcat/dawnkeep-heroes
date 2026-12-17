@@ -18,6 +18,8 @@ const MIN = 60e3, H = 3600e3, DAG = 24 * H;
 const nu = Date.now(), utcH = new Date(nu).getUTCHours(), idag = new Date(nu).toISOString().slice(0, 10);
 const TZ_DAG = (utcH - 12) * 60;                       // klockan är 12 hos mottagaren
 const TZ_NATT = (utcH - (utcH >= 11 ? 23 : 2)) * 60;    // klockan är 23 eller 02 hos mottagaren
+const tzKl = (h) => { let o = (((utcH - h) % 24) + 24) % 24; if (o > 12) o -= 24; return o * 60; };
+const TZ_21 = tzKl(21);                                  // klockan är 21 hos mottagaren (tyst sedan 21)
 const tok = () => crypto.randomBytes(32).toString('hex');
 const alla = [];
 const ny = async (namn, sprak, tz, token) => {
@@ -35,6 +37,7 @@ try {
   const C = await ny('Quiet Heron', 'en', TZ_NATT, tok());
   const D = await ny('Dusty Badger', 'en', 'Europe/Stockholm');
   const E = await ny('Velvet Moth', 'sv', TZ_DAG, tok());
+  const Q = await ny('Late Owl', 'en', TZ_21, tok());
   check([A, B, C, D, E].every((x) => /^\d{6}$/.test(x.kod)), `/reg ger sexsiffriga koder (${[A, B, C, D, E].map((x) => x.kod).join(', ')})`);
   check(new Set([A, B, C, D, E].map((x) => x.kod)).size === 5, 'koderna är unika');
   check((await post('/reg', { id: A.id, namn: 'Foggy Owl', sprak: 'sv', tz: TZ_DAG })).kod === A.kod, '/reg igen: samma kod för samma id');
@@ -54,45 +57,47 @@ try {
   check((await post('/van', { id: A.id, kod: A.kod })).fel === 'egen', "/van med egen kod → fel:'egen'");
   check((await post('/van', { id: crypto.randomUUID(), kod: A.kod })).fel === 'id', "/van från okänt id → fel:'id'");
   check((await post('/van', { id: A.id, kod: C.kod })).ok && (await post('/van', { id: A.id, kod: D.kod })).ok, 'A lägger till C och D');
+  check((await post('/van', { id: Q.id, kod: A.kod })).ok, 'Q lägger till A');
   check((await post('/van', { id: B.id, kod: E.kod })).ok, 'B lägger till E');
-  check((await post('/van', { id: A.id, kod: B.kod })).vanner.length === 3, '/van två gånger ger ingen dubblett');
+  check((await post('/van', { id: A.id, kod: B.kod })).vanner.length === 4, '/van två gånger ger ingen dubblett');
   const al = await get(`/vanner?id=${A.id}&dag=${idag}`);
-  check(al.kod === A.kod && al.vanner.length === 3, 'GET /vanner: A har tre kompisar');
+  check(al.kod === A.kod && al.vanner.length === 4, 'GET /vanner: A har fyra kompisar');
   const b0 = al.vanner.find((x) => x.kod === B.kod);
   check(b0 && b0.inne === true && b0.idag === null && b0.rang === 1 && b0.streak === 2, 'kompisraden: namn, rang, streak, idag = null, inne = true');
   check((await get('/vanner?id=kort')).status === 400, 'GET /vanner med trasigt id nekas');
   const ok0 = await get(`/vanner?id=${crypto.randomUUID()}`);
   check(ok0.kod === null && Array.isArray(ok0.vanner) && ok0.vanner.length === 0, 'GET /vanner med okänt id: tom lista');
 
-  // ---- dagens hemkomna grupper + kompispush (torrkörd) ----
+  // ---- dagens resultat (klarade uppdrag) + kompispush «din kompis spelar nu» (torrkörd) ----
   check((await post('/dag', { id: A.id, dag: '2020-01-01', stjarnor: 3, tips: 0, ledtradar: 4 })).fel === 'dag', "/dag med fel datum → fel:'dag'");
   const d1 = await post('/dag', { id: A.id, dag: idag, stjarnor: 3, tips: 2, ledtradar: 7, streak: 5, rang: 2, nyckel, torr: true });
   const till = (d1.push || []).map((x) => x.kod);
-  check(d1.ok && till.includes(B.kod), 'A får hem grupper i dag: B (vaken, har pushkod, ingen grupp hemma än) får push');
-  check(!till.includes(C.kod), 'C får ingen push (tysta timmar 22–08 hos C)');
+  check(d1.ok && till.includes(B.kod), 'A klarar uppdrag i dag: B (vaken, har pushkod, inget uppdrag klarat än) får push');
+  check(!till.includes(C.kod), 'C får ingen push (tysta timmar 21–08 hos C)');
+  check(!till.includes(Q.kod), 'Q får ingen push (klockan är 21 hos Q, tyst från 21)');
   check(!till.includes(D.kod), 'D får ingen push (ingen pushkod)');
   const tB = (d1.push || []).find((x) => x.kod === B.kod)?.text;
-  check(tB === "Foggy Owl's guild brought 3 parties home today. Your quest board is waiting!", `engelsk text till B: «${tB}»`);
+  check(tB === 'Foggy Owl is playing right now and has cleared 3 quests today. Your heroes are waiting in the keep!', `engelsk text till B: «${tB}»`);
   const bl2 = await get(`/vanner?id=${B.id}&dag=${idag}`);
   const a2 = bl2.vanner.find((x) => x.kod === A.kod);
-  check(a2 && a2.idag && a2.idag.stjarnor === 3 && a2.idag.tips === 2 && a2.idag.ledtradar === 7 && a2.idag.t > 0 && a2.streak === 5 && a2.rang === 2, 'B ser A:s grupper i dag (stjärnor, tips, ledtrådar, t) + streak och rang');
+  check(a2 && a2.idag && a2.idag.stjarnor === 3 && a2.idag.tips === 2 && a2.idag.ledtradar === 7 && a2.idag.t > 0 && a2.streak === 5 && a2.rang === 2, 'B ser A:s klarade uppdrag i dag (stjärnor, tips, ledtrådar, t) + streak och rang');
   const d2 = await post('/dag', { id: A.id, dag: idag, stjarnor: 1, tips: 0, ledtradar: 1, nyckel, torr: true });
   check(d2.ok && d2.push.length === 0, '/dag igen samma dag med lägre tal: ingen push');
   check((await get(`/vanner?id=${B.id}&dag=${idag}`)).vanner.find((x) => x.kod === A.kod).idag.stjarnor === 3, '… och talet sänks inte');
   const d2b = await post('/dag', { id: A.id, dag: idag, stjarnor: 5, tips: 2, ledtradar: 7, nyckel, torr: true });
-  check(d2b.ok && d2b.push.length === 0 && (await get(`/vanner?id=${B.id}&dag=${idag}`)).vanner.find((x) => x.kod === A.kod).idag.stjarnor === 5, 'fler grupper hem samma dag: talet höjs till 5, ingen ny push');
+  check(d2b.ok && d2b.push.length === 0 && (await get(`/vanner?id=${B.id}&dag=${idag}`)).vanner.find((x) => x.kod === A.kod).idag.stjarnor === 5, 'fler uppdrag samma dag: talet höjs till 5, ingen ny push');
   const d3 = await post('/dag', { id: E.id, dag: idag, stjarnor: 2, tips: 1, ledtradar: 3, nyckel, torr: true });
-  check(d3.ok && d3.push.length === 0, 'E får också hem grupper: B får ingen andra kompispush samma dag');
+  check(d3.ok && d3.push.length === 0, 'E klarar också uppdrag: B får ingen andra kompispush samma dag');
   const d4 = await post('/dag', { id: B.id, dag: idag, stjarnor: 3, tips: 0, ledtradar: 5, nyckel, torr: true });
-  check(d4.ok && d4.push.length === 0, 'B får hem grupper: A och E har redan grupper hemma i dag → ingen push');
-  // svensk text: F (sv) är kompis med G; G rapporterar först 0 grupper (ingen push), sedan 1
+  check(d4.ok && d4.push.length === 0, 'B klarar uppdrag: A och E har redan spelat i dag → ingen push');
+  // svensk text: F (sv) är kompis med G; G rapporterar först 0 uppdrag (ingen push), sedan 1
   const F = await ny('Misty Wren', 'sv', TZ_DAG, tok());
   const G = await ny('Copper Hare', 'en', TZ_DAG);
   await post('/van', { id: G.id, kod: F.kod });
   const d5a = await post('/dag', { id: G.id, dag: idag, stjarnor: 0, tips: 0, ledtradar: 0, nyckel, torr: true });
-  check(d5a.ok && d5a.push.length === 0, '0 grupper hemma: ingen kompispush');
+  check(d5a.ok && d5a.push.length === 0, '0 uppdrag klarade: ingen kompispush');
   const d5 = await post('/dag', { id: G.id, dag: idag, stjarnor: 1, tips: 1, ledtradar: 2, nyckel, torr: true });
-  check(d5.push?.[0]?.text === 'Copper Hares gille fick hem 1 grupp i dag. Din uppdragstavla väntar!', `svensk text till F: «${d5.push?.[0]?.text}»`);
+  check(d5.push?.[0]?.text === 'Copper Hare spelar just nu och har klarat 1 uppdrag i dag. Dina hjältar väntar i borgen!', `svensk text till F: «${d5.push?.[0]?.text}»`);
   check((await post('/dag', { id: G.id, dag: idag, stjarnor: 3, tips: 1, ledtradar: 2 })).ok, '/dag utan testnyckel svarar { ok }');
   // tyska via sprak 'de-DE'
   const X = await ny('Rusty Lark', 'de-DE', TZ_DAG, tok());
@@ -100,9 +105,9 @@ try {
   const Y = await ny('Mossy Toad', 'en', TZ_DAG);
   await post('/van', { id: Y.id, kod: X.kod });
   const d6 = await post('/dag', { id: Y.id, dag: idag, stjarnor: 2, tips: 0, ledtradar: 0, nyckel, torr: true });
-  check(d6.push?.[0]?.text === 'Die Gilde von Mossy Toad hat heute 2 Gruppen heimgebracht. Deine Auftragstafel wartet!', `sprak 'de-DE' → tysk text: «${d6.push?.[0]?.text}»`);
+  check(d6.push?.[0]?.text === 'Mossy Toad spielt gerade und hat heute 2 Aufträge erfüllt. Deine Helden warten in der Burg!', `sprak 'de-DE' → tysk text: «${d6.push?.[0]?.text}»`);
 
-  // ---- låna ut en hjälte: /lana + lanad i /vanner ----
+  // ---- låna ut en hjälte: /lana + lanad i /vanner (kvar från skalet, oanvänt i 1.0) ----
   check((await post('/lana', { id: A.id, hjalte: { namn: 'Sir Bramble', klass: 'knight', niva: 7 } })).ok, '/lana: A lånar ut riddaren Sir Bramble (nivå 7)');
   const la = (await get(`/vanner?id=${B.id}`)).vanner.find((x) => x.kod === A.kod)?.lanad;
   check(la && la.namn === 'Sir Bramble' && la.klass === 'knight' && la.niva === 7, `/vanner: B ser A:s utlånade hjälte (${JSON.stringify(la)})`);
@@ -116,10 +121,10 @@ try {
   check(lb && lb.namn.length <= 16 && lb.namn === 'Wilhelmina the P' && lb.klass === 'priest' && lb.niva === 50, `långt hjältenamn kortas till 16 tecken («${lb?.namn}»)`);
   check((await post('/lana', { id: B.id, hjalte: null })).ok && (await get(`/vanner?id=${A.id}`)).vanner.find((x) => x.kod === B.kod)?.lanad === null, '/lana med null tar tillbaka hjälten');
 
-  // ---- tackguld: /tack + /tack/hamta ----
+  // ---- tackguld: /tack + /tack/hamta (kvar från skalet, oanvänt i 1.0) ----
   const t1 = await post('/tack', { id: B.id, kod: A.kod, guld: 120, klass: 'knight', namn: 'Sir Bramble', nyckel, torr: true });
   check(t1.ok && t1.guld === 120 && t1.push?.kod === A.kod, '/tack: B tackar A, A (vaken, pushkod) får push');
-  check(t1.push?.text === 'Amber Fox gille lånade din riddare, och du fick 120 guld i tack.', `svensk tacktext till A: «${t1.push?.text}»`);
+  check(t1.push?.text === 'Amber Fox skickade 120 guld till dig som tack. Hämta det i borgen!', `svensk tacktext till A: «${t1.push?.text}»`);
   check((await post('/tack', { id: B.id, kod: A.kod, guld: 50, klass: 'knight', namn: 'Sir Bramble', nyckel, torr: true })).fel === 'grans', "samma par inom en timme → fel:'grans'");
   check((await post('/tack', { id: G.id, kod: A.kod, guld: 50, klass: 'knight', nyckel, torr: true })).fel === 'van', "tack från någon som inte är vän → fel:'van'");
   check((await post('/tack', { id: A.id, kod: A.kod, guld: 50, klass: 'knight', nyckel, torr: true })).fel === 'egen', "tack till sig själv → fel:'egen'");
@@ -140,7 +145,7 @@ try {
   const tsvar = [];
   for (const x of lantagare) tsvar.push(await post('/tack', { id: x.id, kod: L.kod, guld: 999, klass: 'smith', namn: 'Ash', nyckel, torr: true }));
   check(tsvar[0].guld === 500, `guldet kläms till 500 (fick ${tsvar[0].guld})`);
-  check(tsvar[0].push?.text === "Borrower 1's guild borrowed your Ember Smith, and you got 500 gold as thanks.", `engelsk tacktext: «${tsvar[0].push?.text}»`);
+  check(tsvar[0].push?.text === 'Borrower 1 sent you 500 gold as thanks. Collect it at the keep!', `engelsk tacktext: «${tsvar[0].push?.text}»`);
   check(tsvar.slice(0, 10).every((r) => r.ok) && tsvar[10].fel === 'grans', "tio tack per långivare och dygn, det elfte → fel:'grans'");
   const hL = await post('/tack/hamta', { id: L.id });
   check(hL.guld === 5000 && hL.fran.length === 10 && hL.fran[0].namn === 'Borrower 1', `L hämtar 5000 guld från 10 vänner`);
@@ -148,16 +153,16 @@ try {
   // ---- alla 15 språk har texter ----
   const SPRAKEN = ['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms'];
   const tx = await Promise.all(SPRAKEN.map((s) => post('/test/texter', { nyckel, sprak: s })));
-  check(tx.every((r, i) => r.sprak === SPRAKEN[i] && r.van.length === 3 && r.tack.length === 6 && r.tillbaka && Object.keys(r.klass).length === 6 && !/undefined/.test(JSON.stringify(r))), 'pushtexter och klassnamn finns på alla 15 språk');
-  check(new Set(tx.map((r) => r.tillbaka)).size === 15, 'kom tillbaka-texten är översatt på alla 15 språk');
-  check(new Set(tx.map((r) => r.nyvarld)).size === 15 && tx.every((r) => r.nyvarld && r.nyvarld.length <= 178), 'Frostfjällen-texten är översatt på alla 15 språk (och kort)');
-  for (const r of tx) console.log(`     ${r.sprak}: ${r.nyvarld}`);
+  check(tx.every((r, i) => r.sprak === SPRAKEN[i] && r.van.length === 4 && r.tack.length === 3 && r.tillbaka && !/undefined/.test(JSON.stringify(r))), 'pushtexterna finns på alla 15 språk');
+  check(new Set(tx.map((r) => r.van[1])).size === 15 && new Set(tx.map((r) => r.tillbaka)).size === 15, 'kompis- och kom tillbaka-texten är översatt på alla 15 språk');
+  check(tx.every((r) => [...r.van, ...r.tack, r.tillbaka].every((s) => s.length <= 178)), 'alla pushtexter är korta (≤ 178 tecken)');
+  check(tx.every((r) => !/guild|gille|gilde|lauget|laug|kilta|gildia|lonca|serikat|persatuan|gremio|guilda|gilda|guilde|borrow|lån|leende|lent|prest/i.test([...r.van, r.tillbaka].join(' '))), 'kompis- och kom tillbaka-texterna nämner inte gille eller lån');
+  for (const r of tx) console.log(`     ${r.sprak}: ${r.van[1]}  |  ${r.tillbaka}`);
   check((await post('/test/texter', { nyckel, sprak: 'ja' })).sprak === 'en' && (await post('/test/texter', { nyckel, sprak: 'nn-NO' })).sprak === 'nb', 'okänt språk → en, nn/no → nb');
-  const fr = await post('/test/texter', { nyckel, sprak: 'fr' });
-  check(fr.tack[0].startsWith("La guilde d'Ella a emprunté"), `franska: «d'Ella» («${fr.tack[0]}»)`);
+  const pl = await post('/test/texter', { nyckel, sprak: 'pl' });
+  check(pl.van[0].includes('1 ukończone zadanie') && pl.van[1].includes('2 ukończone zadania') && pl.van[2].includes('5 ukończonych zadań') && pl.van[3].includes('22 ukończone zadania'), 'polska pluralformer (1, 2, 5, 22)');
   const larm = (await post('/test/larm', { nyckel })).larm;
   check(larm > Date.now() - MIN && larm <= Date.now() + H + MIN, `hubbens larm (kom tillbaka-rundan) är satt inom en timme (${larm ? new Date(larm).toISOString() : larm})`);
-  for (const r of tx) console.log(`     ${r.sprak}: ${r.tack[0]}`);
 
   // ---- ta bort en kompis ----
   check((await post('/van/bort', { id: A.id, kod: B.kod })).ok, '/van/bort svarar ok');
@@ -178,7 +183,7 @@ try {
   check((await plan(nu + H)).length === 0, 'nyss sedd: ingen kom tillbaka-push');
   check((await plan(kl1730(3) + 5 * H)).length === 0, 'efter 3 dagar men 22:30 hos mottagaren: ingen push');
   const p3 = await plan(kl1730(3));
-  check(p3.length === 1 && p3[0].kod === F.kod && p3[0].steg === 1 && p3[0].text === 'Nya lappar sitter på uppdragstavlan, och din riddare har somnat i salen. Kom tillbaka!', `efter 3 dagar, 17:30: en push till F på svenska («${p3[0]?.text}»)`);
+  check(p3.length === 1 && p3[0].kod === F.kod && p3[0].steg === 1 && p3[0].text === 'Gryningen lyser över Dawnkeep, och dina hjältar väntar vid porten. Kom tillbaka!', `efter 3 dagar, 17:30: en push till F på svenska («${p3[0]?.text}»)`);
   check((await plan(kl1730(4))).length === 0, 'dagen efter: ingen ny push');
   const p7 = await plan(kl1730(7));
   check(p7.length === 1 && p7[0].kod === F.kod && p7[0].steg === 2, 'efter 7 dagar: den andra pushen');
@@ -191,20 +196,9 @@ try {
   const pN = await plan(kl1730(3));
   check(pN.length === 1 && pN[0].kod === F.kod && pN[0].steg === 1, 'ett besök nollställer räknaren (3-dagarspushen kan gå igen)');
 
-  // ---- «Frostfjällen har öppnat» (1.1): en gång till den som inte spelat på 3 dagar ----
-  const nyv = async (vid) => (await post('/test/nyvarld', { nyckel, nu: vid, koder })).plan || [];
-  check((await nyv(nu + H)).length === 0, 'Frostfjällen: nyss sedd får ingen push');
-  check((await nyv(kl1730(4) + 5 * H)).length === 0, 'Frostfjällen: efter 3 dagar men 22:30 hos mottagaren: ingen push');
-  const n3 = await nyv(kl1730(4));
-  check(n3.length === 1 && n3[0].kod === F.kod && n3[0].text === 'En ny värld är öppen! Frostfjällen väntar bortom norra passet, och Frostlyktefesten har börjat.', `Frostfjällen: efter 3 dagar en push till F på svenska («${n3[0]?.text}»)`);
-  check((await nyv(kl1730(5))).length === 0, 'Frostfjällen: bara en gång');
-  await post('/reg', { id: F.id });
-  check((await nyv(kl1730(4))).length === 0, 'Frostfjällen: inte heller efter ett nytt besök');
-  check((await post('/test/nyvarld', { nyckel: 'fel', nu, koder })).status === 403, 'Frostfjällen: fel testnyckel nekas');
-
-  // ---- händelsen (Frostlyktefesten) ----
+  // ---- händelsen: ingen i 1.0, svaret får aldrig vara aktivt i dag ----
   const hr = await fetch(URL_ + '/handelse', { headers: { origin: 'capacitor://localhost' } }), hj = await hr.json().catch(() => ({}));
-  check(hr.status === 200 && hj.id === 'lyktfest-2026' && /^\d{4}-\d{2}-\d{2}$/.test(hj.start) && /^\d{4}-\d{2}-\d{2}$/.test(hj.end) && hj.start <= hj.end, `GET /handelse: ${JSON.stringify(hj)}`);
+  check(hr.status === 200 && hj.id === 'none' && /^\d{4}-\d{2}-\d{2}$/.test(hj.start) && /^\d{4}-\d{2}-\d{2}$/.test(hj.end) && hj.start > idag && hj.start <= hj.end, `GET /handelse: ingen aktiv händelse ${JSON.stringify(hj)}`);
   check(hr.headers.get('access-control-allow-origin') === 'capacitor://localhost', 'GET /handelse: CORS för appen');
 
   // ---- APNs på riktigt (påhittad pushkod) ----

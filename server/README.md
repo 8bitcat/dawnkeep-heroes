@@ -4,9 +4,10 @@
 `dawnkeep` + en SQLite-Durable Object (`Hub`). Ingen cron (`crons = []`): kom tillbaka-pushen körs av hubbens
 **larm** varje timme. Gratisnivån, ingen kostnad. Koden: [src/index.js](src/index.js). Klienten: [../js/vanner.js](../js/vanner.js).
 
-Servern gör fyra saker: kompisar via sexsiffrig kod, dagens hemkomna grupper (så att kompisar kan jämföra), låna ut
-en hjälte till vännerna (låntagaren tackar med guld) och push (kompispush, tackpush, kom tillbaka-push). Inget konto,
-ingen inloggning, inga namn som spelaren skriver själv.
+Servern gör tre saker: kompisar via sexsiffrig kod, dagens resultat (hur många uppdrag kompisen klarat i dag, så att
+kompisar kan jämföra) och push (kompispush «din kompis spelar nu» och kom tillbaka-push). Inget konto, ingen
+inloggning, inga namn som spelaren skriver själv. `/lana`, `/tack` och `/tack/hamta` (låna ut en hjälte, tackguld) finns
+kvar från skalet (Bramblegate Guild) och fungerar, men Dawnkeep Heroes 1.0 använder dem inte.
 
 ## Kontraktet
 
@@ -20,12 +21,12 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://dawnkeep.8bit
 | `POST /van/bort` | `{ id, kod }` | `{ ok }` |
 | `GET /vanner?id=&dag=` | | `{ kod, vanner:[{ kod, namn, rang, streak, idag, inne, lanad }] }` |
 | `POST /dag` | `{ id, dag, stjarnor, tips, ledtradar, streak, rang }` | `{ ok }` |
-| `POST /lana` | `{ id, hjalte: { namn, klass, niva } \| null }` | `{ ok }` |
-| `POST /tack` | `{ id, kod, guld, klass, namn }` | `{ ok }` eller `{ ok:false, fel }` |
-| `POST /tack/hamta` | `{ id }` | `{ guld, fran:[{ namn, klass, guld, hjalte, t }] }` |
+| `POST /lana` (oanvänd) | `{ id, hjalte: { namn, klass, niva } \| null }` | `{ ok }` |
+| `POST /tack` (oanvänd) | `{ id, kod, guld, klass, namn }` | `{ ok }` eller `{ ok:false, fel }` |
+| `POST /tack/hamta` (oanvänd) | `{ id }` | `{ guld, fran:[{ namn, klass, guld, hjalte, t }] }` |
 | `POST /bort` | `{ id }` | `{ ok }` – tar bort allt om installationen |
 | `GET /v/<kod>` | | landningssida med «Open Dawnkeep Heroes» → `dawnkeep://v/<kod>` + App Store-länk (id 6848601191) |
-| `GET /handelse` | | `{ id, start, end }` – spelets händelse (Frostlyktefesten), t.ex. `{ "id":"lyktfest-2026", "start":"2026-12-20", "end":"2027-01-10" }` |
+| `GET /handelse` | | `{ "id":"none", "start":"2099-12-30", "end":"2099-12-31" }` – ingen händelse i 1.0 (datumen ligger långt fram, så den är aldrig aktiv) |
 | `GET /` | | 200, en rad text |
 
 - **`id`** är installationens slumpade uuid (16–64 tecken, `0-9A-Za-z-`). Den som har id:t är spelaren, så det
@@ -33,24 +34,24 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://dawnkeep.8bit
 - **`/reg`** ger en sexsiffrig kod som är unik och stabil per id, och noterar «senast sedd». Alla fält utom `id`
   får utelämnas vid senare anrop (då står det gamla kvar).
   - `namn`: smeknamnet ur spelets lista. Servern släpper bara igenom bokstäver, siffror, mellanslag, `'`, `.`, `-`
-    och högst 24 tecken. Saknas det blir det «Scribe».
+    och högst 24 tecken. Saknas det blir det «Castellan».
   - `sprak`: en av `en sv de fr es it pt nl da nb fi pl tr id ms`. Regionsdelen tas bort (`de-DE` → `de`, `pt-BR` → `pt`),
     `no`/`nn` → `nb`, allt annat → `en`. Pushen skrivs på det språket.
   - `tz`: IANA-namn («Europe/Stockholm») eller `getTimezoneOffset()` i minuter.
   - `token`: APNs-enhetskoden (hex). Utelämnad = oförändrad, `null`/`''` = notiserna avstängda. En pushkod hör till
     en installation åt gången. Trasig kod → 400 `fel:'token'`.
-  - `rang`: tal eller kort text (gillets rykte). `streak`: heltal.
+  - `rang`: tal eller kort text (borgens rykte). `streak`: heltal.
 - **`/van`** gör relationen ömsesidig. `fel:'kod'` = koden finns inte, `'egen'` = din egen kod, `'full'` = någon av
   er har redan 30 kompisar, `'id'` = du har inte anropat `/reg` än.
 - **`/vanner`** – varje kompis: `{ kod, namn, rang, streak, idag, inne, lanad }`.
   - `idag` = `{ stjarnor, tips, ledtradar, t }` om kompisen har rapporterat för dagen `dag`, annars `null`.
-    `stjarnor` = antal grupper som kommit hem i dag (0–9); `tips` och `ledtradar` är fria tal 0–99 som spelet
+    `stjarnor` = antal uppdrag som klarats i dag (0–9); `tips` och `ledtradar` är fria tal 0–99 som spelet
     bestämmer. `t` är när talen senast ändrades (ms). Utelämnas `dag` används dagens datum i din tidszon.
   - `inne` = hördes av de senaste 5 minuterna.
   - `lanad` = kompisens utlånade hjälte `{ namn, klass, niva }`, eller `null`.
   - Okänt id → `{ ok:false, fel:'id', kod:null, vanner:[] }`.
 - **`/dag`** – `dag` är spelarens kalenderdag `YYYY-MM-DD` och måste vara serverns UTC-datum ± 1, annars `fel:'dag'`.
-  Skicka gärna varje gång en grupp kommer hem: samma dag **höjs** talen (stjärnor, tips, ledtrådar) men sänks aldrig.
+  Skicka gärna varje gång ett uppdrag är klarat: samma dag **höjs** talen (stjärnor, tips, ledtrådar) men sänks aldrig.
   Värdena kläms: stjärnor 0–9, tips och ledtrådar 0–99. Kompispushen går första gången i dag som `stjarnor` ≥ 1.
 - **`/lana`** – hjälten spelaren lånar ut till sina vänner (en åt gången). `namn` tvättas som smeknamnet och kortas
   till 16 tecken, `klass` är en av `knight witch thief archer priest smith`, `niva` 1–50. Annars `fel:'hjalte'`.
@@ -63,47 +64,41 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://dawnkeep.8bit
 - **`/tack/hamta`** – långivaren hämtar och nollar sitt väntande tackguld: `guld` = summan, `fran` = varje tack
   (äldst först) med `namn` = **låntagarens smeknamn**, `klass` och `hjalte` = den utlånade hjälten, `guld`, `t` (ms).
   Inget väntande → `{ guld:0, fran:[] }`. Spelet lägger guldet i kassan och kan visa raderna i loggen.
-- **`/handelse`** – ingen nyckel, inget id. Datumen (`YYYY-MM-DD`) och id:t kan bytas utan appbygge med
-  Worker-variablerna `HANDELSE_ID`, `HANDELSE_START` och `HANDELSE_END` (t.ex. i `[vars]` i `wrangler.toml` och
-  `bash tools/server-deploy.sh`). Ogiltiga värden ignoreras; blir `start` senare än `end` gäller standardvärdena
-  `lyktfest-2026`, `2026-12-20`, `2027-01-10`.
+- **`/handelse`** – ingen nyckel, inget id. Dawnkeep Heroes 1.0 har ingen händelse, så standardsvaret är
+  `{ id:'none', start:'2099-12-30', end:'2099-12-31' }`. En händelse slås på utan appbygge med Worker-variablerna
+  `HANDELSE_ID`, `HANDELSE_START` och `HANDELSE_END` (`YYYY-MM-DD`, t.ex. i `[vars]` i `wrangler.toml` och
+  `bash tools/server-deploy.sh`). Ogiltiga värden ignoreras; blir `start` senare än `end` gäller standardvärdena.
 
 ## Push
 
 Titel «Dawnkeep Heroes», texten på mottagarens språk (15 språk, se `TEXT` i koden). Pushens data:
-`{ djup: 'dagens' | 'tack', typ: 'van' | 'tack' | 'tillbaka' | 'nyvarld' }`.
+`{ djup: 'dagens' | 'tack', typ: 'van' | 'tack' | 'tillbaka' }`. **Tysta timmar 21–08** i mottagarens tid
+(spelens notisregel).
 
-- **Kompispush** (vid `/dag`, typ `van`): till kompisar som har pushkod och inte fått hem någon grupp i dag.
-  «{namn}'s guild brought {n} parties home today. Your quest board is waiting!» / «{namn}s gille fick hem {n} grupper
-  i dag. Din uppdragstavla väntar!». Högst en per mottagare och dag (mottagarens datum), aldrig 22–08 i mottagarens tid.
-- **Tackpush** (vid `/tack`, typ `tack`, djup `tack`): till långivaren. «{låntagare}'s guild borrowed your {klass},
-  and you got {guld} gold as thanks.» / «{låntagare}s gille lånade din {klass}, och du fick {guld} guld i tack.»
-  Inte 22–08 i långivarens tid (guldet väntar ändå).
+- **Kompispush, «din kompis spelar nu»** (vid `/dag`, typ `van`): när en kompis klarar sitt första uppdrag för dagen,
+  till kompisar som har pushkod och inte själva har spelat i dag. «{namn} is playing right now and has cleared {n}
+  quests today. Your heroes are waiting in the keep!» / «{namn} spelar just nu och har klarat {n} uppdrag i dag. Dina
+  hjältar väntar i borgen!». Högst en per mottagare och dag (mottagarens datum), aldrig 21–08 i mottagarens tid.
 - **Kom tillbaka** (typ `tillbaka`): en gång efter 3 dagar utan besök, en gång efter 7 och en gång efter 14, sedan tyst
-  tills spelaren öppnar spelet igen. Skickas 17–20 i mottagarens tid, högst 40 per varv. «New notes are pinned to the
-  quest board, and your knight is asleep in the hall. Come back!» / «Nya lappar sitter på uppdragstavlan, och din
-  riddare har somnat i salen. Kom tillbaka!». Körs av `Hub.alarm()` varje timme (larmet sätts av `/reg` och sätts om
-  så länge det finns spelare), eftersom kontots fem gratis cron-triggers är slut.
-- **Ny värld** (typ `nyvarld`, djup `dagens`, 1.1): «A new world is open! Frostfell waits beyond the northern pass, and
-  the Frost Lantern Festival has begun.» / «En ny värld är öppen! Frostfjällen väntar bortom norra passet, och
-  Frostlyktefesten har börjat.» En gång per spelare (kolumnen `nv`) till den som inte varit inne på 3 dagar (men inom
-  60), 17–20 i mottagarens tid, i samma timvarv som kom tillbaka och inom samma 40 anrop. Går först när App Store
-  (itunes lookup, id 6848601191, kollas högst var 6:e timme) visar version 1.1 eller senare. `NY_VARLD_NU=1` slår på
-  den direkt (bara för prov med `wrangler dev`). `POST /test/nyvarld { nyckel, nu, koder:[…] }` torrkör den.
+  tills spelaren öppnar spelet igen. Skickas 17–20 i mottagarens tid, högst 40 per varv. «Dawn is breaking over
+  Dawnkeep, and your heroes are waiting at the gate. Come back!» / «Gryningen lyser över Dawnkeep, och dina hjältar
+  väntar vid porten. Kom tillbaka!». Körs av `Hub.alarm()` varje timme (larmet sätts av `/reg` och sätts om så länge
+  det finns spelare), eftersom kontots fem gratis cron-triggers är slut.
+- **Tackpush** (vid `/tack`, typ `tack`, djup `tack`, oanvänd i 1.0): «{namn} sent you {guld} gold as thanks. Collect
+  it at the keep!». Inte 21–08 i mottagarens tid (guldet väntar ändå).
 - Svarar Apple 410, `BadDeviceToken` eller `Unregistered` tas pushkoden bort.
 
 ## Vad som lagras
 
 En rad per installation: id, kod, smeknamn, språk, tidszon, pushkod, rang, streak, dagens resultat (dag, antal
-hemkomna grupper, tips, ledtrådar, tid), den utlånade hjälten (namn ur spelet, klass, nivå), när appen senast
-hördes av och bokföring för pushen. Plus kompisparen (två koder) och tackraderna (vem som tackade vem, klass,
-hjältenamn, guld, tid). Inget annat: ingen e-post, inget riktigt namn, ingen IP-adress, ingen plats.
+klarade uppdrag, tips, ledtrådar, tid), när appen senast hördes av och bokföring för pushen. Plus kompisparen (två
+koder). (Utlånad hjälte och tackrader lagras bara om /lana och /tack används, vilket 1.0 inte gör.) Inget annat: ingen e-post, inget riktigt namn, ingen IP-adress, ingen plats.
 
 En installation som varit tyst i 180 dagar tas bort helt. Hämtade tack tas bort efter två dygn.
 `POST /bort { id }` tar bort allt direkt (även tackraderna åt båda håll).
 
 **App Privacy** (deklareras av huvudsessionen): Identifiers → User ID (installations-id och kompiskod) och Device ID
-(pushkoden), Gameplay Content (dagens grupper, rykte, streak, utlånad hjälte, tackguld) och smeknamnet under Other
+(pushkoden), Gameplay Content (dagens klarade uppdrag, rykte, streak) och smeknamnet under Other
 User Content. Syfte App Functionality, kopplat till användarens id men inte till identiteten, ingen spårning.
 Samma sak på `privacy.html`.
 
@@ -124,7 +119,7 @@ Appen behöver också push på App ID:t, `aps-environment = production` i `App.e
 ```bash
 node server/test.mjs                                    # mot https://dawnkeep.8bitcat.io
 QM_SERVER=https://dawnkeep.pixelcity-kbk-push.workers.dev node server/test.mjs   # om DNS-cachen inte hittar domänen
-QM_SERVER=http://127.0.0.1:8787 QM_TEST_NYCKEL=… node server/test.mjs   # mot `npx wrangler dev --var NY_VARLD_NU:1 --var TEST_NYCKEL:…` (eller .dev.vars)
+QM_SERVER=http://127.0.0.1:8787 QM_TEST_NYCKEL=… node server/test.mjs   # mot `npx wrangler dev --var TEST_NYCKEL:…` (eller .dev.vars)
 ```
 
 Testet skapar låtsasinstallationer, provar alla vägar och städar bort dem med `/bort`. Med testnyckeln

@@ -1,6 +1,7 @@
 // Dawnkeep Heroes – servern (Cloudflare Worker + en SQLite-Durable Object, gratisnivån, ingen cron).
-// Kompisar via sexsiffrig kod, dagens hemkomna grupper, låna ut en hjälte till en vän (tackguld), kompispush,
-// tackpush och kom tillbaka-push. Inget konto, ingen inloggning. Hela kontraktet står i README.md. Kort:
+// Kompisar via sexsiffrig kod, dagens resultat (klarade uppdrag i dag), kompispush («din kompis spelar nu») och kom
+// tillbaka-push. Inget konto, ingen inloggning. Hela kontraktet står i README.md. /lana, /tack och /tack/hamta finns
+// kvar från skalet (Bramblegate) men används inte av Dawnkeep Heroes 1.0. Kort:
 //   POST /reg        {id, namn, sprak, tz, token?, rang?, streak?}             → {kod}
 //   POST /van        {id, kod}                                                → {ok, vanner} | {ok:false, fel:'kod'|'egen'|'full'|'id'}
 //   POST /van/bort   {id, kod}                                                → {ok}
@@ -11,11 +12,11 @@
 //   POST /tack/hamta {id}                                                     → {guld, fran:[{namn, klass, guld, hjalte, t}]}
 //   POST /bort       {id}                                                     → {ok}   (tar bort allt om installationen)
 //   GET  /v/<kod>    landningssida för en delad kompislänk          GET /   → en rad text
-//   GET  /handelse   → {id, start, end}  (spelets händelse; HANDELSE_ID/HANDELSE_START/HANDELSE_END byter datumen)
-//   POST /test/skicka {nyckel, token} · /test/tillbaka {nyckel, nu, koder:[]} · /test/nyvarld {nyckel, nu, koder:[]}
+//   GET  /handelse   → {id:'none', start, end}  (ingen händelse i 1.0; HANDELSE_ID/HANDELSE_START/HANDELSE_END slår på en)
+//   POST /test/skicka {nyckel, token} · /test/tillbaka {nyckel, nu, koder:[]}
 //        · /test/texter {nyckel, sprak} · /test/larm {nyckel}  (bara med TEST_NYCKEL)
-// Kom tillbaka-pushen körs av hubbens larm (alarm) varje timme – kontots fem gratis cron-triggers är slut. I samma varv
-// går «Frostfjällen har öppnat» (nyvarld) en gång till den som inte spelat på 3 dagar, först när App Store visar 1.1.
+// Kom tillbaka-pushen körs av hubbens larm (alarm) varje timme – kontots fem gratis cron-triggers är slut.
+// Tysta timmar 21–08 i mottagarens tid (spelens notisregel).
 // Lagras: id, kod, smeknamn, språk, tidszon, pushkod, rang, streak, dagens resultat, utlånad hjälte, tackguld och
 // när appen senast hördes av. Hemligheter: APNS_KEY (Apples .p8), TEST_NYCKEL. Variabler: TEAM_ID, APNS_KEY_ID, TOPIC.
 import { DurableObject } from 'cloudflare:workers';
@@ -49,132 +50,71 @@ function sprakRen(v) {
   if (s === 'in') return 'id';
   return SPRAK.includes(s) ? s : 'en';
 }
+// klasserna som /lana och /tack godtar (kvar från skalet, används inte av Dawnkeep Heroes 1.0)
 const KLASSER = ['knight', 'witch', 'thief', 'archer', 'priest', 'smith'];
-// klassnamnen, som de står mitt i en mening
-const KLASS = {
-  en: { knight: 'Knight', witch: 'Witch', thief: 'Thief', archer: 'Archer', priest: 'Tide Priest', smith: 'Ember Smith' },
-  sv: { knight: 'riddare', witch: 'häxa', thief: 'tjuv', archer: 'bågskytt', priest: 'tidvattenspräst', smith: 'glödsmed' },
-  de: { knight: 'Ritter', witch: 'Hexe', thief: 'Dieb', archer: 'Bogenschütze', priest: 'Gezeitenpriester', smith: 'Glutschmied' },
-  fr: { knight: 'chevalier', witch: 'sorcière', thief: 'voleur', archer: 'archer', priest: 'prêtre des marées', smith: 'forgeron des braises' },
-  es: { knight: 'caballero', witch: 'bruja', thief: 'ladrón', archer: 'arquero', priest: 'sacerdote de las mareas', smith: 'herrero de brasas' },
-  it: { knight: 'cavaliere', witch: 'strega', thief: 'ladro', archer: 'arciere', priest: 'sacerdote delle maree', smith: 'fabbro delle braci' },
-  pt: { knight: 'cavaleiro', witch: 'bruxa', thief: 'ladrão', archer: 'arqueiro', priest: 'sacerdote das marés', smith: 'ferreiro das brasas' },
-  nl: { knight: 'ridder', witch: 'heks', thief: 'dief', archer: 'boogschutter', priest: 'getijdenpriester', smith: 'gloedsmid' },
-  da: { knight: 'ridder', witch: 'heks', thief: 'tyv', archer: 'bueskytte', priest: 'tidevandspræst', smith: 'glødsmed' },
-  nb: { knight: 'ridder', witch: 'heks', thief: 'tyv', archer: 'bueskytter', priest: 'tidevannsprest', smith: 'glødsmed' },
-  fi: { knight: 'ritari', witch: 'noita', thief: 'varas', archer: 'jousiampuja', priest: 'vuorovesipappi', smith: 'hiillosseppä' },
-  pl: { knight: 'rycerz', witch: 'wiedźma', thief: 'złodziej', archer: 'łucznik', priest: 'kapłan pływów', smith: 'kowal żaru' },
-  tr: { knight: 'şövalye', witch: 'cadı', thief: 'hırsız', archer: 'okçu', priest: 'gelgit rahibi', smith: 'kor demircisi' },
-  id: { knight: 'ksatria', witch: 'penyihir', thief: 'pencuri', archer: 'pemanah', priest: 'pendeta pasang surut', smith: 'pandai besi bara' },
-  ms: { knight: 'kesatria', witch: 'ahli sihir', thief: 'pencuri', archer: 'pemanah', priest: 'paderi pasang surut', smith: 'tukang besi bara' },
-};
-// «din <klass>» som objekt, där grammatiken kräver egen böjning (övriga språk använder KLASS rakt in)
-const DIN = {
-  de: { knight: 'deinen Ritter', witch: 'deine Hexe', thief: 'deinen Dieb', archer: 'deinen Bogenschützen', priest: 'deinen Gezeitenpriester', smith: 'deinen Glutschmied' },
-  fr: { knight: 'ton chevalier', witch: 'ta sorcière', thief: 'ton voleur', archer: 'ton archer', priest: 'ton prêtre des marées', smith: 'ton forgeron des braises' },
-  it: { knight: 'il tuo cavaliere', witch: 'la tua strega', thief: 'il tuo ladro', archer: 'il tuo arciere', priest: 'il tuo sacerdote delle maree', smith: 'il tuo fabbro delle braci' },
-  pt: { knight: 'seu cavaleiro', witch: 'sua bruxa', thief: 'seu ladrão', archer: 'seu arqueiro', priest: 'seu sacerdote das marés', smith: 'seu ferreiro das brasas' },
-  nb: { knight: 'ridderen din', witch: 'heksa di', thief: 'tyven din', archer: 'bueskytteren din', priest: 'tidevannspresten din', smith: 'glødsmeden din' },
-  fi: { knight: 'ritarisi', witch: 'noitasi', thief: 'varkaasi', archer: 'jousiampujasi', priest: 'vuorovesipappisi', smith: 'hiillosseppäsi' },
-  pl: { knight: 'twojego rycerza', witch: 'twoją wiedźmę', thief: 'twojego złodzieja', archer: 'twojego łucznika', priest: 'twojego kapłana pływów', smith: 'twojego kowala żaru' },
-  tr: { knight: 'şövalyeni', witch: 'cadını', thief: 'hırsızını', archer: 'okçunu', priest: 'gelgit rahibini', smith: 'kor demircini' },
-};
-// genitiv i svenska och danska: «Ellas», «Mats» / «Mats'»
-const gen = (n, apo) => (/[sxz]$/i.test(n) ? n + apo : n + 's');
-// franska: «de Mia» men «d'Ella»
-const deFr = (n) => (/^[aeiouyhàâéèêëîïôûü]/i.test(n) ? `d'${n}` : `de ${n}`);
 const plPl = (k, a, b, c) => (k === 1 ? a : k % 10 >= 2 && k % 10 <= 4 && (k % 100 < 12 || k % 100 > 14) ? b : c);
 
 const TITEL = 'Dawnkeep Heroes';
 const TEXT = {
-  // kompispush: {namn}s gille fick hem {k} grupper i dag
+  // kompispush («din kompis spelar nu»): {namn} spelar just nu och har klarat {k} uppdrag i dag
   van: {
-    en: (n, k) => `${n}'s guild brought ${k} ${k === 1 ? 'party' : 'parties'} home today. Your quest board is waiting!`,
-    sv: (n, k) => `${gen(n, '')} gille fick hem ${k} ${k === 1 ? 'grupp' : 'grupper'} i dag. Din uppdragstavla väntar!`,
-    de: (n, k) => `Die Gilde von ${n} hat heute ${k} ${k === 1 ? 'Gruppe' : 'Gruppen'} heimgebracht. Deine Auftragstafel wartet!`,
-    fr: (n, k) => `La guilde ${deFr(n)} a ramené ${k} ${k === 1 ? 'groupe' : 'groupes'} aujourd'hui. Ton tableau des quêtes t'attend !`,
-    es: (n, k) => `El gremio de ${n} trajo hoy ${k} ${k === 1 ? 'grupo' : 'grupos'} a casa. ¡Tu tablón de misiones te espera!`,
-    it: (n, k) => `La gilda di ${n} ha riportato a casa ${k} ${k === 1 ? 'squadra' : 'squadre'} oggi. La tua bacheca delle missioni ti aspetta!`,
-    pt: (n, k) => `A guilda de ${n} trouxe ${k} ${k === 1 ? 'grupo' : 'grupos'} para casa hoje. Seu quadro de missões está esperando!`,
-    nl: (n, k) => `Het gilde van ${n} bracht vandaag ${k} ${k === 1 ? 'groep' : 'groepen'} thuis. Je opdrachtenbord wacht!`,
-    da: (n, k) => `${gen(n, "'")} laug fik ${k} ${k === 1 ? 'gruppe' : 'grupper'} hjem i dag. Din opgavetavle venter!`,
-    nb: (n, k) => `Lauget til ${n} fikk hjem ${k} ${k === 1 ? 'gruppe' : 'grupper'} i dag. Oppdragstavla di venter!`,
-    fi: (n, k) => `Pelaajan ${n} kilta toi tänään kotiin ${k} ${k === 1 ? 'seurueen' : 'seuruetta'}. Tehtävätaulusi odottaa!`,
-    pl: (n, k) => `Gildia gracza ${n} sprowadziła dziś do domu ${k} ${plPl(k, 'drużynę', 'drużyny', 'drużyn')}. Twoja tablica zleceń czeka!`,
-    tr: (n, k) => `${n} adlı oyuncunun loncası bugün ${k} grubu eve getirdi. Görev panon seni bekliyor!`,
-    id: (n, k) => `Serikat ${n} membawa pulang ${k} kelompok hari ini. Papan misimu menunggu!`,
-    ms: (n, k) => `Persatuan ${n} membawa pulang ${k} kumpulan hari ini. Papan misi anda sedang menanti!`,
+    en: (n, k) => `${n} is playing right now and has cleared ${k} ${k === 1 ? 'quest' : 'quests'} today. Your heroes are waiting in the keep!`,
+    sv: (n, k) => `${n} spelar just nu och har klarat ${k} uppdrag i dag. Dina hjältar väntar i borgen!`,
+    de: (n, k) => `${n} spielt gerade und hat heute ${k} ${k === 1 ? 'Auftrag' : 'Aufträge'} erfüllt. Deine Helden warten in der Burg!`,
+    fr: (n, k) => `${n} joue en ce moment et a accompli ${k} ${k === 1 ? 'quête' : 'quêtes'} aujourd'hui. Tes héros t'attendent dans la forteresse !`,
+    es: (n, k) => `${n} está jugando ahora mismo y hoy ha completado ${k} ${k === 1 ? 'misión' : 'misiones'}. ¡Tus héroes te esperan en la fortaleza!`,
+    it: (n, k) => `${n} sta giocando proprio ora e oggi ha completato ${k} ${k === 1 ? 'missione' : 'missioni'}. I tuoi eroi ti aspettano nella fortezza!`,
+    pt: (n, k) => `${n} está jogando agora e completou ${k} ${k === 1 ? 'missão' : 'missões'} hoje. Seus heróis esperam por você na fortaleza!`,
+    nl: (n, k) => `${n} speelt nu en heeft vandaag ${k} ${k === 1 ? 'opdracht' : 'opdrachten'} voltooid. Je helden wachten in de burcht!`,
+    da: (n, k) => `${n} spiller lige nu og har klaret ${k} ${k === 1 ? 'opgave' : 'opgaver'} i dag. Dine helte venter i borgen!`,
+    nb: (n, k) => `${n} spiller akkurat nå og har klart ${k} oppdrag i dag. Heltene dine venter i borgen!`,
+    fi: (n, k) => `${n} pelaa juuri nyt ja on suorittanut tänään ${k} ${k === 1 ? 'tehtävän' : 'tehtävää'}. Sankarisi odottavat linnassa!`,
+    pl: (n, k) => `Gracz ${n} gra właśnie teraz i ma dziś na koncie ${k} ${plPl(k, 'ukończone zadanie', 'ukończone zadania', 'ukończonych zadań')}. Twoi bohaterowie czekają w twierdzy!`,
+    tr: (n, k) => `${n} şu anda oynuyor ve bugün ${k} görev tamamladı. Kahramanların kalede seni bekliyor!`,
+    id: (n, k) => `${n} sedang bermain dan sudah menyelesaikan ${k} misi hari ini. Para pahlawanmu menunggu di benteng!`,
+    ms: (n, k) => `${n} sedang bermain dan telah menyelesaikan ${k} misi hari ini. Wira anda sedang menanti di kubu!`,
   },
-  // tackpush till långivaren: {låntagare}s gille lånade din {klass}, och du fick {guld} guld i tack
+  // tackpush (bara om /tack används; Dawnkeep Heroes 1.0 gör det inte): {namn} skickade {guld} guld som tack
   tack: {
-    en: (n, k, g) => `${n}'s guild borrowed your ${KLASS.en[k]}, and you got ${g} gold as thanks.`,
-    sv: (n, k, g) => `${gen(n, '')} gille lånade din ${KLASS.sv[k]}, och du fick ${g} guld i tack.`,
-    de: (n, k, g) => `Die Gilde von ${n} hat ${DIN.de[k]} ausgeliehen, und du bekommst ${g} Gold als Dank.`,
-    fr: (n, k, g) => `La guilde ${deFr(n)} a emprunté ${DIN.fr[k]}, et tu as reçu ${g} pièces d'or en remerciement.`,
-    es: (n, k, g) => `El gremio de ${n} tomó prestado a tu ${KLASS.es[k]} y recibiste ${g} monedas de oro como agradecimiento.`,
-    it: (n, k, g) => `La gilda di ${n} ha preso in prestito ${DIN.it[k]} e hai ricevuto ${g} monete d'oro come ringraziamento.`,
-    pt: (n, k, g) => `A guilda de ${n} pegou emprestado ${DIN.pt[k]} e você recebeu ${g} moedas de ouro como agradecimento.`,
-    nl: (n, k, g) => `Het gilde van ${n} leende je ${KLASS.nl[k]}, en je kreeg ${g} goud als dank.`,
-    da: (n, k, g) => `${gen(n, "'")} laug lånte din ${KLASS.da[k]}, og du fik ${g} guld som tak.`,
-    nb: (n, k, g) => `Lauget til ${n} lånte ${DIN.nb[k]}, og du fikk ${g} gull som takk.`,
-    fi: (n, k, g) => `Pelaajan ${n} kilta lainasi ${DIN.fi[k]}, ja sait ${g} kultaa kiitokseksi.`,
-    pl: (n, k, g) => `Gildia gracza ${n} pożyczyła ${DIN.pl[k]}, a ty dostajesz ${g} ${plPl(g, 'sztukę', 'sztuki', 'sztuk')} złota w podziękowaniu.`,
-    tr: (n, k, g) => `${n} adlı oyuncunun loncası ${DIN.tr[k]} ödünç aldı ve teşekkür olarak ${g} altın kazandın.`,
-    id: (n, k, g) => `Serikat ${n} meminjam ${KLASS.id[k]}mu, dan kamu mendapat ${g} emas sebagai tanda terima kasih.`,
-    ms: (n, k, g) => `Persatuan ${n} meminjam ${KLASS.ms[k]} anda, dan anda menerima ${g} emas sebagai tanda terima kasih.`,
+    en: (n, g) => `${n} sent you ${g} gold as thanks. Collect it at the keep!`,
+    sv: (n, g) => `${n} skickade ${g} guld till dig som tack. Hämta det i borgen!`,
+    de: (n, g) => `${n} hat dir ${g} Gold als Dank geschickt. Hol es dir in der Burg!`,
+    fr: (n, g) => `${n} t'a envoyé ${g} pièces d'or en remerciement. Viens les récupérer à la forteresse !`,
+    es: (n, g) => `${n} te ha enviado ${g} monedas de oro como agradecimiento. ¡Recógelas en la fortaleza!`,
+    it: (n, g) => `${n} ti ha inviato ${g} monete d'oro come ringraziamento. Ritirale nella fortezza!`,
+    pt: (n, g) => `${n} enviou ${g} moedas de ouro para você como agradecimento. Pegue-as na fortaleza!`,
+    nl: (n, g) => `${n} heeft je ${g} goud gestuurd als dank. Haal het op in de burcht!`,
+    da: (n, g) => `${n} har sendt dig ${g} guld som tak. Hent det i borgen!`,
+    nb: (n, g) => `${n} har sendt deg ${g} gull som takk. Hent det i borgen!`,
+    fi: (n, g) => `${n} lähetti sinulle ${g} kultaa kiitokseksi. Nouda se linnasta!`,
+    pl: (n, g) => `Gracz ${n} przesyła ci ${g} ${plPl(g, 'sztukę', 'sztuki', 'sztuk')} złota w podziękowaniu. Odbierz je w twierdzy!`,
+    tr: (n, g) => `${n} teşekkür olarak sana ${g} altın gönderdi. Kaleye gelip al!`,
+    id: (n, g) => `${n} mengirimimu ${g} emas sebagai tanda terima kasih. Ambil di benteng!`,
+    ms: (n, g) => `${n} menghantar ${g} emas kepada anda sebagai tanda terima kasih. Ambil di kubu!`,
   },
   // kom tillbaka (efter 3, 7 och 14 dagar utan spel)
   tillbaka: {
-    en: () => 'New notes are pinned to the quest board, and your knight is asleep in the hall. Come back!',
-    sv: () => 'Nya lappar sitter på uppdragstavlan, och din riddare har somnat i salen. Kom tillbaka!',
-    de: () => 'Neue Zettel hängen an der Auftragstafel, und dein Ritter schläft in der Halle. Komm zurück!',
-    fr: () => 'De nouvelles notes sont épinglées au tableau des quêtes, et ton chevalier dort dans la grande salle. Reviens vite !',
-    es: () => 'Hay notas nuevas en el tablón de misiones y tu caballero se ha dormido en el salón. ¡Vuelve!',
-    it: () => 'Ci sono nuovi biglietti sulla bacheca delle missioni e il tuo cavaliere dorme nella sala. Torna da noi!',
-    pt: () => 'Há novos bilhetes no quadro de missões, e seu cavaleiro adormeceu no salão. Volte logo!',
-    nl: () => 'Er hangen nieuwe briefjes op het opdrachtenbord, en je ridder slaapt in de zaal. Kom terug!',
-    da: () => 'Der hænger nye sedler på opgavetavlen, og din ridder sover i hallen. Kom tilbage!',
-    nb: () => 'Det henger nye lapper på oppdragstavla, og ridderen din sover i hallen. Kom tilbake!',
-    fi: () => 'Tehtävätaululla on uusia lappuja, ja ritarisi nukkuu salissa. Tule takaisin!',
-    pl: () => 'Na tablicy zleceń wiszą nowe kartki, a twój rycerz zasnął w sali. Wróć do nas!',
-    tr: () => 'Görev panosuna yeni notlar asıldı ve şövalyen salonda uyuyor. Geri dön!',
-    id: () => 'Ada catatan baru di papan misi, dan ksatriamu tertidur di aula. Ayo kembali!',
-    ms: () => 'Ada nota baharu di papan misi, dan kesatria anda tertidur di dewan. Kembalilah!',
-  },
-  // utbyggnaden 1.1 (Frostfjällen + Frostlyktefesten): en gång till spelare som slutat, när 1.1 ligger i App Store.
-  // Ortnamnen som i asc/asc-gamecenter.mjs.
-  nyvarld: {
-    en: () => 'A new world is open! Frostfell waits beyond the northern pass, and the Frost Lantern Festival has begun.',
-    sv: () => 'En ny värld är öppen! Frostfjällen väntar bortom norra passet, och Frostlyktefesten har börjat.',
-    de: () => 'Eine neue Welt ist offen! Die Frostberge warten hinter dem Nordpass, und das Frostlaternenfest hat begonnen.',
-    fr: () => 'Un nouveau monde est ouvert ! Les Monts Givrés t\'attendent au-delà du col du nord, et la Fête des lanternes de givre a commencé.',
-    es: () => '¡Un nuevo mundo está abierto! Los Montes Helados te esperan más allá del paso del norte, y ha empezado el Festival de los Faroles de Escarcha.',
-    it: () => 'Un nuovo mondo è aperto! Montebrina ti aspetta oltre il passo del nord, ed è iniziata la Festa delle Lanterne di Brina.',
-    pt: () => 'Um novo mundo está aberto! Os Montes Gelados esperam por você além do passo do norte, e o Festival das Lanternas de Gelo começou.',
-    nl: () => 'Een nieuwe wereld is open! De Vorstbergen wachten achter de noordelijke pas, en het Vorstlantaarnfeest is begonnen.',
-    da: () => 'En ny verden er åben! Frostfjeldene venter bag det nordlige pas, og Frostlygtefesten er begyndt.',
-    nb: () => 'En ny verden er åpen! Frostfjellene venter bortenfor nordpasset, og Frostlyktefesten har begynt.',
-    fi: () => 'Uusi maailma on auki! Hallatunturit odottavat pohjoisen solan takana, ja Hallalyhtyjuhla on alkanut.',
-    pl: () => 'Nowy świat jest otwarty! Mroźne Szczyty czekają za północną przełęczą, a Festiwal Mroźnych Latarni już się zaczął.',
-    tr: () => 'Yeni bir dünya açıldı! Ayaz Dağları kuzey geçidinin ötesinde seni bekliyor ve Ayaz Fenerleri Şenliği başladı.',
-    id: () => 'Dunia baru telah terbuka! Pegunungan Beku menanti di balik celah utara, dan Festival Lentera Beku telah dimulai.',
-    ms: () => 'Dunia baharu telah dibuka! Banjaran Beku menanti di sebalik laluan utara, dan Pesta Tanglung Beku telah bermula.',
+    en: () => 'Dawn is breaking over Dawnkeep, and your heroes are waiting at the gate. Come back!',
+    sv: () => 'Gryningen lyser över Dawnkeep, och dina hjältar väntar vid porten. Kom tillbaka!',
+    de: () => 'Über Dawnkeep bricht der Morgen an, und deine Helden warten am Tor. Komm zurück!',
+    fr: () => "L'aube se lève sur Dawnkeep, et tes héros t'attendent à la porte. Reviens vite !",
+    es: () => 'Amanece sobre Dawnkeep y tus héroes te esperan en la puerta. ¡Vuelve!',
+    it: () => "L'alba sorge su Dawnkeep e i tuoi eroi ti aspettano al portone. Torna da noi!",
+    pt: () => 'O dia está nascendo sobre Dawnkeep, e seus heróis esperam por você no portão. Volte logo!',
+    nl: () => 'De dageraad breekt aan boven Dawnkeep, en je helden wachten bij de poort. Kom terug!',
+    da: () => 'Daggryet bryder frem over Dawnkeep, og dine helte venter ved porten. Kom tilbage!',
+    nb: () => 'Det gryr av dag over Dawnkeep, og heltene dine venter ved porten. Kom tilbake!',
+    fi: () => 'Aamu sarastaa Dawnkeepin yllä, ja sankarisi odottavat portilla. Tule takaisin!',
+    pl: () => 'Nad Dawnkeep wstaje świt, a twoi bohaterowie czekają przy bramie. Wróć do nas!',
+    tr: () => "Dawnkeep'te şafak sökülüyor ve kahramanların kapıda seni bekliyor. Geri dön!",
+    id: () => 'Fajar menyingsing di atas Dawnkeep, dan para pahlawanmu menunggu di gerbang. Ayo kembali!',
+    ms: () => 'Fajar menyinsing di atas Dawnkeep, dan wira anda sedang menanti di pintu gerbang. Kembalilah!',
   },
 };
-// «Ny värld öppen»-pushen går ut först när App Store visar version NY_VARLD eller senare (kollas högst var 6:e timme)
-const NY_VARLD = '1.1';
-let butik = { t: 0, ute: false };
-const verNr = (v) => String(v || '0').split('.').map((x) => +x || 0);
-const minst = (v, m) => { const a = verNr(v), b = verNr(m); for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); } return true; };
-async function nyVarldUte(nu, env) {
-  if (env?.NY_VARLD_NU === '1') return true;   // bara för proven (wrangler dev)
-  if (butik.ute || nu - butik.t < 6 * H) return butik.ute;
-  butik.t = nu;
-  try { const j = await (await fetch(`https://itunes.apple.com/lookup?id=${APP_ID}&country=us`)).json(); butik.ute = minst(j?.results?.[0]?.version, NY_VARLD); } catch { /* försök igen senare */ }
-  return butik.ute;
-}
-// spelets händelse (Frostlyktefesten): datumen kan bytas utan appbygge med HANDELSE_ID/HANDELSE_START/HANDELSE_END
-const HANDELSE = { id: 'lyktfest-2026', start: '2026-12-20', end: '2027-01-10' };
+// Spelets händelse: Dawnkeep Heroes 1.0 har ingen. Standardsvaret är därför id 'none' med datum långt fram, så att
+// en klient som jämför datum aldrig ser den som aktiv. En händelse slås på utan appbygge med Worker-variablerna
+// HANDELSE_ID/HANDELSE_START/HANDELSE_END.
+const HANDELSE = { id: 'none', start: '2099-12-30', end: '2099-12-31' };
 const datumOk = (s) => DAG_RE.test(s) && new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
 function handelse(env) {
   const id = String(env?.HANDELSE_ID || ''), start = String(env?.HANDELSE_START || ''), end = String(env?.HANDELSE_END || '');
@@ -185,7 +125,7 @@ function handelse(env) {
   };
   return h.start <= h.end ? h : { ...HANDELSE };
 }
-const text =(typ, sprak, ...a) => (TEXT[typ][sprak] || TEXT[typ].en)(...a);
+const text = (typ, sprak, ...a) => (TEXT[typ][sprak] || TEXT[typ].en)(...a);
 
 // ---------- tvätt av indata ----------
 const heltal = (v, min, max) => Math.max(min, Math.min(max, Math.round(+v || 0)));
@@ -223,7 +163,9 @@ function lokal(nu, tz) {
   const d = new Date(nu - +tz * 60000);
   return { h: d.getUTCHours(), dag: d.toISOString().slice(0, 10) };
 }
-const tyst = (nu, tz) => { const h = lokal(nu, tz).h; return h < 8 || h >= 22; }; // tysta timmar 22–08 hos mottagaren
+const TYST_FRAN = 21, TYST_TILL = 8; // tysta timmar 21–08 hos mottagaren (spelens notisregel)
+const tystH = (h) => h < TYST_TILL || h >= TYST_FRAN;
+const tyst = (nu, tz) => tystH(lokal(nu, tz).h);
 // dagen följer spelarens kalenderdag: godta UTC-dagen ± 1
 const dagOk = (dag, nu) => DAG_RE.test(dag) && [-1, 0, 1].some((k) => new Date(nu + k * DAG).toISOString().slice(0, 10) === dag);
 
@@ -242,7 +184,7 @@ async function apnsJwt(env) {
   jwt = `${h}.${k}.${b64u(sig)}`; jwtT = s;
   return jwt;
 }
-const DJUP = { van: 'dagens', tillbaka: 'dagens', tack: 'tack', nyvarld: 'dagens' }; // appen öppnar gillet för allt utom tack/vanner
+const DJUP = { van: 'dagens', tillbaka: 'dagens', tack: 'tack' }; // appen öppnar borgen för allt utom tack/vanner
 async function skickaPush(env, token, body, typ) {
   if (!env.APNS_KEY) return { status: 0, reason: 'ingen APNS_KEY' };
   try {
@@ -270,7 +212,7 @@ async function kompisPush(env, namn, antal, lista) {
   if (bort.length) await hubOf(env).glomToken(bort);
 }
 async function tackPush(env, p) {
-  const r = await skickaPush(env, p.token, text('tack', p.sprak, p.namn, p.klass, p.guld), 'tack');
+  const r = await skickaPush(env, p.token, text('tack', p.sprak, p.namn, p.guld), 'tack');
   if (borta(r)) await hubOf(env).glomToken([p.token]);
 }
 // kom tillbaka-push (hubbens larm, varje timme): efter 3, 7 och 14 dagar utan besök, sedan tyst
@@ -280,26 +222,18 @@ async function tillbaka(env, nu, hub = hubOf(env)) {
   const res = await Promise.all(lista.map((p) => skickaPush(env, p.token, text('tillbaka', p.sprak), 'tillbaka')));
   await hub.tbKlart(lista.filter((p, i) => res[i].status === 200).map((p) => ({ kod: p.kod, steg: p.steg })), nu);
   const bort = lista.filter((p, i) => borta(res[i])).map((p) => p.token);
-  // Frostfjällen har öppnat (1.1): en push till dem som inte spelat på 3 dagar (högst en gång per spelare, inom gratisnivåns anrop)
-  const plats = PER_VARV - lista.length - 1;
-  if (plats > 0 && await nyVarldUte(nu, env)) {
-    const ny = (await hub.planNy(nu)).filter((p) => !lista.some((q) => q.kod === p.kod)).slice(0, plats);
-    const r2 = await Promise.all(ny.map((p) => skickaPush(env, p.token, text('nyvarld', p.sprak), 'nyvarld')));
-    await hub.nvKlart(ny.filter((p, i) => r2[i].status === 200 || borta(r2[i])).map((p) => p.kod));
-    bort.push(...ny.filter((p, i) => borta(r2[i])).map((p) => p.token));
-  }
   if (bort.length) await hub.glomToken(bort);
 }
 
 function landning(kod) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-itunes-app" content="app-id=${APP_ID}"><meta name="robots" content="noindex"><title>Dawnkeep Heroes</title>
-<style>html,body{height:100%;margin:0}body{background:#2a1d2e;color:#efd9a7;font:17px/1.5 Georgia,'Times New Roman',serif;display:flex;align-items:center;justify-content:center;text-align:center}
-main{padding:32px 24px;max-width:360px}h1{font-size:28px;margin:0 0 8px;letter-spacing:.5px}p{margin:0 0 20px;color:#d8c49a}
-.kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#d9532b;margin:0 0 28px}
-a.knapp{display:block;background:#d9532b;color:#fff8ec;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:12px;margin:0 0 18px}
-a.lank{color:#4f9d9a;font-size:15px}</style></head><body><main>
-<h1>Dawnkeep Heroes</h1><p>A friend wants you at the adventurers' guild in Dawnkeep. Lend each other heroes and share the loot!</p>
+<style>html,body{height:100%;margin:0}body{background:#1f1b3a;background-image:linear-gradient(180deg,#1f1b3a 0%,#3a2a55 55%,#e8798a 100%);color:#fff8ec;font:17px/1.5 Georgia,'Times New Roman',serif;display:flex;align-items:center;justify-content:center;text-align:center}
+main{padding:32px 24px;max-width:360px;background:rgba(31,27,58,.82);border:2px solid #f2c14e;border-radius:14px;margin:16px}h1{font-size:28px;margin:0 0 8px;letter-spacing:.5px;color:#f2c14e}p{margin:0 0 20px;color:#efd9c4}
+.kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#f2c14e;margin:0 0 28px}
+a.knapp{display:block;background:#f2c14e;color:#1f1b3a;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:12px;margin:0 0 18px}
+a.lank{color:#f5b8c0;font-size:15px}</style></head><body><main>
+<h1>Dawnkeep Heroes</h1><p>A friend invites you to Dawnkeep, the keep at the edge of the world where the sun rises. Add their code, gather your heroes and see who clears the most quests by dawn!</p>
 <div class="kod">${kod}</div>
 <a class="knapp" href="dawnkeep://v/${kod}">Open Dawnkeep Heroes</a>
 <a class="lank" href="${APPSTORE}">Don't have the game? Get it on the App Store</a>
@@ -314,7 +248,7 @@ export default {
     const hub = hubOf(env), nu = Date.now();
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (sok === '/') return new Response('Dawnkeep Heroes – the quest board is open.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
+      if (sok === '/') return new Response('Dawnkeep Heroes – dawn breaks over the keep, and the heroes are ready.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
       if (sok.startsWith('/v/')) {
         const kod = sok.slice(3);
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
@@ -349,19 +283,12 @@ export default {
         await hub.tbKlart(lista.map((p) => ({ kod: p.kod, steg: p.steg })), vid);
         return svar({ ok: true, plan: lista.map((p) => ({ kod: p.kod, steg: p.steg, text: text('tillbaka', p.sprak) })) });
       }
-      // torrkörning av «Frostfjällen har öppnat» för testkoderna (skickar inget, men bokför)
-      if (sok === '/test/nyvarld') {
-        const koder = (Array.isArray(d.koder) ? d.koder : []).map(String).filter((k) => KOD_RE.test(k));
-        const vid = +d.nu || nu, lista = koder.length ? await hub.planNy(vid, koder) : [];
-        await hub.nvKlart(lista.map((p) => p.kod));
-        return svar({ ok: true, plan: lista.map((p) => ({ kod: p.kod, text: text('nyvarld', p.sprak) })) });
-      }
       // när hubbens larm (kom tillbaka-rundan) går nästa gång (ms, eller null)
       if (sok === '/test/larm') return svar({ ok: true, larm: await hub.larm() });
-      // alla pushtexter och klassnamn på ett språk (för att granska översättningarna)
+      // alla pushtexter på ett språk (för att granska översättningarna)
       if (sok === '/test/texter') {
         const s = sprakRen(d.sprak);
-        return svar({ ok: true, sprak: s, van: [1, 2, 5].map((k) => text('van', s, 'Ella', k)), tack: KLASSER.map((k) => text('tack', s, 'Ella', k, 120)), tillbaka: text('tillbaka', s), nyvarld: text('nyvarld', s), klass: KLASS[s] });
+        return svar({ ok: true, sprak: s, van: [1, 2, 5, 22].map((k) => text('van', s, 'Ella', k)), tack: [1, 3, 120].map((g) => text('tack', s, 'Ella', g)), tillbaka: text('tillbaka', s) });
       }
       return svar({ ok: false, fel: 'okänd adress' }, 404);
     }
@@ -416,7 +343,7 @@ export default {
       const p = { kod, klass, guld: heltal(d.guld, 0, TACK_MAX), hjalte: namnRen(d.namn, 16) || null };
       const r = await hub.tack(id, p, nu);
       if (!r.ok) return svar(r);
-      if (test && d.torr) return svar({ ok: true, guld: p.guld, push: r.push ? { kod, text: text('tack', r.push.sprak, r.push.namn, klass, p.guld) } : null });
+      if (test && d.torr) return svar({ ok: true, guld: p.guld, push: r.push ? { kod, text: text('tack', r.push.sprak, r.push.namn, p.guld) } : null });
       if (r.push) ctx.waitUntil(tackPush(env, { ...r.push, klass, guld: p.guld }));
       return svar({ ok: true });
     }
@@ -446,8 +373,6 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS tack (nr INTEGER PRIMARY KEY AUTOINCREMENT, till TEXT NOT NULL, fran TEXT NOT NULL, namn TEXT NOT NULL,
         klass TEXT NOT NULL, hjalte TEXT, guld INTEGER NOT NULL, t INTEGER NOT NULL, hamtad INTEGER NOT NULL DEFAULT 0);
       CREATE INDEX IF NOT EXISTS tack_till ON tack (till, t);`);
-    // nv = 1 när «Frostfjällen har öppnat» skickats (1.1)
-    try { this.sql.exec('ALTER TABLE spelare ADD COLUMN nv INTEGER NOT NULL DEFAULT 0'); } catch { /* finns redan */ }
   }
   rader(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
   rad(q, ...a) { return this.rader(q, ...a)[0] || null; }
@@ -480,7 +405,7 @@ export class Hub extends DurableObject {
     if (!r) {
       r = { kod: this.nyKod() };
       this.sql.exec('INSERT INTO spelare (id, kod, namn, sprak, tz, rang, streak, sedd) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        id, r.kod, p.namn || 'Scribe', p.sprak || 'en', p.tz || '0', p.rang, p.streak || 0, nu);
+        id, r.kod, p.namn || 'Castellan', p.sprak || 'en', p.tz || '0', p.rang, p.streak || 0, nu);
     } else {
       this.sql.exec(`UPDATE spelare SET namn = COALESCE(?, namn), sprak = COALESCE(?, sprak), tz = COALESCE(?, tz), rang = COALESCE(?, rang),
         streak = COALESCE(?, streak), sedd = ?, tb = 0, tb_t = NULL WHERE id = ?`, p.namn, p.sprak, p.tz, p.rang, p.streak, nu, id);
@@ -524,8 +449,8 @@ export class Hub extends DurableObject {
     this.sql.exec('DELETE FROM vanner WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', jag.kod, kod, kod, jag.kod);
     return { ok: true };
   }
-  // dagens resultat: antalet hemkomna grupper växer under dagen, så värdena höjs men sänks aldrig samma dag.
-  // Kompispush går första gången i dag som minst en grupp har kommit hem.
+  // dagens resultat: antalet klarade uppdrag (stjarnor) växer under dagen, så värdena höjs men sänks aldrig samma dag.
+  // Kompispushen («din kompis spelar nu») går första gången i dag som minst ett uppdrag är klarat.
   dag(id, p, nu) {
     const jag = this.jag(id, nu);
     if (!jag) return { ok: false, fel: 'id' };
@@ -544,9 +469,9 @@ export class Hub extends DurableObject {
     const push = [];
     for (const f of this.rader(`SELECT s.id, s.kod, s.token, s.sprak, s.tz, s.dag, s.stjarnor, s.vpush FROM vanner v JOIN spelare s ON s.kod = v.b
       WHERE v.a = ? AND s.token IS NOT NULL`, jag.kod)) {
-      if (f.dag && f.dag >= p.dag && f.stjarnor > 0) continue; // har redan fått hem en grupp i dag
+      if (f.dag && f.dag >= p.dag && f.stjarnor > 0) continue; // har redan klarat ett uppdrag i dag (spelar redan)
       const l = lokal(nu, f.tz);
-      if (l.h < 8 || l.h >= 22) continue;             // tysta timmar 22–08 hos mottagaren
+      if (tystH(l.h)) continue;                       // tysta timmar 21–08 hos mottagaren
       if (f.vpush === l.dag) continue;                // högst en kompispush per mottagare och dag
       this.sql.exec('UPDATE spelare SET vpush = ? WHERE id = ?', l.dag, f.id);
       push.push({ kod: f.kod, token: f.token, sprak: f.sprak });
@@ -609,13 +534,5 @@ export class Hub extends DurableObject {
       .filter((r) => { const h = lokal(nu, r.tz).h; return h >= 17 && h < 20; })
       .slice(0, PER_VARV);
   }
-  // «Frostfjällen har öppnat»: spelare som inte varit inne på 3 dagar (men inom 60), en gång, 17–20 i egen tid
-  planNy(nu, bara) {
-    return this.rader('SELECT kod, token, sprak, tz FROM spelare WHERE token IS NOT NULL AND nv = 0 AND sedd < ? AND sedd > ? ORDER BY sedd DESC LIMIT 2000', nu - TB[0], nu - 60 * DAG)
-      .filter((r) => !bara || bara.includes(r.kod))
-      .filter((r) => { const h = lokal(nu, r.tz).h; return h >= 17 && h < 20; })
-      .slice(0, PER_VARV);
-  }
-  nvKlart(koder) { for (const k of koder) this.sql.exec('UPDATE spelare SET nv = 1 WHERE kod = ?', k); }
   tbKlart(lista, nu) { for (const p of lista) this.sql.exec('UPDATE spelare SET tb = ?, tb_t = ? WHERE kod = ?', p.steg, nu, p.kod); }
 }
