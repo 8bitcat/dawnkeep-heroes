@@ -1,0 +1,27 @@
+# Dawnkeep Heroes – servern: kompisar via sexsiffrig kod, dagens hemkomna grupper, låna ut en hjälte (tackguld),
+# kompispush, tackpush och kom tillbaka-push. Gratisnivån: Worker + en SQLite-Durable Object (larm i stället för cron).
+# Driftsätt: bash tools/server-deploy.sh  (första gången med --secrets). Kontraktet står i README.md.
+# Hemligheter: APNS_KEY = Apples .p8 (teamnyckeln LSUKCX663J), TEST_NYCKEL = nyckeln för /test/*.
+name = "dawnkeep"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+workers_dev = true
+routes = [{ pattern = "dawnkeep.8bitcat.io", custom_domain = true }]
+
+[vars]
+TEAM_ID = "GYTVJ3CTBJ"
+TOPIC = "io.eightbitcat.dawnkeep"
+APNS_KEY_ID = "LSUKCX663J"
+
+# Ingen cron: kontot har nått gratisnivåns gräns på 5 cron-triggers (Cloudflare 10072). Kom tillbaka-pushen körs
+# i stället av hubbens larm (Hub.alarm) varje timme, som sätts när första spelaren registreras (/reg).
+[triggers]
+crons = []
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]

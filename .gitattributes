@@ -1,5 +1,2 @@
-* text=auto eol=lf
-*.png binary
-*.jpg binary
-*.m4a binary
-*.zip binary
+*.sh text eol=lf
+*.rb text eol=lf
