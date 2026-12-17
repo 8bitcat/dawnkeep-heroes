@@ -153,6 +153,23 @@ export function bestFor(h, slot) {
   for (const id of S.inv) { const it = itemInfo(id); if (!it || it.slot !== slot || !canWear(h, id)) continue; if (slot === 'c' && cur && it.type !== cur.type) continue; if (!best || it.t > best.t) best = it; }
   return best && (!cur || best.t > cur.t) ? best.id : null;
 }
+export const itemSlot = (id) => itemInfo(id)?.slot || null;
+// föremålets huvudtal: vapen → Anfall (stav och klubba → Magi), rustning → Försvar, smycke → sitt eget tal
+export function mainStat(id) { const it = itemInfo(id); if (!it) return null; if (it.slot === 'w') return it.type === 'staff' || it.type === 'mace' ? 'mag' : 'atk'; if (it.slot === 'a') return 'def'; return CHARMS[it.type].st; }
+// hjältens huvudtal nu och med föremålet på sig (det hjälten har på platsen byts ut): { st, from, to }
+export function gearDiff(h, id) {
+  const it = itemInfo(id); if (!it || !canWear(h, id)) return null;
+  const st = mainStat(id), from = stats(h)[st] || 0, g = h.gear[it.slot];
+  h.gear[it.slot] = id; const to = stats(h)[st] || 0; h.gear[it.slot] = g;
+  return { st, from, to };
+}
+// den hjälte som har mest nytta av föremålet (gruppen först) och hur mycket: { h, d } eller null
+export function bestUser(id) {
+  let best = null;
+  const order = [...S.party.map(heroById).filter(Boolean), ...S.heroes.filter((h) => !S.party.includes(h.id))];
+  for (const h of order) { const d = gearDiff(h, id); if (d && d.to > d.from && (!best || d.to - d.from > best.d.to - best.d.from)) best = { h, d }; }
+  return best;
+}
 export const upgradeReady = (h) => ['w', 'a', 'c'].some((s) => bestFor(h, s) || (s === 'c' && !h.gear.c && S.inv.some((id) => itemInfo(id)?.slot === 'c')));
 export function autoEquip(h) { let n = 0; for (const s of ['w', 'a', 'c']) { const id = bestFor(h, s) || (s === 'c' && !h.gear.c ? S.inv.find((x) => itemInfo(x)?.slot === 'c') : null); if (id && equip(h, id, true)) n++; } if (n) persist(); return n; }
 

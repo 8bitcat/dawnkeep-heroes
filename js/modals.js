@@ -14,7 +14,7 @@ import { CLASSES, SKILLS, BURSTS, MONSTERS, ELEM, BUILDINGS, GIFTS, DAILY, DAILY
 import {
   S, persist, heroById, stats, power, skillsOf, xpNeed, equip, unequip, canWear, bestFor, autoEquip, sellItem, sellPrice,
   itemPrice, forgeList, buyItem, bLvl, upCost, upgrade, treasuryRate, treasuryAmount, treasuryCap, collectTreasury, potions,
-  ethers, starsOf, nextStory, storyQuest, giftReady, takeGift, streakNow, dailyList, owns, offerLeft, HOUR,
+  ethers, starsOf, nextStory, storyQuest, giftReady, takeGift, streakNow, dailyList, owns, offerLeft, HOUR, gearDiff, bestUser, itemSlot,
 } from './state.js';
 import {
   fmtTime, fmtN, fit, clsName, regName, qName, lvLabel, starRow, fullItemName, itemTile, pill, productName, productDesc,
@@ -115,6 +115,19 @@ M.pick = (c) => {
 // ---------- hjälten: värden, utrustning och förmågor ----------
 const STATN = { hp: ['HP', 'HP'], mp: ['MP', 'MP'], atk: ['Attack', 'Anfall'], def: ['Defense', 'Försvar'], mag: ['Magic', 'Magi'], spd: ['Speed', 'Snabbhet'] };
 const SLOTN = { w: ['Weapon', 'Vapen'], a: ['Armor', 'Rustning'], c: ['Charm', 'Smycke'] };
+const STATN2 = { ...STATN, gold: ['Gold', 'Guld'], burst: ['Dawnburst', 'Dawnburst'] };
+// «Anfall 12 → 18 (+6)», och för lyckoslanten och gryningsstenen «Guld +6 %»
+function diffText(d) {
+  const x = d.to - d.from, sg = x > 0 ? '+' : x < 0 ? '−' : '±', n = L(STATN2[d.st] || ['', '']);
+  return d.st === 'gold' || d.st === 'burst' ? `${n} ${sg}${Math.abs(x)} %` : `${n} ${fmtN(d.from)} → ${fmtN(d.to)} (${sg}${Math.abs(x)})`;
+}
+// smedjans plan för «Köp det bästa åt alla»: det bästa föremålet per hjälte och plats som är en förbättring
+function forgePlan() {
+  const best = new Map();
+  for (const id of forgeList()) { const b = bestUser(id); if (!b) continue; const k = b.h.id + ':' + itemSlot(id), o = best.get(k); if (!o || b.d.to - b.d.from > o.gain) best.set(k, { id, h: b.h, gain: b.d.to - b.d.from }); }
+  const list = [...best.values()];
+  return { list, cost: list.reduce((a, x) => a + itemPrice(x.id), 0) };
+}
 M.hero = (c) => {
   const h = heroById(G.mdata.id);
   if (!h) { G.close(); return; }
@@ -149,7 +162,8 @@ M.hero = (c) => {
     if (id) itemTile(c, id, r.x + 4, y + 4); else { fillRR(c, r.x + 4, y + 4, 22, 22, 4, 'rgba(60,30,60,0.15)'); icon(c, 'plus', r.x + 7, y + 7); }
     text(c, L(SLOTN[sl]), r.x + 32, y + 4, { color: PAL.ink2, scale: 0.75 });
     text(c, fit(id ? fullItemName(id) : L(['Empty', 'Tom']), r.w - 70, 0.95, true), r.x + 32, y + 15, { color: id ? PAL.ink : PAL.pap4, bold: true, scale: 0.95 });
-    if (bestFor(h, sl)) icon(c, 'up', r.x + r.w - 32, y + 8, { size: 12 });
+    const bf = bestFor(h, sl), bd = bf && gearDiff(h, bf);
+    if (bd) { const t = `+${bd.to - bd.from} ${L(STATN2[bd.st])}`; icon(c, 'up', r.x + r.w - 34 - textW(t, 0.75, true), y + 9, { size: 10 }); text(c, t, r.x + r.w - 22, y + 10, { align: 'r', color: PAL.gras4, scale: 0.75, bold: true }); }
     icon(c, 'back', r.x + r.w - 16, y + 8, { size: 12, alpha: 0.4 });
     G.rects['slot_' + sl] = { x: r.x, y, w: r.w, h: 30 }; hit(r.x, y, r.w, 30, () => { G.close(); G.show('gear', { id: h.id, slot: sl }); });
     y += 33;
@@ -187,15 +201,17 @@ M.gear = (c) => {
   let y = r.y;
   if (cur) { panel(c, r.x, y, r.w, 28, 'gold'); itemTile(c, cur, r.x + 3, y + 3); text(c, fit(fullItemName(cur), r.w - 90, 0.95, true), r.x + 30, y + 4, { color: PAL.ink, bold: true, scale: 0.95 }); text(c, L(['Equipped', 'På']), r.x + 30, y + 15, { color: PAL.ink2, scale: 0.75 }); if (sl === 'c') button(c, r.x + r.w - 58, y + 5, 54, 18, L(['Take off', 'Ta av']), () => { unequip(h, 'c'); play('equip', 0.5); }, { kind: 'pap', small: true }); y += 32; }
   if (!list.length) { para(c, L(['Nothing in the bag for this slot. Win quests or visit the Forge in the keep.', 'Inget i packningen för den här platsen. Vinn uppdrag eller gå till smedjan i borgen.']), r.x, y + 10, r.w, { color: PAL.ink2, align: 'c' }); return; }
-  const rowH = 30, off = scroll(c, 'gear', r.x - 2, y, r.w + 4, r.y + r.h - y, list.length * rowH);
+  const rowH = 32, off = scroll(c, 'gear', r.x - 2, y, r.w + 4, r.y + r.h - y, list.length * rowH);
   list.forEach((id, i) => {
-    const yy = y + i * rowH - off, ok = canWear(h, id), better = cur ? +id.slice(-1) > +cur.slice(-1) : true;
+    const yy = y + i * rowH - off, ok = canWear(h, id), d = ok && gearDiff(h, id), better = d ? d.to > d.from : false;
     panel(c, r.x, yy, r.w, rowH - 3, ok ? 'note' : 'night');
-    itemTile(c, id, r.x + 3, yy + 2.5);
-    text(c, fit(fullItemName(id), r.w - 120, 0.9, true), r.x + 30, yy + 3, { color: ok ? PAL.ink : PAL.natt0, bold: true, scale: 0.9 });
-    text(c, ok ? (better ? L(['Better', 'Bättre']) : L(['Weaker', 'Sämre'])) : L(['Another class', 'En annan klass']), r.x + 30, yy + 14, { color: ok ? (better ? PAL.gras4 : PAL.ink2) : PAL.natt0, scale: 0.75 });
-    button(c, r.x + r.w - 88, yy + 4, 40, 18, fmtN(sellPrice(id)), () => { if (sellItem(id)) { play('coins', 0.6); say1(L(['Sold for {0} gold.', 'Såld för {0} guld.'], sellPrice(id))); } }, { kind: 'pap', small: true, icon: 'coin' });
-    if (ok) button(c, r.x + r.w - 44, yy + 4, 40, 18, L(['Wear', 'Ta på']), () => { if (equip(h, id)) { play('equip'); back(); } }, { kind: better ? 'go' : 'teal', small: true });
+    c.save(); if (ok && !better) c.globalAlpha = 0.6;
+    itemTile(c, id, r.x + 3, yy + 3.5);
+    text(c, fit(fullItemName(id), r.w - 128, 0.9, true), r.x + 30, yy + 4, { color: ok ? PAL.ink : PAL.natt0, bold: true, scale: 0.9 });
+    text(c, fit(d ? diffText(d) : L(['Another class', 'En annan klass']), r.w - 128, 0.75, true), r.x + 30, yy + 16, { color: ok ? (better ? PAL.gras4 : PAL.ink2) : PAL.natt0, scale: 0.75, bold: better });
+    c.restore();
+    button(c, r.x + r.w - 96, yy + 2.5, 44, 24, fmtN(sellPrice(id)), () => { if (sellItem(id)) { play('coins', 0.6); say1(L(['Sold for {0} gold.', 'Såld för {0} guld.'], sellPrice(id))); } }, { kind: 'pap', small: true, icon: 'coin' });
+    if (ok) { button(c, r.x + r.w - 48, yy + 2.5, 48, 24, L(['Wear', 'Ta på']), () => { if (equip(h, id)) { play('equip'); back(); } }, { kind: better ? 'go' : 'teal', small: true }); G.rects['wear' + i] = { x: r.x + r.w - 48, y: yy + 2.5, w: 48, h: 24 }; }
   });
   endScroll(c);
 };
@@ -228,28 +244,40 @@ M.building = (c) => {
 };
 // smedjan: dagens varor
 M.forge = (c) => {
-  const r = modal(c, W0(), 340, L(['The Forge', 'Smedjan']), close);
+  const r = modal(c, W0(), 372, L(['The Forge', 'Smedjan']), close);
   para(c, L(['New wares every day. Level up the Forge for better ones.', 'Nya varor varje dag. Bygg ut smedjan för bättre.']), r.x, r.y, r.w, { color: PAL.ink2, align: 'c', scale: 0.85 });
-  const list = forgeList(), rowH = 36, y0 = r.y + 22;
+  const list = forgeList(), rowH = 38, y0 = r.y + 22;
+  const buy = (id, h) => {
+    if (!buyItem(id)) return false;
+    // den som har mest nytta tar på sig det direkt
+    if (h && equip(h, id)) say1(L(['{0} put on {1}.', '{0} tog på {1}.'], h.name, fullItemName(id)));
+    else say1(L(['In the bag.', 'I packningen.']));
+    G.st8('smedja_kop'); return true;
+  };
   list.forEach((id, i) => {
-    const y = y0 + i * rowH, who = S.heroes.filter((h) => canWear(h, id));
-    const better = who.find((h) => { const it = h.gear[{ sword: 'w', mace: 'w', staff: 'w', daggers: 'w', bow: 'w', fists: 'w', lance: 'w', heavy: 'a', robe: 'a', light: 'a' }[id.replace(/\d$/, '')] || 'c']; return !it || +it.slice(-1) < +id.slice(-1); });
-    panel(c, r.x, y, r.w, rowH - 4, 'note');
-    itemTile(c, id, r.x + 4, y + 5);
-    text(c, fit(fullItemName(id), r.w - 110, 0.95, true), r.x + 32, y + 4, { color: PAL.ink, bold: true, scale: 0.95 });
-    text(c, fit(who.length ? who.map((h) => h.name).join(', ') : L(['Nobody can use it yet', 'Ingen kan använda den än']), r.w - 110, 0.75), r.x + 32, y + 17, { color: better ? PAL.gras4 : PAL.ink2, scale: 0.75 });
+    const y = y0 + i * rowH, who = S.heroes.filter((h) => canWear(h, id)), b = bestUser(id);
+    panel(c, r.x, y, r.w, rowH - 4, b ? 'note' : 'night');
+    c.save(); if (!b) c.globalAlpha = 0.65;
+    itemTile(c, id, r.x + 4, y + 6);
+    text(c, fit(fullItemName(id), r.w - 106, 0.95, true), r.x + 32, y + 4, { color: b ? PAL.ink : PAL.natt0, bold: true, scale: 0.95 });
+    const line2 = b ? `${b.h.name} · ${diffText(b.d)}` : who.length ? L(['Worse than what they have', 'Sämre än det de har']) : L(['Nobody can use it yet', 'Ingen kan använda den än']);
+    text(c, fit(line2, r.w - 106, 0.75, !!b), r.x + 32, y + 18, { color: b ? PAL.gras4 : PAL.natt0, scale: 0.75, bold: !!b });
+    c.restore();
     const p = itemPrice(id);
-    button(c, r.x + r.w - 70, y + 6, 66, 20, fmtN(p), () => {
-      if (!buyItem(id)) { say1(L(['Not enough gold.', 'Inte tillräckligt med guld.']), 'bad'); return; }
-      play('coins');
-      // kort väg: den som har mest nytta tar på sig det direkt
-      const h = better || null;
-      if (h && equip(h, id)) { play('equip'); say1(L(['{0} put on {1}.', '{0} tog på {1}.'], h.name, fullItemName(id))); }
-      else say1(L(['In the bag.', 'I packningen.']));
-      G.st8('smedja_kop');
-    }, { kind: better ? 'go' : 'gold', icon: 'coin', disabled: S.gold < p, onDisabled: () => say1(L(['Not enough gold.', 'Inte tillräckligt med guld.']), 'bad') });
+    button(c, r.x + r.w - 70, y + 5, 66, 24, fmtN(p), () => { if (buy(id, b?.h)) play(b ? 'equip' : 'coins'); }, { kind: b ? 'go' : 'gold', icon: 'coin', disabled: S.gold < p, onDisabled: () => say1(L(['Not enough gold.', 'Inte tillräckligt med guld.']), 'bad') });
+    G.rects['forge' + i] = { x: r.x + r.w - 70, y: y + 5, w: 66, h: 24 };
   });
   if (!list.length) text(c, L(['Sold out until tomorrow.', 'Slutsålt till i morgon.']), r.x + r.w / 2, y0 + 20, { align: 'c', color: PAL.ink2 });
+  // köp allt som gör någon bättre, och ta på det direkt
+  const plan = forgePlan();
+  if (plan.list.length > 1) {
+    const by = r.y + r.h - 26;
+    button(c, r.x + 4, by, r.w - 8, 24, `${L(['Buy the best for everyone', 'Köp det bästa åt alla'])} · ${fmtN(plan.cost)}`, () => {
+      let n = 0; for (const x of plan.list) { const it = itemPrice(x.id); if (S.gold < it) break; if (buyItem(x.id) && equip(x.h, x.id)) n++; }
+      if (n) { play('equip'); say1(L(['{0} heroes got new gear.', '{0} hjältar fick ny utrustning.'], n)); G.st8('smedja_alla'); }
+    }, { kind: 'go', icon: 'forge', disabled: S.gold < plan.cost, onDisabled: () => say1(L(['Not enough gold for everything. Buy one at a time.', 'Inte tillräckligt med guld för allt. Köp ett i taget.']), 'bad') });
+    G.rects.forge_all = { x: r.x + 4, y: by, w: r.w - 8, h: 24 };
+  }
 };
 
 // ---------- segern ----------

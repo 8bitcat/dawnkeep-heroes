@@ -1,22 +1,32 @@
-// Snabbprov: startar spelet i en iPhone-stor webbläsare, fångar konsolfel och tar skärmbilder i shots/prov-*.png.
-//   node tools/prov.mjs [lang] [query]
+// Provbilder av skärmar och rutor med en spelare en bit in: node tools/prov.mjs [språk] [bredd]  → shots/prov-<språk>/
 import { chromium } from 'playwright';
+import fs from 'node:fs';
 import { startServer } from './serve.mjs';
-import fs from 'fs';
-const lang = process.argv[2] || 'sv', extra = process.argv[3] || '';
-const srv = await startServer(8984);
-fs.mkdirSync('shots', { recursive: true });
-const b = await chromium.launch();
-const pg = await b.newPage({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 3, hasTouch: true });
-const fel = [];
-pg.on('pageerror', (e) => fel.push('pageerror: ' + e.message + ' ' + (e.stack || '').split('\n').slice(0, 4).join(' | ')));
-pg.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) fel.push('console: ' + m.text()); });
-await pg.route('**/dawnkeep.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"kod":"482915","vanner":[{"kod":"222333","namn":"Frosty Toad","rang":3,"streak":4,"inne":true,"idag":{"stjarnor":2,"tips":12}}]}' }));
-await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
-await pg.goto(`http://127.0.0.1:8984/?lang=${lang}&notch${extra}`);
-await pg.waitForTimeout(1500);
-const shot = async (n) => { await pg.screenshot({ path: `shots/prov-${n}.png` }); console.log('shot', n); };
-await shot('01-start');
-fs.writeFileSync('shots/prov-fel.txt', fel.join('\n'));
-console.log(fel.length ? fel.join('\n') : 'inga fel');
-await b.close(); srv.close();
+import { spelare } from './sparfil.mjs';
+const lang = process.argv[2] || 'sv', W = +(process.argv[3] || 390), H = W === 430 ? 932 : 844, DAG = '2026-12-14', port = 8991;
+const OUT = new URL(`../shots/prov-${lang}/`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+fs.mkdirSync(OUT, { recursive: true });
+const srv = await startServer(port), br = await chromium.launch();
+const pg = await br.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });
+const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
+for (const host of ['stats.8bitcat.io', 'appar.8bitcat.io', '8bitcat.github.io']) await pg.route(`**/${host}/**`, (r) => r.fulfill({ status: 404, body: '' }));
+await pg.route('**/dawnkeep.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"kod":"482915","vanner":[]}' }));
+const url = `http://127.0.0.1:${port}/?lang=${lang}&dag=${DAG}&notch`;
+await pg.goto(url); await pg.waitForFunction(() => window.__sh?.ready); await pg.evaluate(spelare, DAG);
+await pg.goto(url); await pg.waitForFunction(() => window.__sh?.ready); await pg.waitForTimeout(500);
+const stang = () => pg.evaluate(() => { const { G } = window.__sh; G.queue.length = 0; for (let i = 0; i < 6 && G.modal; i++) G.close(); });
+const ta = async (n) => { await pg.waitForTimeout(350); await pg.screenshot({ path: OUT + n + '.png' }); };
+const VY = {
+  borgen: async () => { await pg.evaluate(() => window.__sh.G.go('keep')); },
+  smedja: async () => { await pg.evaluate(() => { const { G, S } = window.__sh; S.gold = 4820; G.go('keep'); G.show('forge'); }); },
+  hjalte: async () => { await pg.evaluate(() => { const { G, S } = window.__sh; S.inv.push('staff4', 'robe2', 'ring3'); G.go('heroes'); G.show('hero', { id: 3 }); }); },
+  utrustning: async () => { await pg.evaluate(() => { const { G } = window.__sh; G.show('gear', { id: 3, slot: 'w' }); }); },
+  butik: async () => { await pg.evaluate(() => window.__sh.G.go('shop')); },
+  paus: async () => { await pg.evaluate(() => window.__sh.G.show('pause')); },
+  byggnad: async () => { await pg.evaluate(() => { const { G } = window.__sh; G.go('keep'); G.show('building', { k: 'chapel' }); }); },
+  gava: async () => { await pg.evaluate(() => window.__sh.G.show('gift')); },
+};
+const valda = process.argv[4] ? process.argv[4].split(',') : Object.keys(VY);
+for (const k of valda) { await stang(); await VY[k](); await ta(k); }
+console.log(`bilder: ${OUT}`); console.log(errs.length ? 'FEL: ' + errs.join(' | ') : 'INGA FEL');
+await br.close(); srv.close();
