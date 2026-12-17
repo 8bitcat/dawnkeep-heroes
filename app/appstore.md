@@ -17,7 +17,7 @@ Turbaserat rollspel i borgen
 
 **Promotional Text** (max 170)
 ```
-Led Dawnkeeps hjältar i turbaserade pixelstrider. Kasta trollformler, släpp lös Dawnburst, smid bättre utrustning och besegra varje rikes boss.
+Led Dawnkeeps hjältar i turbaserade sagostrider. Kasta trollformler, släpp lös Dawnburst, smid bättre utrustning och besegra varje rikes boss.
 ```
 
 **Description** (max 4 000)
@@ -48,7 +48,7 @@ BYGG UPP BORGEN
 ETT SKÄL ATT KOMMA TILLBAKA
 Dagens belöning med förlåtande svit, tre dagliga jakter med extra byte, och nästa boss, nästa utrustningsnivå och nästa hjälte syns alltid. Byt kompiskod och följ en väns borg.
 
-Detaljerad pixelgrafik, Auto och dubbel fart för uppdrag du redan klarat, och korta strider gjorda för en hand i stående läge.
+Handritad sagoboksgrafik, Auto och dubbel fart för uppdrag du redan klarat, och korta strider gjorda för en hand i stående läge.
 
 Gratis att spela, utan annonser, utan slumplådor och utan spårning. Hela spelet går att klara utan att betala. Köpen är frivilliga: Gryningsfjädrar, Startpaket, Sollansiären Aurelia, Kungliga skattkammaren och Gryningskronan.
 
@@ -57,7 +57,7 @@ Finns på 15 språk.
 
 **Keywords** (max 100, kommatecken utan mellanslag – ord i namn och undertitel indexeras ändå)
 ```
-pixel,fantasy,retro,rpg,magi,trollformler,uppdrag,boss,riddare,magiker,strategi,äventyr,hjältar,jrpg
+tecknat,fantasy,retro,rpg,magi,trollformler,uppdrag,boss,riddare,magiker,strategi,äventyr,hjältar,jrpg
 ```
 
 **Support URL**

@@ -15,7 +15,7 @@ RPG wira berasaskan giliran
 
 **Promotional Text** (max 170)
 ```
-Pimpin wira Dawnkeep dalam pertempuran piksel berasaskan giliran. Lontarkan sihir, lepaskan Dawnburst, tempa kelengkapan lebih baik dan kalahkan bos setiap kerajaan.
+Pimpin wira Dawnkeep dalam pertempuran dongeng berasaskan giliran. Lontarkan sihir, lepaskan Dawnburst, tempa kelengkapan lebih baik dan kalahkan bos setiap kerajaan.
 ```
 
 **Description** (max 4,000)
@@ -46,7 +46,7 @@ BINA ISTANA
 SEBAB UNTUK KEMBALI
 Ganjaran harian dengan rentetan yang memaafkan, tiga pemburuan harian dengan rampasan tambahan, dan bos seterusnya, peringkat kelengkapan seterusnya serta wira seterusnya sentiasa kelihatan. Tukar kod rakan dan ikuti istana rakan anda.
 
-Seni piksel yang terperinci, Auto dan kelajuan 2x untuk misi yang sudah selesai, dan pertempuran singkat untuk satu tangan dalam mod potret.
+Seni buku cerita lukisan tangan, Auto dan kelajuan 2x untuk misi yang sudah selesai, dan pertempuran singkat untuk satu tangan dalam mod potret.
 
 Percuma dimainkan, tanpa iklan, tanpa kotak rampasan dan tanpa penjejakan. Seluruh permainan boleh ditamatkan tanpa membayar. Pembelian pilihan: Bulu Fajar, Pek Permulaan, Aurelia si Penombak Suria, Perbendaharaan Diraja dan Mahkota Fajar.
 
@@ -55,7 +55,7 @@ Tersedia dalam 15 bahasa.
 
 **Keywords** (max 100, commas without spaces)
 ```
-piksel,fantasi,retro,rpg,sihir,jampi,misi,bos,kesatria,ahli sihir,taktik,istana,pengembaraan,jrpg
+kartun,fantasi,retro,rpg,sihir,jampi,misi,bos,kesatria,ahli sihir,taktik,istana,pengembaraan,jrpg
 ```
 
 **Support URL**

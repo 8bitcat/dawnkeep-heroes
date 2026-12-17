@@ -15,7 +15,7 @@ Turn-based RPG met helden
 
 **Promotional Text** (max 170)
 ```
-Leid de helden van Dawnkeep in turn-based pixelgevechten. Spreek spreuken uit, ontketen Dawnburst, smeed betere uitrusting en versla de baas van elk rijk.
+Leid de helden van Dawnkeep in turn-based sprookjesgevechten. Spreek spreuken uit, ontketen Dawnburst, smeed betere uitrusting en versla de baas van elk rijk.
 ```
 
 **Description** (max 4,000)
@@ -46,7 +46,7 @@ BOUW DE BURCHT UIT
 EEN REDEN OM TERUG TE KOMEN
 Een dagelijkse beloning met een vergevingsgezinde reeks, drie dagelijkse jachten met extra buit, en de volgende baas, het volgende uitrustingsniveau en de volgende held altijd in zicht. Wissel een vriendcode en volg de burcht van een vriend.
 
-Gedetailleerde pixelart, Auto en dubbele snelheid voor opdrachten die je al hebt gehaald, en korte gevechten voor één hand in staande stand.
+Handgetekende sprookjesboekstijl, Auto en dubbele snelheid voor opdrachten die je al hebt gehaald, en korte gevechten voor één hand in staande stand.
 
 Gratis te spelen, zonder advertenties, zonder lootboxen en zonder tracking. Het hele spel is uit te spelen zonder te betalen. Optionele aankopen: Dageraadveren, Starterspakket, Zonnelansier Aurelia, Koninklijke schatkamer en Dageraadkroon.
 
@@ -55,7 +55,7 @@ Beschikbaar in 15 talen.
 
 **Keywords** (max 100, commas without spaces)
 ```
-pixel,fantasy,retro,rpg,rollenspel,magie,spreuken,opdracht,baas,ridder,magiër,tactiek,burcht,jrpg
+cartoon,fantasy,retro,rpg,rollenspel,magie,spreuken,opdracht,baas,ridder,magiër,tactiek,burcht,jrpg
 ```
 
 **Support URL**

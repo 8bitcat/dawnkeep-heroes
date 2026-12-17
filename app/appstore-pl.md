@@ -15,7 +15,7 @@ Turowe RPG z bohaterami
 
 **Promotional Text** (max 170)
 ```
-Poprowadź bohaterów Dawnkeep do turowych pikselowych bitew. Rzucaj czary, uwolnij Dawnburst, wykuwaj lepszy ekwipunek i pokonaj bossa każdej krainy.
+Poprowadź bohaterów Dawnkeep do turowych bajkowych bitew. Rzucaj czary, uwolnij Dawnburst, wykuwaj lepszy ekwipunek i pokonaj bossa każdej krainy.
 ```
 
 **Description** (max 4,000)
@@ -46,7 +46,7 @@ ROZBUDUJ ZAMEK
 POWÓD, BY WRACAĆ
 Codzienna nagroda z wyrozumiałą serią, trzy codzienne polowania z dodatkowym łupem, a następny boss, następny poziom ekwipunku i następny bohater zawsze w zasięgu wzroku. Wymień kod znajomego i śledź zamek przyjaciela.
 
-Szczegółowa grafika pikselowa, Auto i podwójna prędkość dla ukończonych zadań oraz krótkie bitwy na jedną rękę w pionie.
+Ręcznie rysowana bajkowa grafika, Auto i podwójna prędkość dla ukończonych zadań oraz krótkie bitwy na jedną rękę w pionie.
 
 Za darmo, bez reklam, bez skrzynek z łupami i bez śledzenia. Całą grę można ukończyć bez płacenia. Zakupy opcjonalne: Pióra świtu, Pakiet startowy, Słoneczna lansjerka Aurelia, Królewski skarbiec i Korona świtu.
 
@@ -55,7 +55,7 @@ Dostępna w 15 językach.
 
 **Keywords** (max 100, commas without spaces)
 ```
-piksel,fantasy,retro,rpg,magia,czary,zadanie,boss,rycerz,mag,taktyka,zamek,przygoda,drużyna,jrpg
+bajka,fantasy,retro,rpg,magia,czary,zadanie,boss,rycerz,mag,taktyka,zamek,przygoda,drużyna,jrpg
 ```
 
 **Support URL**

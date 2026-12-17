@@ -15,7 +15,7 @@ RPG de heróis por turnos
 
 **Promotional Text** (max 170)
 ```
-Comande os heróis de Dawnkeep em batalhas pixeladas por turnos. Lance magias, solte o Dawnburst, forje equipamentos melhores e derrote o chefe de cada reino.
+Comande os heróis de Dawnkeep em batalhas de conto por turnos. Lance magias, solte o Dawnburst, forje equipamentos melhores e derrote o chefe de cada reino.
 ```
 
 **Description** (max 4,000)
@@ -46,7 +46,7 @@ MELHORE O CASTELO
 MOTIVOS PARA VOLTAR
 Uma recompensa diária com uma sequência tolerante, três caçadas diárias com saque extra, e o próximo chefe, o próximo nível de equipamento e o próximo herói sempre à vista. Troque um código de amigo para acompanhar o castelo de um amigo.
 
-Pixel art detalhada, Auto e velocidade x2 para missões já vencidas, e batalhas curtas feitas para jogar com uma mão na vertical.
+Arte de livro de histórias desenhada à mão, Auto e velocidade x2 para missões já vencidas, e batalhas curtas feitas para jogar com uma mão na vertical.
 
 Grátis, sem anúncios, sem caixas de recompensa e sem rastreamento. Dá para terminar o jogo inteiro sem pagar. Compras opcionais: Penas da aurora, Pacote inicial, Aurelia, a Lanceira solar, Tesouro real e Coroa da aurora.
 
@@ -55,7 +55,7 @@ Disponível em 15 idiomas.
 
 **Keywords** (max 100, commas without spaces)
 ```
-pixel,fantasia,retro,rpg,magia,feitiço,missão,chefe,cavaleiro,mago,tática,castelo,aventura,jrpg
+desenho,fantasia,retro,rpg,magia,feitiço,missão,chefe,cavaleiro,mago,tática,castelo,aventura,jrpg
 ```
 
 **Support URL**

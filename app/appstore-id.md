@@ -15,7 +15,7 @@ RPG pahlawan berbasis giliran
 
 **Promotional Text** (max 170)
 ```
-Pimpin para pahlawan Dawnkeep dalam pertarungan piksel berbasis giliran. Rapal sihir, lepaskan Dawnburst, tempa perlengkapan lebih baik, dan kalahkan bos tiap kerajaan.
+Pimpin para pahlawan Dawnkeep dalam pertarungan dongeng berbasis giliran. Rapal sihir, lepaskan Dawnburst, tempa perlengkapan lebih baik, dan kalahkan bos tiap kerajaan.
 ```
 
 **Description** (max 4,000)
@@ -46,7 +46,7 @@ BANGUN KASTEL
 ALASAN UNTUK KEMBALI
 Hadiah harian dengan runtutan yang pemaaf, tiga perburuan harian dengan jarahan tambahan, dan bos berikutnya, tingkat perlengkapan berikutnya, serta pahlawan berikutnya selalu terlihat. Tukar kode teman dan ikuti kastel temanmu.
 
-Seni piksel yang detail, tombol Auto dan kecepatan 2x untuk misi yang sudah selesai, serta pertarungan singkat untuk satu tangan dalam mode potret.
+Seni buku dongeng gambar tangan, tombol Auto dan kecepatan 2x untuk misi yang sudah selesai, serta pertarungan singkat untuk satu tangan dalam mode potret.
 
 Gratis dimainkan, tanpa iklan, tanpa loot box, dan tanpa pelacakan. Seluruh permainan bisa ditamatkan tanpa membayar. Pembelian opsional: Bulu Fajar, Paket Pemula, Aurelia sang Penombak Surya, Perbendaharaan Kerajaan, dan Mahkota Fajar.
 
@@ -55,7 +55,7 @@ Tersedia dalam 15 bahasa.
 
 **Keywords** (max 100, commas without spaces)
 ```
-piksel,fantasi,retro,rpg,sihir,mantra,misi,bos,ksatria,penyihir,taktik,kastel,petualangan,jrpg
+kartun,fantasi,retro,rpg,sihir,mantra,misi,bos,ksatria,penyihir,taktik,kastel,petualangan,jrpg
 ```
 
 **Support URL**

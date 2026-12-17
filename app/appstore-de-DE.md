@@ -15,7 +15,7 @@ Rundenbasiertes Helden-RPG
 
 **Promotional Text** (max 170)
 ```
-Führe die Helden von Dawnkeep in rundenbasierte Pixelkämpfe. Wirke Zauber, entfessle Dawnburst-Spezialangriffe, schmiede bessere Ausrüstung und besiege jeden Boss.
+Führe die Helden von Dawnkeep in rundenbasierte Märchenkämpfe. Wirke Zauber, entfessle Dawnburst-Spezialangriffe, schmiede bessere Ausrüstung und besiege jeden Boss.
 ```
 
 **Description** (max 4,000)
@@ -46,7 +46,7 @@ BAU DIE BURG AUS
 EIN GRUND ZURÜCKZUKOMMEN
 Eine tägliche Belohnung mit nachsichtiger Serie, drei tägliche Jagden mit extra Beute, und der nächste Boss, die nächste Ausrüstungsstufe und der nächste Held sind immer in Sicht. Tausche einen Freundescode und folge der Burg eines Freundes.
 
-Detaillierte Pixelgrafik, Auto und doppeltes Tempo für bereits geschaffte Aufträge und kurze Kämpfe für eine Hand im Hochformat.
+Handgezeichnete Märchengrafik, Auto und doppeltes Tempo für bereits geschaffte Aufträge und kurze Kämpfe für eine Hand im Hochformat.
 
 Kostenlos spielbar, ohne Werbung, ohne Lootboxen und ohne Tracking. Das ganze Spiel lässt sich ohne Bezahlen schaffen. Optionale Käufe: Morgenfedern, Starterpaket, Sonnenlanzerin Aurelia, Königliche Schatzkammer und Morgenkrone.
 
@@ -55,7 +55,7 @@ In 15 Sprachen verfügbar.
 
 **Keywords** (max 100, commas without spaces)
 ```
-pixel,fantasy,retro,rpg,rollenspiel,magie,zauber,abenteuer,boss,ritter,magier,taktik,burg,jrpg
+comic,fantasy,retro,rpg,rollenspiel,magie,zauber,abenteuer,boss,ritter,magier,taktik,burg,jrpg
 ```
 
 **Support URL**

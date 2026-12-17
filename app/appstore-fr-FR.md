@@ -15,7 +15,7 @@ RPG au tour par tour
 
 **Promotional Text** (max 170)
 ```
-Menez les héros de Dawnkeep dans des combats pixel au tour par tour. Lancez des sorts, déchaînez le Dawnburst, forgez un meilleur équipement et battez chaque boss.
+Menez les héros de Dawnkeep dans des combats de conte au tour par tour. Lancez des sorts, déchaînez le Dawnburst, forgez un meilleur équipement et battez chaque boss.
 ```
 
 **Description** (max 4,000)
@@ -46,7 +46,7 @@ DÉVELOPPEZ LE CHÂTEAU
 UNE RAISON DE REVENIR
 Une récompense quotidienne avec une série indulgente, trois chasses quotidiennes avec du butin en plus, et le prochain boss, le prochain niveau d'équipement et le prochain héros toujours en vue. Échangez un code ami pour suivre le château d'un ami.
 
-Un pixel art détaillé, un bouton Auto et la vitesse x2 pour les quêtes déjà réussies, et des combats courts pensés pour une main en mode portrait.
+Un style livre de contes dessiné à la main, un bouton Auto et la vitesse x2 pour les quêtes déjà réussies, et des combats courts pensés pour une main en mode portrait.
 
 Gratuit, sans publicité, sans coffres à butin et sans pistage. Tout le jeu peut être terminé sans payer. Achats facultatifs : Plumes de l'aube, Pack de départ, Aurelia la Lancière solaire, Trésor royal et Couronne de l'aube.
 
@@ -55,7 +55,7 @@ Disponible en 15 langues.
 
 **Keywords** (max 100, commas without spaces)
 ```
-pixel,fantasy,retro,rpg,jeu de rôle,magie,sorts,quête,boss,chevalier,mage,tactique,château,jrpg
+cartoon,fantasy,retro,rpg,jeu de rôle,magie,sorts,quête,boss,chevalier,mage,tactique,château,jrpg
 ```
 
 **Support URL**

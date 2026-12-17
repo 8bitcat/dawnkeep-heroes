@@ -15,7 +15,7 @@ Turbasert RPG med helter
 
 **Promotional Text** (max 170)
 ```
-Led Dawnkeeps helter inn i turbaserte pikselkamper. Kast trylleformler, slipp løs Dawnburst, smi bedre utstyr og beseir hvert rikes boss.
+Led Dawnkeeps helter inn i turbaserte eventyrkamper. Kast trylleformler, slipp løs Dawnburst, smi bedre utstyr og beseir hvert rikes boss.
 ```
 
 **Description** (max 4,000)
@@ -46,7 +46,7 @@ BYGG OPP BORGEN
 EN GRUNN TIL Å KOMME TILBAKE
 Dagens belønning med en tilgivende rekke, tre daglige jakter med ekstra bytte, og neste boss, neste utstyrsnivå og neste helt er alltid i sikte. Bytt vennekode og følg en venns borg.
 
-Detaljert pikselgrafikk, Auto og dobbel fart for oppdrag du allerede har klart, og korte kamper for én hånd i stående format.
+Håndtegnet eventyrgrafikk, Auto og dobbel fart for oppdrag du allerede har klart, og korte kamper for én hånd i stående format.
 
 Gratis å spille, uten reklame, uten lootbokser og uten sporing. Hele spillet kan klares uten å betale. Frivillige kjøp: Gryfjær, Startpakke, Sollanseren Aurelia, Det kongelige skattkammeret og Grykronen.
 
@@ -55,7 +55,7 @@ Finnes på 15 språk.
 
 **Keywords** (max 100, commas without spaces)
 ```
-piksel,fantasy,retro,rpg,rollespill,magi,trylleformler,oppdrag,boss,ridder,magiker,taktikk,borg,jrpg
+tegnet,fantasy,retro,rpg,rollespill,magi,trylleformler,oppdrag,boss,ridder,magiker,taktikk,borg,jrpg
 ```
 
 **Support URL**

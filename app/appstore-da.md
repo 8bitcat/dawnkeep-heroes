@@ -15,7 +15,7 @@ Turbaseret RPG med helte
 
 **Promotional Text** (max 170)
 ```
-Før Dawnkeeps helte ind i turbaserede pixelkampe. Kast trylleformularer, slip Dawnburst løs, smed bedre udstyr og besejr hvert riges boss.
+Før Dawnkeeps helte ind i turbaserede eventyrkampe. Kast trylleformularer, slip Dawnburst løs, smed bedre udstyr og besejr hvert riges boss.
 ```
 
 **Description** (max 4,000)
@@ -46,7 +46,7 @@ BYG BORGEN OP
 EN GRUND TIL AT KOMME TILBAGE
 Dagens belønning med en tilgivende stime, tre daglige jagter med ekstra bytte, og den næste boss, det næste udstyrsniveau og den næste helt er altid i sigte. Byt en vennekode og følg en vens borg.
 
-Detaljeret pixelgrafik, Auto og dobbelt fart til opgaver, du allerede har klaret, og korte kampe til én hånd på højkant.
+Håndtegnet eventyrgrafik, Auto og dobbelt fart til opgaver, du allerede har klaret, og korte kampe til én hånd på højkant.
 
 Gratis at spille, uden reklamer, uden lootbokse og uden sporing. Hele spillet kan klares uden at betale. Valgfrie køb: Daggryfjer, Startpakke, Sollansereren Aurelia, Det kongelige skatkammer og Daggrykronen.
 
@@ -55,7 +55,7 @@ Fås på 15 sprog.
 
 **Keywords** (max 100, commas without spaces)
 ```
-pixel,fantasy,retro,rpg,rollespil,magi,trylleformler,opgave,boss,ridder,magiker,taktik,borg,jrpg
+tegnet,fantasy,retro,rpg,rollespil,magi,trylleformler,opgave,boss,ridder,magiker,taktik,borg,jrpg
 ```
 
 **Support URL**

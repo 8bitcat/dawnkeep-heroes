@@ -18,7 +18,7 @@ Turn-based RPG hero keep
 
 **Promotional Text** (max 170)
 ```
-Lead the heroes of Dawnkeep into turn-based pixel battles. Cast spells, unleash Dawnburst specials, forge better gear and defeat the boss of each realm.
+Lead the heroes of Dawnkeep into turn-based storybook battles. Cast spells, unleash Dawnburst specials, forge better gear and defeat the boss of each realm.
 ```
 
 **Description** (max 4,000)
@@ -29,7 +29,7 @@ PICK A QUEST FROM THE BOARD
 Farmers, priests and lost travellers pin their troubles to the quest board on the castle wall. Choose a quest, pick a party of three heroes and march out.
 
 TURN-BASED BATTLES
-Classic side-view battles with the turn order shown at the top. Every hero has Attack, Abilities, Defend and Items. Heal one hero or the whole party, revive the fallen, raise a Barrier against blows or a Ward against magic, boost Strength and Speed – and hit monsters with fire, frost or lightning where they are weak.
+Classic side-view battles with the turn order shown at the top. Every hero has Attack, Skills, Guard and Items. Heal one hero or the whole party, revive the fallen, raise a Barrier against blows or a Ward against magic, boost Strength and Speed – and hit monsters with fire, frost or lightning where they are weak.
 
 DAWNBURST
 Taking and dealing damage fills each hero's Dawnburst meter. When it is full, unleash a huge special attack with its own animation for every class.
@@ -49,7 +49,7 @@ BUILD UP THE KEEP
 A REASON TO COME BACK
 A daily reward with a forgiving streak, three daily hunts with extra loot, and the next boss, the next gear tier and the next hero always in sight. Swap a friend code to follow a friend's keep.
 
-Detailed pixel art, an Auto button and double speed for quests you have already cleared, and short battles made for one hand in portrait.
+Hand-drawn storybook art, an Auto button and double speed for quests you have already cleared, and short battles made for one hand in portrait.
 
 Free to play, with no ads, no loot boxes and no tracking. The whole game can be beaten without paying. Optional purchases: Dawn Feathers, Starter Pack, Sunlancer Aurelia, Royal Treasury and Dawn Crown.
 
@@ -58,7 +58,7 @@ Available in 15 languages.
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-pixel,fantasy,retro,party,magic,spells,quest,boss,dungeon,knight,mage,jrpg,tactics,adventure,castle
+cartoon,fantasy,retro,party,magic,spells,quest,boss,dungeon,knight,mage,jrpg,tactics,adventure,castle
 ```
 
 **Support URL**
@@ -80,15 +80,15 @@ https://8bitcat.github.io/dawnkeep-heroes/
 ```
 1) No account or login. On first launch the game opens in the keep. A short guide points at the real buttons and can be skipped; it can be opened again at any time from the settings (the gear icon at the top right) → "How to play".
 
-2) How to play (portrait, one hand): on the KEEP tab, tap a quest on the quest board, choose three heroes and start the battle. Battles are turn-based in side view with the turn order at the top. On a hero's turn choose Attack (then tap a monster), Abilities (spells and skills that cost MP), Defend or Items. When a hero's Dawnburst meter is full a special attack is available. Winning gives gold, experience and gear; heroes heal fully after every quest, so there is no waiting and no energy. The tab bar at the bottom has KEEP, HEROES (equip weapons, armour and charms), MAP (five realms, a boss at the end of each), SHOP and FRIENDS. Buildings in the keep (Treasury, Forge, Chapel, Training Yard) are upgraded with gold at once, without timers. Auto and x2 buttons are available for quests already cleared.
+2) How to play (portrait, one hand): on the KEEP tab, tap Fight! on the story card (or pick one of Today's bounties), check the monsters and your party of three, and tap Fight! Battles are turn-based in side view with the turn order at the top. On a hero's turn choose Attack (then tap a monster), Skills (spells and skills that cost MP), Guard or Items. When a hero's Dawnburst meter is full a special attack is available. Winning gives gold, experience and gear; heroes heal fully after every quest, so there is no waiting and no energy. The tab bar at the bottom has KEEP, HEROES (equip weapons, armour and charms), MAP (five realms, a boss at the end of each), SHOP and FRIENDS. Buildings in the keep (Treasury, Forge, Chapel, Training Yard) are upgraded with gold at once, without timers. Auto and x2 buttons are available for quests already cleared.
 
-3) Purpose and audience: a turn-based fantasy RPG for a general audience. Battles against cartoon pixel monsters are the core of the game (frequent cartoon fantasy violence, no blood or gore). No chat, no user generated content, no gambling, no loot boxes or random draws, no ads.
+3) Purpose and audience: a turn-based fantasy RPG for a general audience. Battles against cartoon monsters are the core of the game (frequent cartoon fantasy violence, no blood or gore). No chat, no user generated content, no gambling, no loot boxes or random draws, no ads.
 
-4) In-app purchases: the SHOP tab in the tab bar at the bottom of the screen. Dawn Feathers x5 (consumable): revive the whole party in the middle of a battle. Starter Pack (non-consumable): 1500 gold, Sunsteel weapons for the first three heroes and 5 feathers. Sunlancer Aurelia (non-consumable): a new hero, also unlocked by defeating the final boss. Royal Treasury (non-consumable): double gold from battles and the Treasury forever and a bigger vault. Dawn Crown (non-consumable): everything above plus golden Dawn armour for all heroes. Everything except the feathers and the Dawn armour can also be unlocked by playing. "Restore purchases" is at the bottom of the SHOP tab and in the settings.
+4) In-app purchases: the SHOP tab in the tab bar at the bottom of the screen. Dawn Feathers x5 (consumable): revive the whole party in the middle of a battle. Starter Pack (non-consumable): 1500 gold, Sunsteel weapons for the first three heroes and 5 feathers. Sunlancer Aurelia (non-consumable): a new hero, also unlocked by defeating the final boss. Royal Treasury (non-consumable): double gold from battles and the Treasury forever and a bigger vault. Dawn Crown (non-consumable): everything above plus golden Dawn armour for all heroes. No purchase is needed to finish the game: gold, gear and every hero, including Aurelia, can be earned by playing. "Restore purchases" is at the bottom of the SHOP tab and in the settings.
 
 5) Friends (optional, FRIENDS tab): no accounts. Each install gets a random six-digit code; players cannot type names or messages. Data is stored on our own server dawnkeep.8bitcat.io and contains no personal information.
 
-6) Notifications: the game asks with its own explanation first, then Apple's prompt, after the first won battle. Local notifications say when the Treasury is full or the daily reward is ready, never at night. If allowed, the push token, language and time zone are sent to dawnkeep.8bitcat.io. Can be turned off in iOS Settings.
+6) Notifications: the game asks with its own explanation first, then Apple's prompt, after the first won battle. Local notifications say when the Treasury is full or the daily reward is ready, never at night. If allowed, the push token, language and time zone are sent to dawnkeep.8bitcat.io. Can be turned off in the game's settings or in iOS Settings.
 
 7) Anonymous statistics (no tracking, no IDFA, no App Tracking Transparency prompt): a random install id and game events go to stats.8bitcat.io to measure retention. No ads of any kind.
 ```

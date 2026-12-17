@@ -15,7 +15,7 @@ GDR a turni di eroi
 
 **Promotional Text** (max 170)
 ```
-Guida gli eroi di Dawnkeep in battaglie pixel a turni. Lancia incantesimi, scatena il Dawnburst, forgia equipaggiamento migliore e sconfiggi il boss di ogni regno.
+Guida gli eroi di Dawnkeep in battaglie da fiaba a turni. Lancia incantesimi, scatena il Dawnburst, forgia equipaggiamento migliore e sconfiggi il boss di ogni regno.
 ```
 
 **Description** (max 4,000)
@@ -46,7 +46,7 @@ POTENZIA IL CASTELLO
 UN MOTIVO PER TORNARE
 Una ricompensa giornaliera con una serie indulgente, tre cacce giornaliere con bottino extra, e il prossimo boss, il prossimo livello di equipaggiamento e il prossimo eroe sempre in vista. Scambia un codice amico per seguire il castello di un amico.
 
-Pixel art dettagliata, Auto e velocità x2 per le missioni già superate, e battaglie brevi pensate per una mano in verticale.
+Grafica da libro di fiabe disegnata a mano, Auto e velocità x2 per le missioni già superate, e battaglie brevi pensate per una mano in verticale.
 
 Gratis, senza pubblicità, senza loot box e senza tracciamento. Tutto il gioco si può finire senza pagare. Acquisti facoltativi: Piume dell'alba, Pacchetto iniziale, Aurelia la Lanciera solare, Tesoreria reale e Corona dell'alba.
 
@@ -55,7 +55,7 @@ Disponibile in 15 lingue.
 
 **Keywords** (max 100, commas without spaces)
 ```
-pixel,fantasy,retro,rpg,gdr,magia,incantesimi,missione,boss,cavaliere,mago,tattica,castello,jrpg
+cartoon,fantasy,retro,rpg,gdr,magia,incantesimi,missione,boss,cavaliere,mago,tattica,castello,jrpg
 ```
 
 **Support URL**

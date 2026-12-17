@@ -15,7 +15,7 @@ Sıra tabanlı kahraman RPG
 
 **Promotional Text** (max 170)
 ```
-Dawnkeep kahramanlarını sıra tabanlı piksel savaşlarına götür. Büyü yap, Dawnburst saldırısını serbest bırak, daha iyi teçhizat döv ve her diyarın bossunu yen.
+Dawnkeep kahramanlarını sıra tabanlı masalsı savaşlara götür. Büyü yap, Dawnburst saldırısını serbest bırak, daha iyi teçhizat döv ve her diyarın bossunu yen.
 ```
 
 **Description** (max 4,000)
@@ -46,7 +46,7 @@ KALEYİ GELİŞTİR
 GERİ DÖNMEK İÇİN BİR NEDEN
 Affedici serili günlük ödül, ekstra ganimetli üç günlük av, ve sıradaki boss, sıradaki teçhizat seviyesi ve sıradaki kahraman her zaman gözünün önünde. Arkadaş kodu paylaş ve bir arkadaşının kalesini takip et.
 
-Ayrıntılı piksel sanatı, bitirdiğin görevler için Otomatik ve 2x hız, dikey ekranda tek elle oynanan kısa savaşlar.
+Elle çizilmiş masal kitabı grafikleri, bitirdiğin görevler için Otomatik ve 2x hız, dikey ekranda tek elle oynanan kısa savaşlar.
 
 Ücretsiz, reklamsız, ganimet kutusu yok ve takip yok. Oyunun tamamı ödeme yapmadan bitirilebilir. İsteğe bağlı satın almalar: Şafak Tüyleri, Başlangıç Paketi, Güneş Mızrakçısı Aurelia, Kraliyet Hazinesi ve Şafak Tacı.
 
@@ -55,7 +55,7 @@ Ayrıntılı piksel sanatı, bitirdiğin görevler için Otomatik ve 2x hız, di
 
 **Keywords** (max 100, commas without spaces)
 ```
-piksel,fantastik,retro,rpg,rol yapma,büyü,görev,boss,şövalye,büyücü,taktik,kale,macera,jrpg
+çizgi,fantastik,retro,rpg,rol yapma,büyü,görev,boss,şövalye,büyücü,taktik,kale,macera,jrpg
 ```
 
 **Support URL**

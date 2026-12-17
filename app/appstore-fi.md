@@ -15,7 +15,7 @@ Vuoropohjainen sankari-RPG
 
 **Promotional Text** (max 170)
 ```
-Johda Dawnkeepin sankarit vuoropohjaisiin pikselitaisteluihin. Loitsi, päästä Dawnburst valloilleen, takoa parempia varusteita ja kukista jokaisen valtakunnan pomo.
+Johda Dawnkeepin sankarit vuoropohjaisiin satutaisteluihin. Loitsi, päästä Dawnburst valloilleen, takoa parempia varusteita ja kukista jokaisen valtakunnan pomo.
 ```
 
 **Description** (max 4,000)
@@ -46,7 +46,7 @@ RAKENNA LINNAA
 SYY PALATA
 Päivän palkinto anteeksiantavalla putkella, kolme päivittäistä metsästystä lisäsaaliilla, ja seuraava pomo, seuraava varustetaso ja seuraava sankari aina näkyvissä. Vaihda kaverikoodi ja seuraa ystävän linnaa.
 
-Yksityiskohtainen pikseligrafiikka, Auto ja tuplanopeus jo läpäistyille tehtäville, ja lyhyet taistelut yhdellä kädellä pystyasennossa.
+Käsin piirretty satukirjagrafiikka, Auto ja tuplanopeus jo läpäistyille tehtäville, ja lyhyet taistelut yhdellä kädellä pystyasennossa.
 
 Ilmainen pelata, ei mainoksia, ei aarrearkkuja eikä seurantaa. Koko pelin voi pelata läpi maksamatta. Vapaaehtoiset ostot: Aamunkoiton höyhenet, Aloituspaketti, Aurinkokeihäs Aurelia, Kuninkaallinen aarrekammio ja Aamunkoiton kruunu.
 
@@ -55,7 +55,7 @@ Saatavilla 15 kielellä.
 
 **Keywords** (max 100, commas without spaces)
 ```
-pikseli,fantasia,retro,rpg,roolipeli,taika,loitsu,tehtävä,pomo,ritari,velho,taktiikka,linna,jrpg
+piirretty,fantasia,retro,rpg,roolipeli,taika,loitsu,tehtävä,pomo,ritari,velho,taktiikka,linna,jrpg
 ```
 
 **Support URL**
