@@ -1,9 +1,9 @@
 # Överlämning – Dawnkeep Heroes (heroes-tycoon), 18 dec 2026 eftermiddag (avslutande)
 
 ## Läget nu
-- **1.0 (bygge 2) ligger hos App Review.**
-  - Skickades in 17 dec 14:48 med inskicks-id `a458431b-5b1b-4cf8-a8e7-8fe9852ede7c`, i läget WAITING_FOR_REVIEW, och släpps automatiskt efter godkännandet (AFTER_APPROVAL).
-  - Alla fem köpen i appen ingår i samma inskick.
+- **1.0 (bygge 2) är godkänd och ute i App Store (18 dec kväll)**, med alla fem köpen godkända.
+  - **Självuppdatering 1.0.1 är släppt** (e3976a0, tagg v1.0.1) med rapportvalen u1, m4, a3, u3, m14, m15 och u4. Den ligger live på GitHub Pages och kontrollsumman stämmer.
+  - Nästa självuppdatering släpps med `node tools/slapp.mjs 1.0.2 "…"`. Skriptet pushar själv med push.sh.
   - TestFlight: bygge 2 står som IN_BETA_TESTING och Carl som INSTALLED.
   - Kolla läget: `node asc/asc-app.mjs inskick`.
 - **Inget arbete pågår.** Inga vakter, loopar eller köjobb körs, och grafikkortet används inte.
@@ -51,7 +51,7 @@
 1. **Carls svar på stridsarenan version 3 (ansikten, kupol, hela svingar) och om han vill ha ett förslag på ett gille.** Räcker detaljnivån? Vilka av de åtta ska behållas eller göras om, och ska Brann bli en ny klass? Vilka drag och effekter ska justeras?
    - Bygg inte om hela spelet i ny stil innan han har sagt ja.
    - Den nya stilen släpps först efter att 1.0 är godkänd, enligt hans val.
-2. **Apples granskning av 1.0.** När 1.0 är godkänd släpps rapportvalen med självuppdatering via `tools/slapp.mjs`, och klart.mjs-notiserna skickas.
+2. ~~Apples granskning av 1.0~~ Klart 18 dec: godkänd, och 1.0.1 är släppt som självuppdatering.
 
 ## Nästa steg när jag väcks
 - **Har Carl svarat på prov 4:**
