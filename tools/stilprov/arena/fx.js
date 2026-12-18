@@ -149,13 +149,15 @@ export class FX {
     return this.add({ update: (dt, t) => { const u = t / liv, w = t < upp ? ease(t / upp) : 1 - ease((u - 0.6) / 0.4) * 0.8; y1.scale.set(r * w, h, r * w); y2.scale.set(r * 0.4 * w, h, r * 0.4 * w); m1.map.offset.y = -t;
       m1.opacity = a * (u > 0.7 ? 1 - (u - 0.7) / 0.3 : 1); m2.opacity = m1.opacity * 0.55; return u < 1; }, dispose: () => { this.scene.remove(y1, y2); g.dispose(); m1.dispose(); m2.dispose(); } });
   }
-  kupol(folj, { farg = '#ffd870', r = 1.1, liv = 2, a = 0.8, hex = true } = {}) {
+  // en kupol på marken (r ≥ 0,9) täcker hela figuren: den är äggformad och når över huvudet; en liten kupol (sköldblixt) är rund
+  kupol(folj, { farg = '#ffd870', r = 1.1, liv = 2, a = 0.8, hex = true, h = null } = {}) {
+    const kropp = r >= 0.9; if (kropp) r = Math.max(r, 1.15); const hh = h ?? (kropp ? 3.0 : r);
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
       uniforms: { f: { value: col(farg) }, a: { value: 0 }, t: { value: 0 }, hx: { value: T.hex }, h: { value: hex ? 1 : 0 } },
       vertexShader: 'varying vec3 vN, vV; varying vec2 vU; void main(){ vU=uv; vec4 mv=modelViewMatrix*vec4(position,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }',
       fragmentShader: 'uniform vec3 f; uniform float a,t,h; uniform sampler2D hx; varying vec3 vN, vV; varying vec2 vU; void main(){ float fr=pow(1.0-abs(dot(vN,vV)),2.2); float hh=texture2D(hx, vU*vec2(6.0,3.0)+vec2(0.0,t*0.1)).r*h; float sw=smoothstep(0.03,0.0,abs(fract(vU.y*1.0-t*0.6)-0.5)-0.45); gl_FragColor=vec4(f*(0.25+fr*1.6+hh*0.5+sw*0.6), a*(0.12+fr*0.9+hh*0.35)); }' });
     const s = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.55), m); s.renderOrder = 6; this.scene.add(s);
-    return this.add({ update: (dt, t) => { const u = t / liv; s.position.copy(folj()); const k = t < 0.18 ? 1.15 * ease(t / 0.18) : 1 + Math.sin(t * 9) * 0.01; s.scale.setScalar(r * k); m.uniforms.t.value = t; m.uniforms.a.value = a * (u > 0.8 ? 1 - (u - 0.8) / 0.2 : 1); return u < 1; },
+    return this.add({ update: (dt, t) => { const u = t / liv; s.position.copy(folj()); const k = t < 0.18 ? 1.15 * ease(t / 0.18) : 1 + Math.sin(t * 9) * 0.01; s.scale.set(r * k, hh * k, r * k); m.uniforms.t.value = t; m.uniforms.a.value = a * (u > 0.8 ? 1 - (u - 0.8) / 0.2 : 1); return u < 1; },
       dispose: () => { this.scene.remove(s); s.geometry.dispose(); m.dispose(); } });
   }
   // ljusspår mellan två punkter som rör sig (svärd, fot, lans)

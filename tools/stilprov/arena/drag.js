@@ -18,18 +18,18 @@ const slag = (c, p, farg, farg2, skada, o = {}) => { c.F.traff(p, { farg, farg2,
 export const HJALTAR = {
   rowan: { namn: 'Rowan', klass: 'Riddare', glod: '#5ac8ff', vapen: ['svard'], ikon: '⚔',
     drag: {
-      slag1: { namn: 'Snabbhugg', narstrid: true, spar: [[4, 15, 'svard', '#ffffff', '#5ac8ff']],
-        fx: { 11: (c) => { slag(c, c.p('mal'), '#bfe8ff', '#5ac8ff', 24); c.F.snitt(c.p('mal'), { farg: '#9ad8ff', rot: -0.7 }); } } },
-      slag2: { namn: 'Bakåthugg', narstrid: true, spar: [[6, 17, 'svard', '#ffffff', '#5ac8ff']],
+      slag1: { namn: 'Snabbhugg', narstrid: true, spar: [[5, 17, 'svard', '#ffffff', '#5ac8ff']],
+        fx: { 12: (c) => { slag(c, c.p('mal'), '#bfe8ff', '#5ac8ff', 24); c.F.snitt(c.p('mal'), { farg: '#9ad8ff', rot: -0.7 }); } } },
+      slag2: { namn: 'Bakåthugg', narstrid: true, spar: [[7, 17, 'svard', '#ffffff', '#5ac8ff']],
         fx: { 12: (c) => { slag(c, c.p('mal'), '#bfe8ff', '#5ac8ff', 28); c.F.snitt(c.p('mal'), { farg: '#9ad8ff', rot: 2.6 }); } } },
       super: { namn: 'Gryningshugget', narstrid: true, avst: 1.0, spar: [[3, 20, 'svard', '#fff8d0', '#ffb040', 1.4]],
         fx: { 5: (c) => c.F.sprite(c.p('spets'), { farg: '#fff4c0', s0: 0.2, s1: 1.6, liv: 0.4 }),
           8: (c) => { c.F.stralar(() => c.p('spets'), { liv: 0.2, takt: 200, typ: 'gnista', farg: '#fff', farg2: '#ffc040', s: [0.12, 0.02], fart: 0.6, livP: 0.4 }); },
-          14: (c) => { const m = c.p('malmark'), k = c.k; slag(c, c.p('mal'), '#ffe080', '#ff9a30', Math.round(62 * k), { k: 1.5 * k, krit: true, kraft: 0.6 });
+          12: (c) => { const m = c.p('malmark'), k = c.k; slag(c, c.p('mal'), '#ffe080', '#ff9a30', Math.round(62 * k), { k: 1.5 * k, krit: true, kraft: 0.6 });
             c.F.pelare(m, { farg: '#ffd870', r: 0.8 * k, h: 9, liv: 1.1 }); c.F.chock(m, { farg: '#ffe8a0', k }); c.F.stenar(m, { k }); c.F.dekal(m, { farg: '#ffc040', r: 2.2 * k, liv: 2.6 });
             c.F.slow(0.45, 0.25); c.F.ljusblixt('#fff4d0', 0.65); c.F.skaka(0.2 * k); },
-          18: (c) => c.F.burst(c.p('mal'), 40, { typ: 'stjarna', farg: '#fff8d0', farg2: '#ffb040', s: [0.18, 0.03], fart: 3, upp: 2, livP: 1, drag: 1.5 }) } },
-      trollA: { namn: 'Sköldslag', narstrid: true, avst: 1.05,
+          16: (c) => c.F.burst(c.p('mal'), 40, { typ: 'stjarna', farg: '#fff8d0', farg2: '#ffb040', s: [0.18, 0.03], fart: 3, upp: 2, livP: 1, drag: 1.5 }) } },
+      trollA: { namn: 'Sköldslag', narstrid: true, avst: 1.05, spar: [[7, 17, 'hand_l', '#ffffff', '#5ac8ff', 1.4]],
         fx: { 11: (c) => c.F.kupol(() => c.p('skold'), { farg: '#9ad8ff', r: 0.55, liv: 0.5, a: 1 }),
           12: (c) => { slag(c, c.p('mal'), '#ffffff', '#5ac8ff', 18, { kraft: 0.8 }); c.F.chock(c.p('malmark'), { farg: '#9ad8ff', k: 0.6 }); c.text('BEDÖVAD', '#9ad8ff', 'mal'); } } },
       trollB: { namn: 'Stridsrop', sjalv: true,
@@ -41,10 +41,10 @@ export const HJALTAR = {
 
   mira: { namn: 'Mira', klass: 'Präst', glod: '#ffd870', vapen: ['klubba'], ikon: '✚',
     drag: {
-      slag1: { namn: 'Klubbslag', narstrid: true, spar: [[4, 15, 'klubba', '#fff6d0', '#ffd060']],
+      slag1: { namn: 'Klubbslag', narstrid: true, spar: [[5, 17, 'klubba', '#fff6d0', '#ffd060']],
         fx: { 11: (c) => { slag(c, c.p('mal'), '#fff0b0', '#ffb040', 22); c.F.burst(c.p('mal'), 16, { typ: 'stjarna', farg: '#fff8d0', farg2: '#ffd060', s: [0.14, 0.02], fart: 2.5, livP: 0.7 }); } } },
-      slag2: { namn: 'Svepslag', narstrid: true, spar: [[6, 17, 'klubba', '#fff6d0', '#ffd060']],
-        fx: { 12: (c) => { slag(c, c.p('mal'), '#fff0b0', '#ffb040', 25); c.F.snitt(c.p('mal'), { farg: '#ffe090', rot: 1.4 }); } } },
+      slag2: { namn: 'Svepslag', narstrid: true, spar: [[7, 17, 'klubba', '#fff6d0', '#ffd060']],
+        fx: { 11: (c) => { slag(c, c.p('mal'), '#fff0b0', '#ffb040', 25); c.F.snitt(c.p('mal'), { farg: '#ffe090', rot: 1.4 }); } } },
       super: { namn: 'Solens dom',
         fx: { 8: (c) => { c.F.sprite(c.p('hand_l'), { farg: '#fff4c0', s0: 0.3, s1: 2, liv: 0.6 }); c.F.lampa(c.p('hand_l'), '#ffd870', 30, 0.8); },
           10: (c) => { const m = c.p('malmark'); c.F.dekal(m, { tex: c.F.tex().runor, farg: '#ffd870', r: 1.7 * c.k, liv: 1.8, vr: -1.2, upp: 0.2 }); c.F.ring(m, { farg: '#ffe8a0', r0: 3, r1: 0.4, liv: 0.5 }); },
@@ -62,11 +62,12 @@ export const HJALTAR = {
 
   pell: { namn: 'Pell', klass: 'Magiker', glod: '#9a8aff', vapen: ['stav'], ikon: '✦',
     drag: {
-      slag1: { namn: 'Arkan stöt',
-        fx: { 8: (c) => c.F.sprite(c.p('hand_l'), { farg: '#c8b8ff', s0: 0.1, s1: 0.9, liv: 0.25 }),
-          10: (c) => c.F.projektil(c.p('hand_l'), () => c.p('mal'), { tid: 0.22, bage: 0.05, farg: '#b89aff', farg2: '#5a3aff', storlek: 0.35, svans: 'gnista', vid: (p) => { slag(c, p, '#c8b8ff', '#6a4aff', 20); } }) } },
-      slag2: { namn: 'Stavslag', narstrid: true, avst: 1.25, spar: [[6, 17, 'stav', '#e0d8ff', '#9a8aff']],
-        fx: { 12: (c) => { slag(c, c.p('mal'), '#d8ccff', '#8a6aff', 18); c.F.ring(c.p('mal'), { farg: '#b89aff', r1: 1.6, mark: false, tex: c.F.tex().runor, liv: 0.4 }); } } },
+      slag1: { namn: 'Arkan stöt', narstrid: true, avst: 1.25, spar: [[6, 15, 'stav', '#e0d8ff', '#9a8aff', 1.2]],
+        fx: { 6: (c) => c.F.sprite(c.p('spets'), { farg: '#c8b8ff', s0: 0.1, s1: 0.7, liv: 0.25, folj: () => c.p('spets') }),
+          11: (c) => { const s = c.p('spets'); slag(c, c.p('mal'), '#c8b8ff', '#6a4aff', 20); c.F.sprite(s, { farg: '#d8ccff', s0: 0.2, s1: 1.1, liv: 0.25 });
+            c.F.ring(s, { farg: '#b89aff', r1: 1.0, mark: false, tex: c.F.tex().runor, liv: 0.35 }); c.F.burst(s, 22, { typ: 'gnista', farg: '#fff', farg2: '#9a8aff', s: [0.1, 0.02], fart: 3.5, livP: 0.45 }); } } },
+      slag2: { namn: 'Stavslag', narstrid: true, avst: 1.25, spar: [[7, 17, 'stav', '#e0d8ff', '#9a8aff']],
+        fx: { 11: (c) => { slag(c, c.p('mal'), '#d8ccff', '#8a6aff', 18); c.F.ring(c.p('mal'), { farg: '#b89aff', r1: 1.6, mark: false, tex: c.F.tex().runor, liv: 0.4 }); } } },
       super: { namn: 'Meteor',
         fx: { 6: (c) => c.F.sprite(c.p('spets'), { farg: '#ffb070', s0: 0.2, s1: 1.4, liv: 0.6 }),
           8: (c) => { const m = c.p('malmark'); c.F.dekal(m, { tex: c.F.tex().runor, farg: '#ff8a40', r: 1.8 * c.k, liv: 2.2, vr: 1.4, upp: 0.3 }); c.F.lampa(m.clone().setY(0.4), '#ff8a40', 20, 1.2); },
@@ -88,16 +89,16 @@ export const HJALTAR = {
 
   kit: { namn: 'Kit', klass: 'Tjuv', glod: '#ff3a4a', vapen: ['dolk_r', 'dolk_l'], ikon: '✖',
     drag: {
-      slag1: { namn: 'Korshugg', narstrid: true, avst: 0.9, spar: [[3, 12, 'dolk_r', '#ffe0e0', '#ff3a4a'], [3, 12, 'dolk_l', '#ffe0e0', '#ff3a4a']],
-        fx: { 9: (c) => { slag(c, c.p('mal'), '#ffc0c8', '#ff3a4a', 22); c.F.kryss(c.p('mal'), { farg: '#ff3a4a', s: 1.5 }); } } },
-      slag2: { namn: 'Snurrhugg', narstrid: true, avst: 0.9, spar: [[5, 17, 'dolk_r', '#ffe0e0', '#ff3a4a'], [5, 17, 'dolk_l', '#ffe0e0', '#ff3a4a']],
-        fx: { 7: (c) => c.ekon(), 10: (c) => c.ekon(), 12: (c) => { slag(c, c.p('mal'), '#ffc0c8', '#ff3a4a', 26); c.F.ring(c.p('mal'), { farg: '#ff5a6a', r1: 1.8, mark: false, liv: 0.3 }); } } },
+      slag1: { namn: 'Korshugg', narstrid: true, avst: 0.9, spar: [[5, 14, 'dolk_r', '#ffe0e0', '#ff3a4a'], [5, 14, 'dolk_l', '#ffe0e0', '#ff3a4a']],
+        fx: { 8: (c) => { slag(c, c.p('mal'), '#ffc0c8', '#ff3a4a', 22); c.F.kryss(c.p('mal'), { farg: '#ff3a4a', s: 1.5 }); } } },
+      slag2: { namn: 'Snurrhugg', narstrid: true, avst: 0.9, spar: [[6, 19, 'dolk_r', '#ffe0e0', '#ff3a4a'], [6, 19, 'dolk_l', '#ffe0e0', '#ff3a4a']],
+        fx: { 8: (c) => c.ekon(), 11: (c) => c.ekon(), 15: (c) => { slag(c, c.p('mal'), '#ffc0c8', '#ff3a4a', 26); c.F.ring(c.p('mal'), { farg: '#ff5a6a', r1: 1.8, mark: false, liv: 0.3 }); } } },
       super: { namn: 'Skuggdans', narstrid: true, avst: 0.85, spar: [[2, 26, 'dolk_r', '#ffe0e0', '#ff2a3a'], [2, 26, 'dolk_l', '#ffe0e0', '#ff2a3a']],
         fx: { 0: (c) => { c.F.burst(c.p('mark').add(V(0, 0.6, 0)), 30, { typ: 'rok', farg: '#4a2a4a', farg2: '#1a0a1a', s: [0.6, 1.4], fart: 1.4, livP: 1, a: 0.8 }); },
-          2: (c) => c.ekon(), 4: (c) => c.ekon(), 6: (c) => c.ekon(), 10: (c) => c.ekon(), 13: (c) => c.ekon(), 18: (c) => c.ekon(), 21: (c) => c.ekon(),
-          8: (c) => { slag(c, c.p('mal'), '#ffc0c8', '#ff2a3a', Math.round(14 * c.k)); c.F.snitt(c.p('mal'), { farg: '#ff3a4a', rot: rr(0, 6) }); },
-          16: (c) => { slag(c, c.p('mal'), '#ffc0c8', '#ff2a3a', Math.round(14 * c.k)); c.F.snitt(c.p('mal'), { farg: '#ff3a4a', rot: rr(0, 6) }); },
-          22: (c) => { slag(c, c.p('mal'), '#ffffff', '#ff2a3a', Math.round(40 * c.k), { krit: true, k: 1.4 * c.k, kraft: 0.5 }); c.F.kryss(c.p('mal'), { farg: '#ff2a3a', s: 2.6 * c.k }); c.F.slow(0.4, 0.25); c.F.ljusblixt('#ff3a4a', 0.4);
+          2: (c) => c.ekon(), 4: (c) => c.ekon(), 8: (c) => c.ekon(), 13: (c) => c.ekon(), 18: (c) => c.ekon(), 21: (c) => c.ekon(),
+          6: (c) => { slag(c, c.p('mal'), '#ffc0c8', '#ff2a3a', Math.round(14 * c.k)); c.F.snitt(c.p('mal'), { farg: '#ff3a4a', rot: rr(0, 6) }); },
+          10: (c) => { slag(c, c.p('mal'), '#ffc0c8', '#ff2a3a', Math.round(14 * c.k)); c.F.snitt(c.p('mal'), { farg: '#ff3a4a', rot: rr(0, 6) }); },
+          23: (c) => { slag(c, c.p('mal'), '#ffffff', '#ff2a3a', Math.round(40 * c.k), { krit: true, k: 1.4 * c.k, kraft: 0.5 }); c.F.kryss(c.p('mal'), { farg: '#ff2a3a', s: 2.6 * c.k }); c.F.slow(0.4, 0.25); c.F.ljusblixt('#ff3a4a', 0.4);
             c.F.burst(c.p('mal'), 40, { typ: 'strimma', farg: '#fff', farg2: '#ff2a3a', s: [0.4, 0.05], fart: 6, livP: 0.4 }); } } },
       trollA: { namn: 'Kastknivar',
         fx: { 11: (c) => { for (let i = -1; i <= 1; i++) { const off = V(i * 0.35, i === 0 ? 0.1 : -0.05, 0);
@@ -110,9 +111,9 @@ export const HJALTAR = {
 
   fenna: { namn: 'Fenna', klass: 'Jägare', glod: '#7aff9a', vapen: ['bage'], ikon: '➶',
     drag: {
-      slag1: { namn: 'Snabbskott',
-        fx: { 6: (c) => c.F.sprite(c.p('greppvapen'), { farg: '#b0ffc0', s0: 0.1, s1: 0.8, liv: 0.2 }),
-          10: (c) => c.F.projektil(c.p('greppvapen'), () => c.p('mal'), { tid: 0.17, bage: 0.04, farg: '#b0ffc0', storlek: 0.22, svans: 'strimma', modell: pil(), vid: (p) => slag(c, p, '#d0ffd8', '#5ad87a', 22) }) } },
+      slag1: { namn: 'Bågslag', narstrid: true, avst: 0.9, spar: [[6, 16, 'bage', '#e0ffe0', '#7aff9a', 1.3]],
+        fx: { 11: (c) => { slag(c, c.p('mal'), '#d0ffd8', '#5ad87a', 22); c.F.snitt(c.p('mal'), { farg: '#9aff9a', rot: 3.0 });
+          c.F.burst(c.p('mal'), 14, { typ: 'gnista', farg: '#fff', farg2: '#7aff9a', s: [0.1, 0.02], fart: 3, livP: 0.4 }); c.F.burst(c.p('mal'), 10, { typ: 'lov', farg: '#c8ff90', farg2: '#3a8a3a', s: [0.12, 0.08], fart: 2, upp: 1, grav: 1.5, livP: 1 }); } } },
       slag2: { namn: 'Dubbelskott',
         fx: { 8: (c) => c.F.projektil(c.p('greppvapen'), () => c.p('mal').add(V(0.15, 0.1, 0)), { tid: 0.17, bage: 0.04, farg: '#b0ffc0', storlek: 0.22, svans: 'strimma', modell: pil(), vid: (p) => slag(c, p, '#d0ffd8', '#5ad87a', 14, { k: 0.7 }) }),
           15: (c) => c.F.projektil(c.p('greppvapen'), () => c.p('mal').add(V(-0.15, -0.1, 0)), { tid: 0.17, bage: 0.04, farg: '#b0ffc0', storlek: 0.22, svans: 'strimma', modell: pil(), vid: (p) => slag(c, p, '#d0ffd8', '#5ad87a', 16, { k: 0.8 }) }) } },
@@ -136,8 +137,8 @@ export const HJALTAR = {
     drag: {
       slag1: { namn: 'Snabba nävar', narstrid: true, avst: 0.85, spar: [[2, 6, 'hand_l', '#fff0c0', '#ffa040'], [6, 10, 'hand_r', '#fff0c0', '#ffa040']],
         fx: { 4: (c) => slag(c, c.p('hand_l'), '#ffe0a0', '#ff8a30', 10, { k: 0.6, liten: true }), 8: (c) => { slag(c, c.p('hand_r'), '#ffe0a0', '#ff8a30', 16); c.F.ring(c.p('hand_r'), { farg: '#ffc070', r1: 1.2, mark: false, liv: 0.25 }); } } },
-      slag2: { namn: 'Rundspark', narstrid: true, avst: 0.95, spar: [[5, 15, 'fot_r', '#fff0c0', '#ffa040']],
-        fx: { 11: (c) => { slag(c, c.p('fot_r'), '#ffe0a0', '#ff8a30', 26, { kraft: 0.6 }); c.F.snitt(c.p('mal'), { farg: '#ffb060', rot: 0.4, s: 2 }); } } },
+      slag2: { namn: 'Rundspark', narstrid: true, avst: 0.95, spar: [[5, 16, 'fot_r', '#fff0c0', '#ffa040']],
+        fx: { 10: (c) => { slag(c, c.p('fot_r'), '#ffe0a0', '#ff8a30', 26, { kraft: 0.6 }); c.F.snitt(c.p('mal'), { farg: '#ffb060', rot: 0.4, s: 2 }); } } },
       super: { namn: 'Tusen nävar', narstrid: true, avst: 0.85, spar: [[1, 20, 'hand_l', '#fff0c0', '#ff8a30'], [1, 20, 'hand_r', '#fff0c0', '#ff8a30']],
         fx: Object.assign(Object.fromEntries([3, 6, 9, 12, 15, 18].map((f, i) => [f, (c) => { const h = c.p(i % 2 ? 'hand_r' : 'hand_l'); c.F.sprite(h, { farg: '#ffd080', s0: 0.2, s1: 1, liv: 0.15 }); c.F.ring(h, { farg: '#ffc070', r1: 0.8, mark: false, liv: 0.18 }); c.traff(Math.round(7 * c.k), { liten: true, tyst: true }); c.ekon(); c.F.skaka(0.04); }])),
           { 22: (c) => c.F.stralar(() => c.p('brost').add(V(0, 0, 0)), { liv: 0.15, takt: 300, typ: 'laga', farg: '#fff0c0', farg2: '#ff6010', s: [0.3, 0.05], fart: 0.2, livP: 0.3, dra: null }),
@@ -158,11 +159,11 @@ export const HJALTAR = {
       slag1: { namn: 'Lansstöt', narstrid: true, avst: 1.35, spar: [[6, 15, 'lans', '#fffbe0', '#ffd040']],
         fx: { 11: (c) => { slag(c, c.p('mal'), '#fff4c0', '#ffb040', 26); c.F.ring(c.p('mal'), { farg: '#ffe070', r1: 1.4, mark: false, liv: 0.3 }); } } },
       slag2: { namn: 'Uppåtsvep', narstrid: true, avst: 1.3, spar: [[7, 17, 'lans', '#fffbe0', '#ffd040']],
-        fx: { 12: (c) => { slag(c, c.p('mal'), '#fff4c0', '#ffb040', 24); c.F.snitt(c.p('mal'), { farg: '#ffe070', rot: -1.6, s: 2 }); } } },
-      super: { namn: 'Solstörtning', narstrid: true, avst: 1.2, spar: [[8, 17, 'lans', '#ffffff', '#ffb020', 1]],
+        fx: { 11: (c) => { slag(c, c.p('mal'), '#fff4c0', '#ffb040', 24); c.F.snitt(c.p('mal'), { farg: '#ffe070', rot: -1.6, s: 2 }); } } },
+      super: { namn: 'Solstörtning', narstrid: true, avst: 1.2, spar: [[8, 16, 'lans', '#ffffff', '#ffb020', 1]],
         fx: { 0: (c) => c.F.stralar(() => c.p('brost').add(V(0, 0, 0.1)), { liv: 0.5, takt: 60, typ: 'lov', farg: '#ffffff', farg2: '#ffe8a0', s: [0.16, 0.1], fart: 1.2, grav: -0.5, livP: 1 }),
           8: (c) => { c.F.sprite(c.p('brost'), { farg: '#ffd860', s0: 0.5, s1: 2.2, liv: 0.45, a: 0.6 }); c.F.lampa(c.p('brost'), '#ffe070', 25, 0.6); },
-          15: (c) => { const k = c.k, m = c.p('malmark'); c.F.explosion(c.p('mal'), { farg: '#ffe070', farg2: '#ff8a20', k: 1.15 * k }); c.F.pelare(m, { farg: '#ffe8a0', r: 0.9 * k, h: 10, liv: 1 }); c.F.chock(m, { farg: '#fff0b0', k });
+          13: (c) => { const k = c.k, m = c.p('malmark'); c.F.explosion(c.p('mal'), { farg: '#ffe070', farg2: '#ff8a20', k: 1.15 * k }); c.F.pelare(m, { farg: '#ffe8a0', r: 0.9 * k, h: 10, liv: 1 }); c.F.chock(m, { farg: '#fff0b0', k });
             c.traff(Math.round(66 * k), { krit: true, kraft: 0.7 }); c.F.burst(c.p('mal'), 40, { typ: 'lov', farg: '#ffffff', farg2: '#ffe8a0', s: [0.18, 0.12], fart: 4, upp: 2, grav: 2, livP: 1.5, drag: 1 }); c.F.slow(0.45, 0.25); } } },
       trollA: { namn: 'Ljusspjut',
         fx: { 8: (c) => c.F.sprite(c.p('hand_l'), { farg: '#fff4c0', s0: 0.2, s1: 1.2, liv: 0.4, folj: () => c.p('hand_l') }),
@@ -176,14 +177,14 @@ export const HJALTAR = {
 
   brann: { namn: 'Brann', klass: 'Bastion (ny)', glod: '#60e0ff', vapen: ['hammare'], ikon: 'ϟ',
     drag: {
-      slag1: { namn: 'Hammarslag', narstrid: true, avst: 1.05, spar: [[6, 15, 'hammare', '#e0f8ff', '#60e0ff']],
-        fx: { 13: (c) => { slag(c, c.p('mal'), '#e0f8ff', '#40a0ff', 30, { k: 1.1, kraft: 0.5 }); const m = c.p('malmark'); c.F.chock(m, { farg: '#9ae8ff', k: 0.6 });
+      slag1: { namn: 'Hammarslag', narstrid: true, avst: 1.05, spar: [[7, 16, 'hammare', '#e0f8ff', '#60e0ff']],
+        fx: { 12: (c) => { slag(c, c.p('mal'), '#e0f8ff', '#40a0ff', 30, { k: 1.1, kraft: 0.5 }); const m = c.p('malmark'); c.F.chock(m, { farg: '#9ae8ff', k: 0.6 });
           for (let i = 0; i < 2; i++) c.F.blixtstrale(c.p('spets'), m.clone().add(V(rr(-0.8, 0.8), 0, rr(-0.8, 0.8))), { farg: '#9ae8ff', liv: 0.25, bredd: 0.02, grenar: 1 }); } } },
-      slag2: { namn: 'Sköldstöt', narstrid: true, avst: 1.1,
+      slag2: { namn: 'Sköldstöt', narstrid: true, avst: 1.1, spar: [[7, 17, 'hand_l', '#ffffff', '#60e0ff', 1.4]],
         fx: { 12: (c) => { slag(c, c.p('mal'), '#ffffff', '#60e0ff', 18, { kraft: 0.9 }); c.F.ring(c.p('skold'), { farg: '#9ae8ff', r1: 1.4, mark: false, tex: c.F.tex().hex, liv: 0.35 }); } } },
       super: { namn: 'Åskslaget', narstrid: true, avst: 1.05, spar: [[4, 16, 'hammare', '#ffffff', '#60e0ff', 1]],
         fx: { 5: (c) => { c.F.blixtstrale(c.p('spets').add(V(-1, 8, -1)), () => c.p('spets'), { farg: '#9ae8ff', liv: 0.35, bredd: 0.05, grenar: 3 }); c.F.ljusblixt('#c8f0ff', 0.5); c.F.lampa(c.p('spets'), '#60e0ff', 50, 0.4); },
-          14: (c) => { const k = c.k, m = c.p('malmark'); c.F.explosion(c.p('mal'), { farg: '#9ae8ff', farg2: '#2060ff', k: 1.1 * k }); c.F.stenar(m, { k, n: 18 }); c.F.chock(m, { farg: '#c8f0ff', k: 1.2 * k });
+          12: (c) => { const k = c.k, m = c.p('malmark'); c.F.explosion(c.p('mal'), { farg: '#9ae8ff', farg2: '#2060ff', k: 1.1 * k }); c.F.stenar(m, { k, n: 18 }); c.F.chock(m, { farg: '#c8f0ff', k: 1.2 * k });
             c.F.dekal(m, { farg: '#60e0ff', r: 2.4 * k, liv: 2.5 }); c.traff(Math.round(72 * k), { krit: true, kraft: 0.7 }); c.F.slow(0.45, 0.25); c.F.ljusblixt('#e0f8ff', 0.8);
             for (let i = 0; i < 3 + c.niva; i++) { const o = V(rr(-1.6, 1.6), 0, rr(-1.6, 1.6)); c.later(i * 2, () => { const g = m.clone().add(o); c.F.blixtstrale(g.clone().add(V(rr(-1, 1), 9, rr(-1, 1))), g, { farg: '#9ae8ff', liv: 0.3, bredd: 0.045, grenar: 3 }); c.F.ring(g, { farg: '#9ae8ff', r1: 1.2, liv: 0.3 }); c.F.lampa(g.clone().setY(0.5), '#60e0ff', 30, 0.3); }); } } } },
       trollA: { namn: 'Kedjeblixt',
@@ -201,8 +202,8 @@ export const HJALTAR = {
 
 export const MONSTER = {
   h_tornling: { namn: 'Törnling', hp: 420, vapen: ['tornsvard'], glod: '#a8ff50',
-    drag: { attack: { namn: 'Törnhugg', narstrid: true, avst: 1.15, spar: [[9, 20, 'tornsvard', '#f0ffc0', '#80ff40']],
-      fx: { 14: (c) => { const h = c.p('hjaltebrost'); c.F.traff(h, { farg: '#c8ff80', farg2: '#40a020', k: 1 }); c.F.burst(h, 24, { typ: 'rok', farg: '#7ac040', farg2: '#2a5a1a', s: [0.3, 0.9], fart: 1.5, livP: 1, a: 0.6 });
+    drag: { attack: { namn: 'Törnhugg', narstrid: true, avst: 1.15, spar: [[9, 19, 'tornsvard', '#f0ffc0', '#80ff40']],
+      fx: { 13: (c) => { const h = c.p('hjaltebrost'); c.F.traff(h, { farg: '#c8ff80', farg2: '#40a020', k: 1 }); c.F.burst(h, 24, { typ: 'rok', farg: '#7ac040', farg2: '#2a5a1a', s: [0.3, 0.9], fart: 1.5, livP: 1, a: 0.6 });
         c.F.rankor(c.p('hjaltemark'), { n: 5, h: 0.6, liv: 0.9, farg: '#5a3a26' }); c.skadaHjalte(18); c.text('GIFT', '#a8ff60', 'hjalte'); } } } } },
 };
 export const ORDNING = ['rowan', 'mira', 'pell', 'kit', 'fenna', 'bodo', 'aurelia', 'brann'];

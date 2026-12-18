@@ -19,12 +19,10 @@ const kod = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const namn = ['rowan', 'mira', 'pell', 'kit', 'fenna', 'bodo', 'aurelia', 'brann', 'tornling'];
 for (const n of namn) {
   const src = path.join(STIL, 'modeller', `h_${n}.glb`); fs.writeFileSync(path.join(UT, 'm', `h_${n}.txt`), fs.readFileSync(src).toString('base64'));
-  const buf = fs.readFileSync(src), jl = buf.readUInt32LE(12), js = JSON.parse(buf.subarray(20, 20 + jl).toString('utf8')), bin = buf.subarray(20 + jl + 8);
-  const mat = (js.materials || []).find((m) => m.name === 'ansikte'), ti = mat?.pbrMetallicRoughness?.baseColorTexture?.index;
-  if (ti == null) continue;
-  const img = js.images[js.textures[ti].source], bv = js.bufferViews[img.bufferView];
-  fs.writeFileSync(path.join(UT, 'a', `${n}.png`), bin.subarray(bv.byteOffset || 0, (bv.byteOffset || 0) + bv.byteLength));
 }
+// ansiktsuttrycken (alla hjältar och törnlingen) som jpg
+const AJ = path.resolve(STIL, '..', 'blender', 'ansikten', 'jpg');
+for (const f of fs.readdirSync(AJ)) if (f.endsWith('.jpg')) fs.copyFileSync(path.join(AJ, f), path.join(UT, 'a', f));
 
 let html = fs.readFileSync(path.join(HAR, 'index.html'), 'utf8');
 html = html.replace(/<!--IMPORTMAP-->[\s\S]*?<!--\/IMPORTMAP-->/, '');

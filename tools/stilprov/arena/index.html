@@ -38,7 +38,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 @keyframes ban{0%{opacity:0;transform:scale(1.5)}12%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
 #flash{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:0}
 #vinj{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,color-mix(in srgb,var(--f,#5ac8ff) 55%,#000) 120%);transition:opacity .1s}
-#panel{background:var(--bg);padding:8px 10px max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr 1.25fr;grid-template-areas:"slag a s" "m b s" "demo demo lista";gap:8px}
+#panel{background:var(--bg);padding:8px 10px max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr 1.25fr;grid-template-areas:"slag a s" "m b s" "demo ans lista";gap:8px}
 #panel button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:#2a1c2e;color:var(--ink);font:700 15px/1.15 inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 8px;touch-action:none}
 #panel button small{font-weight:400;font-size:11px;opacity:.72;text-align:center}
 #panel button:active{transform:scale(.97)}
@@ -48,7 +48,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 #bS::after{content:attr(data-n);position:absolute;top:6px;right:8px;font-size:11px;font-weight:700;color:#fff}
 #bS>*{position:relative}
 #ladd{display:none}
-#bDemo{grid-area:demo;min-height:44px!important}#bDemo[aria-pressed=true]{border-color:var(--hj)!important}
+#bDemo{grid-area:demo;min-height:44px!important}#bAns{grid-area:ans;min-height:44px!important}#bDemo[aria-pressed=true],#bAns[aria-pressed=true]{border-color:var(--hj)!important}
 details{grid-area:lista;font-size:12px;align-self:center}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;list-style:none}
 details summary::-webkit-details-marker{display:none}
@@ -57,7 +57,7 @@ details summary::-webkit-details-marker{display:none}
 #laddning,#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#1c1430d0;font-size:14px}
 #laddning[hidden],#start[hidden]{display:none}
 #laddbar{width:min(260px,70%);height:6px;border-radius:3px;background:#fff2;overflow:hidden}#laddbar i{display:block;height:100%;width:0;background:var(--hj)}
-@media (min-width:760px){#panel{grid-template-columns:repeat(4,1fr) 1.4fr;grid-template-areas:"slag a b m s" "demo demo demo lista s"}}
+@media (min-width:760px){#panel{grid-template-columns:repeat(4,1fr) 1.4fr;grid-template-areas:"slag a b m s" "demo demo ans lista s"}}
 </style>
 </head>
 <body>
@@ -79,7 +79,8 @@ details summary::-webkit-details-marker{display:none}
     <button id="bB"><b></b><small>Förmåga 2</small></button>
     <button id="bM">Törnlingen anfaller<small>Monstrets slag</small></button>
     <button id="bS">Superslag<small></small></button>
-    <button id="bDemo" aria-pressed="false">▶ Visa alla drag</button>
+    <button id="bDemo" aria-pressed="false">▶ Alla drag</button>
+    <button id="bAns" aria-pressed="false">🙂 Ansikten</button>
     <details><summary>Alla drag</summary><ol id="lista"></ol></details>
   </div></div>
   <div id="ladd"></div>

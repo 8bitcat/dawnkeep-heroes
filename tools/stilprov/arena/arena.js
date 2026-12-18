@@ -12,7 +12,7 @@ import { FX, V, ease, nySlump, rnd } from './fx.js';
 import { HJALTAR, MONSTER, ORDNING } from './drag.js';
 
 const q = new URLSearchParams(location.search), FILM = q.get('film') === '1';
-const BAS = window.MODELLER || '../modeller/', ANS = window.ANSIKTEN || null;
+const BAS = window.MODELLER || '../modeller/', ANS = window.ANSIKTEN || '../../blender/ansikten/jpg/';
 const $ = (s) => document.querySelector(s);
 const FPS = 30;
 // ---------- rendering
@@ -57,13 +57,20 @@ const rimma = (m, k) => { m.onBeforeCompile = (s) => { s.fragmentShader = s.frag
 const lineMat = (w) => { const m = new THREE.MeshBasicMaterial({ color: '#1e1424', side: THREE.BackSide });
   m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>\n#ifdef USE_SKINNING\n transformed += normalize(objectNormal) * ${w.toFixed(4)};\n#else\n transformed += normalize(normal) * ${w.toFixed(4)};\n#endif`); }; return m; };
 const texLoader = new THREE.TextureLoader();
+// ansiktsuttrycken: en bild per uttryck, byts på huvudets material (Carl 18 dec: «arg, glad … precis som anime»)
+const UTTRYCK_H = ['neutral', 'blunk', 'arg', 'skrik', 'glad', 'seger', 'ont', 'fokus'], UTTRYCK_M = ['neutral', 'blunk', 'skrik', 'ont', 'dod'];
+const UTTRYCK_NAMN = { neutral: 'Vanlig', blunk: 'Blinkar', arg: 'Arg', skrik: 'Skriker', glad: 'Glad', seger: 'Seger', ont: 'Ont', fokus: 'Fokus', dod: 'Död' };
+const KLIPP_U = { idle: 'neutral', slag1: 'arg', slag2: 'arg', super: 'skrik', trollA: 'fokus', trollB: 'fokus', hit: 'ont', seger: 'seger', ladda: 'fokus', attack: 'skrik', dod: 'dod' };
+const ansCache = {};
+function ansiktsBild(namn, u) { const k = namn + '-' + u; if (!ansCache[k]) { const t = texLoader.load(`${ANS}${k}.jpg`); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; ansCache[k] = t; } return ansCache[k]; }
 function styla(root, namn) {
   const add = [];
   root.traverse((o) => { if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true; o.layers.enable(1); const s = o.material;
     const metal = s.metalness > 0.5, face = s.name === 'ansikte', har = /^har/.test(s.name);
     const m = new THREE.MeshToonMaterial({ color: s.color.clone().multiplyScalar(metal ? 1.06 : 1), gradientMap: har || face ? ramp2 : ramp, emissive: s.emissive, emissiveIntensity: s.emissiveIntensity || 1, map: s.map || null });
     if (face) { m.emissive = new THREE.Color('#ffffff'); m.emissiveIntensity = 0.32; m.emissiveMap = s.map;
-      if (ANS && namn) { const t = texLoader.load(`${ANS}${namn}.png`); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; m.map = t; m.emissiveMap = t; m.needsUpdate = true; } }
+      if (ANS && namn) { const t = ansiktsBild(namn, 'neutral'); m.map = t; m.emissiveMap = t; m.needsUpdate = true; }
+      (root.userData.ansikten ||= []).push(m); }
     if (s.emissive.getHex() === 0 || face) rimma(m, metal ? 0.55 : 0.35);
     m.name = s.name; o.material = m; if (s.emissive.getHex() === 0 || face) add.push(o); });
   for (const o of add) { const l = o.clone(); l.material = lineMat((/^har/.test(o.material.name) ? 0.0035 : 0.007) / Math.max(o.scale.x, 0.3)); l.castShadow = false; l.layers.disable(1); l.userData.kontur = true;
@@ -94,21 +101,29 @@ class Figur {
     this.obj = {}; this.root.traverse((o) => { if (!o.isBone && !this.obj[o.name]) this.obj[o.name] = o; });
     this.akt = null; this.prev = null; this.blend = 0; this.klipp = null; this.t = 0; this.loop = null;
     this.spets = {}; for (const v of def.vapen || []) this.spets[v] = this.matVapen(v);
+    this.kort = namn.replace(/^h_/, ''); this.uttryckLista = def.hp ? UTTRYCK_M : UTTRYCK_H; this.basU = 'neutral'; this.tillf = null; this.blink = 2 + rnd() * 2; this.visadU = 'neutral';
+    if (ANS) for (const u of this.uttryckLista) ansiktsBild(this.kort, u);
     this.pos = new THREE.Vector3(); this.hem = new THREE.Vector3(); this.spela('idle', { loop: [0, 1] });
   }
+  // visar ett uttryck en stund, sedan tillbaka till det som hör till rörelsen
+  uttryck(u, sek = 0.8) { if (this.uttryckLista.includes(u)) this.tillf = { u, t: sek }; }
+  stegAnsikte(dt) { if (!ANS) return; let u = this.basU;
+    if (this.tillf) { this.tillf.t -= dt; if (this.tillf.t <= 0) this.tillf = null; else u = this.tillf.u; }
+    if (!this.tillf && u === 'neutral') { this.blink -= dt; if (this.blink < 0) { u = 'blunk'; if (this.blink < -0.13) this.blink = 2.2 + rnd() * 2.5; } }
+    if (u !== this.visadU) { this.visadU = u; const t = ansiktsBild(this.kort, u); for (const m of this.root.userData.ansikten || []) { m.map = t; m.emissiveMap = t; } } }
   matVapen(n) { const o = this.obj[n]; if (!o) return null; const bb = new THREE.Box3(), inv = new THREE.Matrix4(); this.root.updateMatrixWorld(true); inv.copy(o.matrixWorld).invert();
     o.traverse((m) => { if (m.isMesh && !m.userData.kontur) { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld).applyMatrix4(inv); bb.union(b); } });
     const d = bb.max.clone().sub(bb.min), ax = d.x > d.y ? (d.x > d.z ? 'x' : 'z') : (d.y > d.z ? 'y' : 'z');
     const a = new THREE.Vector3(), b = new THREE.Vector3(); a[ax] = Math.abs(bb.max[ax]) > Math.abs(bb.min[ax]) ? bb.max[ax] : bb.min[ax]; b[ax] = a[ax] * 0.3; return { o, a, b }; }
   spela(namn, { loop = null, fart = 1 } = {}) { const c = this.clips[namn]; if (!c) return;
     if (this.akt) { if (this.prev) this.prev.stop(); this.prev = this.akt; this.blend = 0.12; }
-    this.akt = this.mixer.clipAction(c); this.akt.reset(); this.akt.play(); this.akt.paused = true; this.akt.setEffectiveWeight(1); this.klipp = c; this.t = 0; this.loop = loop; this.fart = fart; this.namnKlipp = namn; }
+    this.akt = this.mixer.clipAction(c); this.akt.reset(); this.akt.play(); this.akt.paused = true; this.akt.setEffectiveWeight(1); this.klipp = c; this.t = 0; this.loop = loop; this.fart = fart; this.namnKlipp = namn; this.basU = KLIPP_U[namn] || 'neutral'; }
   klar() { return !this.loop && this.t >= this.klipp.duration; }
   update(dt) { this.t += dt * this.fart; const d = this.klipp.duration; let tc = this.t;
     if (this.loop) { const [a, b] = this.loop.map((x) => x * d); if (tc > b) tc = a + ((tc - a) % Math.max(b - a, 1e-3)); } else tc = Math.min(tc, d - 1e-4);
     this.akt.time = tc;
     if (this.prev) { this.blend -= dt; const w = Math.max(this.blend / 0.12, 0); this.prev.setEffectiveWeight(w); this.akt.setEffectiveWeight(1 - w); if (w <= 0) { this.prev.stop(); this.prev = null; this.akt.setEffectiveWeight(1); } }
-    this.mixer.update(0); this.root.position.copy(this.pos); }
+    this.mixer.update(0); this.root.position.copy(this.pos); this.stegAnsikte(dt); }
   punkt(n) { const w = new THREE.Vector3();
     if (this.spets[n]) { const s = this.spets[n]; return s.o.localToWorld(s.a.clone()); }
     if (n === 'hand_l' || n === 'hand_r' || n === 'fot_r' || n === 'fot_l') { const b = this.ben[n.replace('fot', 'foot')]; if (!b) return this.punkt('brost'); b.getWorldPosition(w); const p = new THREE.Vector3(); b.parent.getWorldPosition(p); return w.clone().add(w.clone().sub(p).normalize().multiplyScalar(n.startsWith('fot') ? 0.12 : 0.09)); }
@@ -137,7 +152,7 @@ function ctx(fig, mal, extra = {}) {
       if (n === 'handmitt') return fig.punkt('hand_l').lerp(fig.punkt('hand_r'), 0.5).add(FRAM.clone().multiplyScalar(0.1));
       if (n === 'hjaltebrost') return mal.punkt('brost'); if (n === 'hjaltemark') return mal.punkt('mark'); return fig.punkt(n); },
     traff: (skada, o = {}) => traffMonster(Math.round(skada), o), skadaHjalte: (s) => traffHjalte(s),
-    lak: (n) => { S.hjHP = Math.min(S.hjMax, S.hjHP + n); siffra(`+${n}`, 'lak', hj.punkt('huvud')); hud(); },
+    lak: (n) => { hj.uttryck('glad', 1.0); S.hjHP = Math.min(S.hjMax, S.hjHP + n); siffra(`+${n}`, 'lak', hj.punkt('huvud')); hud(); },
     text: (t, f, vem) => siffra(t, 'text', (vem === 'mal' ? mo : vem === 'hjalte' ? hj : fig).punkt('huvud').add(V(0, 0.25, 0)), f),
     ekon: () => eko(fig), dolj: (b) => fig.visa(!b), fram: () => FRAM.clone().multiplyScalar(fig === hj ? 1 : -1),
     later: (f, fn) => S.later.push({ t: S.tid + f / FPS, fn }), ...extra };
@@ -172,7 +187,7 @@ function stegHandling(h, dt) {
 // ---------- skador och siffror
 function traffMonster(s, o = {}) {
   if (!mo || S.dod) return; S.monHP = Math.max(0, S.monHP - s); siffra(`${s}`, o.krit ? 'krit' : o.liten ? 'liten' : 'vanlig', mo.punkt('huvud').add(V(rnd() * 0.4 - 0.2, 0, 0)));
-  if (!o.tyst && !(S.mhand && !S.mhand.klar)) mo.spela('hit');
+  if (!o.tyst && !(S.mhand && !S.mhand.klar)) mo.spela('hit'); else mo.uttryck('ont', 0.3);
   S.knuff = Math.max(S.knuff || 0, o.kraft ?? 0.25); hud();
   if (S.monHP <= 0) { S.dod = true; S.mhand = null; mo.spela('dod'); S.dodT = 0; }
 }
@@ -195,6 +210,8 @@ function kamMal() { const portr = innerWidth < innerHeight, z = portr ? 1.4 : 1,
     case 'laddning': return L(P.clone().addScaledVector(FRAM, 2.5 * z).addScaledVector(SIDA, 1.3 * z).addScaledVector(up, 0.75), P.clone().addScaledVector(up, 1.0), 40);
     case 'troll': { const mid = P.clone().lerp(HEM_M, 0.5); return L(P.clone().addScaledVector(FRAM, -2.6 * z).addScaledVector(SIDA, 2.6 * z).addScaledVector(up, 2.2 * z), mid.addScaledVector(up, 0.9), 44); }
     case 'monster': { const c = P.clone().addScaledVector(FRAM, -0.6); return L(c.clone().addScaledVector(SIDA, 3.4 * z).addScaledVector(up, 1.4), c.clone().addScaledVector(FRAM, 0.6).addScaledVector(up, 1.0), 40); }
+    case 'ansikte': { const f = kam.fig || hj, ann = f === hj ? mo : hj, h = f.punkt('huvud').add(V(0, f === mo ? -0.12 : -0.1, 0)), dir = ann.pos.clone().sub(f.pos).setY(0).normalize();
+      return { pos: h.clone().addScaledVector(dir, f === mo ? 1.35 : 1.05).add(V(0, -0.02, 0)), look: h, fov: 32 }; }
     case 'seger': return L(P.clone().addScaledVector(FRAM, 0.9 * z).addScaledVector(SIDA, 2.4 * z).addScaledVector(up, 1.0), P.clone().addScaledVector(up, 1.05), 40);
     default: return L(P.clone().addScaledVector(FRAM, -3.6 * z).addScaledVector(SIDA, 2.0 * z).addScaledVector(up, 2.1 * z), P.clone().addScaledVector(FRAM, 1.8).addScaledVector(up, 0.85), 42);
   } }
@@ -210,7 +227,13 @@ function stegKamera(dt) { const m = kamMal(), a = 1 - Math.exp(-dt * kam.k);
 
 // ---------- styrning
 const def = () => HJALTAR[valdNamn];
-function upptagen() { return (S.hand && !S.hand.klar) || S.ladd || (S.mhand && !S.mhand.klar) || S.dod; }
+function upptagen() { return (S.hand && !S.hand.klar) || S.ladd || (S.mhand && !S.mhand.klar) || S.dod || S.ans; }
+// knappen Ansikten: kameran går nära hjältens ansikte och visar alla uttryck, sedan törnlingens
+function ansikten() { if (S.ans) { slutAns(); return; } if (upptagen()) return; S.ans = { lista: [...hj.uttryckLista.map((u) => [hj, u]), ...mo.uttryckLista.map((u) => [mo, u])], i: -1, t: 0 }; $('#bAns').setAttribute('aria-pressed', 'true'); $('#banner').style.top = '74%'; }
+function slutAns() { S.ans = null; hj.tillf = mo.tillf = null; kam.fig = null; kamera('bas', 2.5); $('#bAns').setAttribute('aria-pressed', 'false'); $('#banner').style.top = ''; }
+function stegAns(dt) { const A = S.ans; if (!A) return; A.t -= dt; if (A.t > 0) return; A.i++; if (A.i >= A.lista.length) { slutAns(); return; }
+  const [fig, u] = A.lista[A.i]; const ny = kam.fig !== fig; kam.fig = fig; kamera('ansikte', ny ? 4 : 8); fig.uttryck(u, 99); (fig === hj ? mo : hj).tillf = null;
+  banner(UTTRYCK_NAMN[u], fig === hj ? hj.def.namn : 'Törnling', fig === hj ? def().glod : '#a8ff60'); A.t = ny ? 1.6 : 1.15; }
 function gorDrag(namn, o = {}) { if (!hj || !mo) return false; if (upptagen() && !o.tvinga) return false; const d = def().drag[namn]; if (!d) return false;
   S.hand = starta(hj, mo, namn, d, o); banner(d.namn, namn === 'super' ? `Nivå ${o.niva || 1}` : def().namn, def().glod);
   kamera(namn === 'seger' ? 'seger' : d.narstrid ? 'narstrid' : d.sjalv ? 'laddning' : 'troll', namn === 'super' ? 6 : 5); S.raknare++; return true; }
@@ -221,7 +244,7 @@ function laddaSlut() { const L = S.ladd; if (!L) return; S.ladd = null; L.aura.s
   if (L.niva === 0) { hj.spela('idle', { loop: [0, 1] }); kamera('bas', 3); slag(); return; }
   gorDrag('super', { k: 1 + (L.niva - 1) * 0.3, niva: L.niva }); }
 function stegLadd(dt) { const L = S.ladd; if (!L) return; L.t += dt; const n = L.t < 0.45 ? 0 : L.t < 1.1 ? 1 : L.t < 1.9 ? 2 : 3;
-  if (n > L.niva) { L.niva = n; F.ring(hj.punkt('mark'), { farg: def().glod, r1: 2.2 + n * 0.5, liv: 0.5 }); F.burst(hj.punkt('brost'), 20 + n * 10, { typ: 'stjarna', farg: '#fff', farg2: def().glod, s: [0.14, 0.02], fart: 3, livP: 0.6 });
+  if (n > L.niva) { L.niva = n; if (n >= 3) hj.basU = 'skrik'; F.ring(hj.punkt('mark'), { farg: def().glod, r1: 2.2 + n * 0.5, liv: 0.5 }); F.burst(hj.punkt('brost'), 20 + n * 10, { typ: 'stjarna', farg: '#fff', farg2: def().glod, s: [0.14, 0.02], fart: 3, livP: 0.6 });
     F.skaka(0.03 * n); F.lampa(hj.punkt('brost'), def().glod, 20 + n * 10, 0.4); siffra(`NIVÅ ${n}`, 'niva', hj.punkt('huvud').add(V(0, 0.3, 0)), n >= 3 ? '#fff4c0' : def().glod); }
   F.skaka(L.niva >= 3 ? 0.012 : 0); $('#vinj').style.opacity = Math.min(L.t / 2, 1) * 0.75; $('#vinj').style.setProperty('--f', def().glod);
   $('#bS').style.setProperty('--p', Math.min(L.t / 1.9, 1)); $('#bS').dataset.n = L.niva ? `Nivå ${L.niva}` : ''; }
@@ -276,7 +299,7 @@ function steg(dtReal) {
       if (S.dodT > 1.5) mo.root.scale.setScalar(1.15 * Math.max(0, 1 - (S.dodT - 1.5) / 0.4));
       if (S.dodT > 3.2) { S.dod = false; S.segrat = false; S.monHP = S.monMax; mo.spela('idle', { loop: [0, 1] }); mo.root.scale.setScalar(1.15); F.ring(mo.punkt('mark'), { farg: '#a8ff60', r1: 2, liv: 0.6 }); F.burst(mo.punkt('mark').add(V(0, 0.5, 0)), 30, { typ: 'lov', farg: '#c8ff90', farg2: '#3a8a3a', s: [0.14, 0.1], fart: 2, upp: 2, livP: 1 }); hud(); } }
     hj.update(dt); mo.update(dt); hj.root.rotation.y = vinkel(hj.pos, mo.pos); if (!S.dod) mo.root.rotation.y = vinkel(mo.pos, hj.pos);
-    stegDemo(dtReal);
+    stegDemo(dtReal); stegAns(dtReal);
   }
   F.update(dt); stegSiffror(dtReal); stegKamera(dtReal);
   $('#flash').style.background = F.blixt.farg; $('#flash').style.opacity = F.blixt.a.toFixed(3);
@@ -287,7 +310,7 @@ addEventListener('resize', storlek);
 
 // ---------- knappar
 function knappar() {
-  $('#bSlag').onclick = slag; $('#bA').onclick = () => gorDrag('trollA'); $('#bB').onclick = () => gorDrag('trollB'); $('#bM').onclick = monsterAnfall; $('#bDemo').onclick = demo;
+  $('#bSlag').onclick = slag; $('#bA').onclick = () => gorDrag('trollA'); $('#bB').onclick = () => gorDrag('trollB'); $('#bM').onclick = monsterAnfall; $('#bDemo').onclick = demo; $('#bAns').onclick = ansikten;
   const s = $('#bS'); let ned = false;
   s.addEventListener('pointerdown', (e) => { e.preventDefault(); s.setPointerCapture?.(e.pointerId); ned = true; laddaStart(); });
   const upp = () => { if (!ned) return; ned = false; laddaSlut(); }; s.addEventListener('pointerup', upp); s.addEventListener('pointercancel', upp); s.addEventListener('lostpointercapture', upp);
@@ -303,8 +326,8 @@ let last0 = performance.now();
 if (!FILM) { const loop = (t) => { const dt = Math.min((t - last0) / 1000, 0.05); last0 = t; steg(dt); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
 // styrning för filmning: gor('slag1') | gor('super', {niva}) | gor('ladda', sek) | gor('monster')
 window.tick = (dt = 1 / 30) => steg(dt);
-window.gor = async (n, o = {}) => { if (n === 'valj') { await valj(o.hjalte); return true; } if (n === 'monster') return monsterAnfall(); if (n === 'ladda') { laddaStart(); return true; } if (n === 'slapp') { laddaSlut(); return true; }
+window.gor = async (n, o = {}) => { if (n === 'ansikten') { ansikten(); return true; } if (n === 'valj') { await valj(o.hjalte); return true; } if (n === 'monster') return monsterAnfall(); if (n === 'ladda') { laddaStart(); return true; } if (n === 'slapp') { laddaSlut(); return true; }
   if (n === 'doda') { S.monHP = 1; traffMonster(1, { tyst: true }); return true; } if (n === 'super') { S.ladd = null; return gorDrag('super', { k: 1 + ((o.niva || 3) - 1) * 0.3, niva: o.niva || 3 }); } return gorDrag(n); };
-window.lage = () => ({ hand: S.hand && !S.hand.klar ? S.hand.namn : null, mhand: !!(S.mhand && !S.mhand.klar), dod: S.dod, ladd: !!S.ladd, hp: S.monHP });
+window.lage = () => ({ ans: !!S.ans, hand: S.hand && !S.hand.klar ? S.hand.namn : null, mhand: !!(S.mhand && !S.mhand.klar), dod: S.dod, ladd: !!S.ladd, hp: S.monHP });
 window.F = F; window.S = S;
 window.klar = true; $('#start').hidden = true;

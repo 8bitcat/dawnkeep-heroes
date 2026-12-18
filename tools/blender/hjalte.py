@@ -497,12 +497,15 @@ if NAMN == 'tornling':
         dd.update({kk.replace('__', '.'): v for kk, v in over.items()})
         return dd
     extra = {
+        # törnhugg (granskning 18 dec): högt bakom huvudet med överkroppen vriden bort, genom målet vid bild 13 och ner förbi höften
         'attack': {0: ready,
-                   9: k(upperarm_r=(170, 0, -15), forearm_r=(70, 0, 0), chest=(-10, 4, 0), spine=(4, 4, 0), head=(-34, 0, 0), hips__loc=(0, 0.02, -0.02), upperarm_l=(70, 0, 30)),
-                   14: k(upperarm_r=(30, 0, 12), forearm_r=(8, 0, 0), chest=(40, -10, 0), spine=(32, -6, 0), head=(-6, 0, 0), hips__loc=(0, -0.12, -0.16),
-                         thigh_l=(62, 0, 14), shin_l=(-72, 0, 0), upperarm_l=(10, 0, 40)),
-                   21: k(upperarm_r=(20, 0, 14), forearm_r=(6, 0, 0), chest=(42, -10, 0), spine=(34, -6, 0), head=(-4, 0, 0), hips__loc=(0, -0.13, -0.17),
-                         thigh_l=(62, 0, 14), shin_l=(-72, 0, 0), upperarm_l=(10, 0, 40)),
+                   9: k(upperarm_r=(170, 0, -15), forearm_r=(70, 0, 0), chest=(-10, -14, 0), spine=(4, -10, 0), head=(-34, 12, 0), hips__loc=(0, 0.02, 0.03), upperarm_l=(70, 0, 30)),
+                   13: k(upperarm_r=(55, 0, 10), forearm_r=(8, 0, 0), chest=(30, 18, 0), spine=(24, 14, 0), head=(-14, 0, 0), hips__loc=(0, -0.09, -0.12),
+                         thigh_l=(50, 0, 14), shin_l=(-60, 0, 0), upperarm_l=(20, 0, 40)),
+                   17: k(upperarm_r=(8, 0, 25), forearm_r=(5, 0, 0), chest=(44, 30, 0), spine=(36, 22, 0), head=(-4, -8, 0), hips__loc=(0, -0.14, -0.18),
+                         thigh_l=(64, 0, 14), shin_l=(-76, 0, 0), upperarm_l=(10, 0, 40)),
+                   22: k(upperarm_r=(5, 0, 26), forearm_r=(5, 0, 0), chest=(44, 30, 0), spine=(36, 22, 0), head=(-4, -8, 0), hips__loc=(0, -0.14, -0.18),
+                         thigh_l=(64, 0, 14), shin_l=(-76, 0, 0), upperarm_l=(10, 0, 40)),
                    36: ready},
         'hit': {0: ready, 4: k(chest=(-16, 0, 0), spine=(2, 0, 0), head=(-38, 12, 0), hips__loc=(0, 0.02, 0.02), upperarm_l=(80, 0, 50), upperarm_r=(30, 0, -30)), 16: ready},
     }

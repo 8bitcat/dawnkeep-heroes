@@ -1,4 +1,4 @@
-# Överlämning – Dawnkeep Heroes (heroes-tycoon), 18 dec 2026 kl. 01 (avslutande)
+# Överlämning – Dawnkeep Heroes (heroes-tycoon), 18 dec 2026 eftermiddag
 
 ## Läget nu
 - **1.0 (bygge 2) ligger hos App Review.**
@@ -39,8 +39,16 @@
   - Granska: `node tools/stilprov/arena/prov.mjs <hjälte ...>` ger `shots/arena/<hjälte>.jpg` (en rad per drag, stegad klocka). Telefonprov: `node tools/stilprov/arena/ui-prov.mjs` (kräver `dist/`).
   - Bygg artefakten: `node tools/stilprov/arena/bygg.mjs <utmapp>` packar three och arenan i ett skript, modellerna som base64-.txt i `m/` (artefakten serverar inte .glb) och ansiktena i `a/`. Publicera om med Artifact `url` ovan och samma `files`-lista.
 
+- **Arenan version 3 (18 dec, Carl: «mer mun och detaljer i ansiktet som visar arg, glad … som anime»; «Divine Protection täcker bara halva gubben»; «svingarna är halva och går inte igenom med kroppen»; «alla ska kunna slå fienden med sitt vapen»):**
+  - **Ansikten:** `tools/blender/ansikte.py` ritar 8 uttryck per hjälte (neutral, blunk, arg, skrik, glad, seger, ont, fokus) och 5 för törnlingen (neutral, blunk, skrik, ont, dod) som `tools/blender/ansikten/jpg/<namn>-<uttryck>.jpg`. Neutral bakas fortfarande in i GLB:n som `ansikten/<namn>.png`. Alla nio tar ungefär 6 minuter. Ark: `python tools/blender/ansikten_ark.py` ger `shots/ansikten/uttryck.jpg`.
+  - Arenan byter bild i ansiktsmaterialet per rörelse (`KLIPP_U` i arena.js) och blinkar var 2–5 sekund. Knappen 🙂 Ansikten visar alla uttryck i närbild. Närbildsprov: `node tools/stilprov/arena/ansikte-prov.mjs <hjälte ...>` ger `shots/ansikten/<hjälte>-arena.jpg`.
+  - Rättat gammalt fel: munnen i neutralt läge ritades aldrig för sex av hjältarna.
+  - **Kupolen** (`kupol()` i fx.js) är äggformad och 3 enheter hög för skydd runt kroppen, så den täcker från fötterna till över huvudet.
+  - **Rörelserna** är omgjorda av en granskningsagent: alla slag dras tillbaka, passerar målet och följer igenom med kroppen. Pell har stavstöt och stavslag, Fenna Bågslag, Bodo en riktig rundspark. Före/efter och kvarvarande brister: `tools/stilprov/arena/ANIMATIONSGRANSKNING.md`.
+  - **Hela spelet som bilder:** `node tools/genomgang.mjs` ger 45 bilder i `shots/genomgang/` (guide, borg, hjältar, karta, uppdrag, boss, vänner, butik). Artefakt: https://claude.ai/artifact/EwzCePKTDjYoJ6Df5RbeyF. Spelet har inget gille.
+
 ## Väntar
-1. **Carls svar på prov 4 och stridsarenan.** Räcker detaljnivån? Vilka av de åtta ska behållas eller göras om, och ska Brann bli en ny klass? Vilka drag och effekter ska justeras?
+1. **Carls svar på stridsarenan version 3 (ansikten, kupol, hela svingar) och om han vill ha ett förslag på ett gille.** Räcker detaljnivån? Vilka av de åtta ska behållas eller göras om, och ska Brann bli en ny klass? Vilka drag och effekter ska justeras?
    - Bygg inte om hela spelet i ny stil innan han har sagt ja.
    - Den nya stilen släpps först efter att 1.0 är godkänd, enligt hans val.
 2. **Apples granskning av 1.0.** När 1.0 är godkänd släpps rapportvalen med självuppdatering via `tools/slapp.mjs`, och klart.mjs-notiserna skickas.
@@ -48,9 +56,10 @@
 ## Nästa steg när jag väcks
 - **Har Carl svarat på prov 4:**
   - Vill han ha mer detaljer: gravyr i plåten, fler hårslingor, mönster i tyget (i `detalj.py`).
-  - Säger han ja till stilen: bygg nästa monster (Gråtand, Daggklump) i hjalte.py med ett slag var i `MONSTER` i arena/drag.js. Bodos rundspark ser mer ut som en bakåtspark (rorelser.py).
+  - Säger han ja till stilen: bygg nästa monster (Gråtand, Daggklump) i hjalte.py med ett slag var i `MONSTER` i arena/drag.js.
   - Efter varje ändring: `bash tools/blender/bygg_alla.sh`, `node tools/stilprov/hjaltar.mjs`, `hjaltar_ark.py <vy>`, `hjaltar_rad.mjs`, `granska.mjs h_<namn> toon`, `film3d.mjs staende`.
   - Uppdatera artefakten. Källan är `stilsida/` i sessionens scratchpad (head, prov4, prov3, rest, script). Är den borta: läs artefakten och bygg om från dess HTML.
+- **Kvar i rörelserna** (se ANIMATIONSGRANSKNING.md): Rowans Bakåthugg slutar högt bakom axeln, Pells stöt kommer i en liten båge, Bodos kross ~0,3 m till vänster, rundsparken i midjehöjd, Fennas båge passerar lågt, Rowans och Branns superslag går 0,1–0,2 m ner i marken.
 - **Annars:** fortsätt rapportvalen i ordning:
   - u5 u6 u7
   - m2 m6 m8 m9 m11 m13 m17 m19
@@ -70,7 +79,7 @@
   - `shots/modell/` innehåller arken (`h_rowan-toon-ark.jpg`, `h_tornling-toon-ark.jpg`), `fore-efter.jpg`, `strid-staende.mp4` och `strid-liggande.mp4`.
   - `shots/hjaltar/` innehåller prov 4: `rad.png` och `ark-fram/sida/bak/ansikte.jpg`.
   - Commits för prov 4: 4c1f52a (detaljrundan) och b8fab10 (BESLUT och överlämning).
-  - Stridsarenan: `shots/arena/<hjälte>.jpg` (alla drag per hjälte, rad för rad), `shots/arena/ui-1..4.png` (telefonvyn). Commits 69ce310 (arenan) och 92b8404 (törnlingens dödsrörelse). Artefakten version 2.
+  - Stridsarenan: `shots/arena/<hjälte>.jpg` (alla drag per hjälte, rad för rad), `shots/arena/ui-1..4.png` (telefonvyn). Commits 69ce310 (arenan) och 92b8404 (törnlingens dödsrörelse). Artefakten version 3: `shots/arena-slut/<hjälte>.jpg` (alla åtta INGA FEL), `shots/arena-granskning/` (agentens ark och före/efter), `shots/ansikten/`.
   - `shots/stilprov-alla.jpg` och `shots/stilprov-jamfor.jpg`.
 - Beslut: BESLUT.md, raderna från 17 dec om grafikprov 2, 3 och 4 och från 18 dec om stridsarenan.
 - Rapporten: `D:\GamesProjects\kontrolltorn\app\rapporter\heroes-tycoon\index.html`.
