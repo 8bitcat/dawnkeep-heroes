@@ -9,6 +9,14 @@
 - **Inget arbete pågår.** Inga vakter, loopar eller köjobb körs, och grafikkortet används inte.
 - **Allt är committat och pushat** (f2bd878 och överlämningen). Pusha med `bash tools/push.sh origin master`. En vanlig `git push` ger 403.
 
+## Spelbart prov i 3D (18 dec natt)
+- Artefakt: https://claude.ai/artifact/RETvA9NS65RZDffRYMM7qs (källa `tools/stilprov/spel/`, commit 5d3b245).
+- Borgen, kartan (Gröndalsängarna), förberedelse, strid med slag/superslag (håll in)/förmågor/föremål, seger och nederlag, hjältar och butik (köpen avstängda).
+- Reglerna kommer direkt ur `js/data.js`, `js/combat.js` och `js/state.js`. Provet sparar under `dawnkeep3d:` och rör inte appen.
+- Monstren daggklump, gråtand och Gamle Bete är byggda i Blender (c40e7ec, `tools/blender/monster.py`). Övriga områden är låsta tills deras monster finns.
+- Bygg: `node tools/stilprov/spel/bygg.mjs`. Prov: `node tools/stilprov/spel/prov.mjs [tools/stilprov/spel/dist/index.html]` → `shots/spel3d/`. Senaste prov: en hel strid till seger, INGA FEL.
+- Kvar att finslipa: kartans kamera på stående telefon (nod 1 ligger i kanten), mer luft under figurerna i striden, och porträtt av de nya monstren (nu visas en ikon).
+
 ## Klart
 - **Rapportval:** 7 av 44 är klara (u1, m4, a3, u3, m14, m15, u4). u5 är markerad som pågående (`--nu`).
 - **Grafikprov 1:** former byggda i koden (3D facett/mjuk/toon, pixel, 2D poly).
