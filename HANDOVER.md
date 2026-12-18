@@ -1,4 +1,4 @@
-# Överlämning – Dawnkeep Heroes (heroes-tycoon), 18 dec 2026 eftermiddag (avslutande)
+# Överlämning – Dawnkeep Heroes (heroes-tycoon), 19 dec 2026 natt (avslutande)
 
 ## Läget nu
 - **1.0 (bygge 2) är godkänd och ute i App Store (18 dec kväll)**, med alla fem köpen godkända.
@@ -7,7 +7,8 @@
   - TestFlight: bygge 2 står som IN_BETA_TESTING och Carl som INSTALLED.
   - Kolla läget: `node asc/asc-app.mjs inskick`.
 - **Inget arbete pågår.** Inga vakter, loopar eller köjobb körs, och grafikkortet används inte.
-- **Allt är committat och pushat** (f2bd878 och överlämningen). Pusha med `bash tools/push.sh origin master`. En vanlig `git push` ger 403.
+- **Senast gjort:** skärmskissen blev ett spelbart prov i 3D (avsnittet nedan). Carl har fått länken och väntas säga vad han tycker när han spelat.
+- **Allt är committat och pushat** (99bd525 och den här överlämningen). Pusha med `bash tools/push.sh origin master`. En vanlig `git push` ger 403.
 
 ## Spelbart prov i 3D (18 dec natt)
 - Artefakt: https://claude.ai/artifact/RETvA9NS65RZDffRYMM7qs (källa `tools/stilprov/spel/`, commit 5d3b245).
@@ -61,12 +62,14 @@
   - Carl har fått frågan om han säger ja till stilen. Spelet (1.0/1.0.1 i App Store) har fortfarande den gamla grafiken.
 
 ## Väntar
+0. **Carls omdöme om det spelbara 3D-provet** (https://claude.ai/artifact/RETvA9NS65RZDffRYMM7qs). Det är ett prov vid sidan av appen. Inget i App Store är ändrat.
 1. **Carls ja eller nej till att bygga om spelet i animestil (skärmskissen och arenan version 3), och om han vill ha ett förslag på ett gille.** Säger han ja: striden byggs om i 3D först, sedan monstren och bossarna (bara törnlingen finns), sedan menyerna. Det kräver ett nytt bygge till App Store. Räcker detaljnivån? Vilka av de åtta ska behållas eller göras om, och ska Brann bli en ny klass? Vilka drag och effekter ska justeras?
    - Bygg inte om hela spelet i ny stil innan han har sagt ja.
    - Den nya stilen släpps först efter att 1.0 är godkänd, enligt hans val.
 2. ~~Apples granskning av 1.0~~ Klart 18 dec: godkänd, och 1.0.1 är släppt som självuppdatering.
 
 ## Nästa steg när jag väcks
+- **Har Carl spelat 3D-provet:** gör det han säger i `tools/stilprov/spel/`, kör `node tools/stilprov/spel/bygg.mjs` och `prov.mjs tools/stilprov/spel/dist/index.html` (ska sluta med INGA FEL) och uppdatera artefakten med samma `file_path` och `root` (`tools/stilprov/spel/dist`, filerna i m/, a/ och b/). Utan nya önskemål: finslipa kartans kamera på stående telefon, ta porträtt av daggklump, gråtand och Gamle Bete (`tools/stilprov/mockup/monsterbilder.mjs`) och visa dem i tidslinjen och förberedelsen, och bygg Törnskogens monster (sporhatt, skymningsfladdermus, mossklump, Äldste Törnrygg) med `tools/blender/monster.py` så att område 2 kan låsas upp.
 - **Har Carl svarat på prov 4:**
   - Vill han ha mer detaljer: gravyr i plåten, fler hårslingor, mönster i tyget (i `detalj.py`).
   - Säger han ja till stilen: bygg nästa monster (Gråtand, Daggklump) i hjalte.py med ett slag var i `MONSTER` i arena/drag.js.
@@ -94,5 +97,6 @@
   - Commits för prov 4: 4c1f52a (detaljrundan) och b8fab10 (BESLUT och överlämning).
   - Stridsarenan: `shots/arena/<hjälte>.jpg` (alla drag per hjälte, rad för rad), `shots/arena/ui-1..4.png` (telefonvyn). Commits 69ce310 (arenan) och 92b8404 (törnlingens dödsrörelse). Artefakten version 3: `shots/arena-slut/<hjälte>.jpg` (alla åtta INGA FEL), `shots/arena-granskning/` (agentens ark och före/efter), `shots/ansikten/`.
   - `shots/stilprov-alla.jpg` och `shots/stilprov-jamfor.jpg`.
+- 3D-provet: `shots/spel3d/` (en hel spelgenomgång i telefonstorlek, INGA FEL), monstren i `shots/monster/`. Commits c40e7ec (monstren), 5d3b245 (spelet), 99bd525.
 - Beslut: BESLUT.md, raderna från 17 dec om grafikprov 2, 3 och 4 och från 18 dec om stridsarenan.
 - Rapporten: `D:\GamesProjects\kontrolltorn\app\rapporter\heroes-tycoon\index.html`.
