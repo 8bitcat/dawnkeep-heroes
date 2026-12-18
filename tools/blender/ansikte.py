@@ -417,6 +417,9 @@ def monster(d, u='neutral'):
 
 def ansikte(namn, u='neutral'):
     d = HJALTAR[namn]
+    if d.get('art'):  # Gröndalsängarnas monster ritas i ansikte_djur.py
+        from ansikte_djur import djur
+        return djur(d, u)
     U = UTTRYCK[u] if not d.get('monster') else {}
     if d.get('monster'):
         return monster(d, u)

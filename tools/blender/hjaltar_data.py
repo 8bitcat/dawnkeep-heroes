@@ -50,4 +50,17 @@ HJALTAR['tornling'] = dict(
     ogonform='monster', bryn='arg', mun='monster', extra=['monsterstreck'],
     rustning='#5a3a26', rustning2='#3a2414', trim='#2a1a10', tyg='#7a3a2a', tyg2='#3a2414', under='#3f8a4e', glod='#c8ff50',
     hojd=0.82, bredd=1.05, kvinna=False, monster=True, armlangd=1.35, bar_kropp=True)
+# Gröndalsängarnas monster (js/data.js MONSTERS): byggs av monster.py, ansiktena av ansikte_djur.py.
+# art = kroppsbyggnad, mun = munnens ritsätt. Uttrycken är monstrens: neutral, blunk, skrik, ont, dod.
+HJALTAR['glob'] = dict(
+    klass='Monster', art='glob', hud='#86dce6', har='#3aa6bc', har2='#e2fcff', ogon='#2a78d8', frans='#123248', bryn='#2a7a90',
+    glod='#c8f8ff', kind='#ff9ab0', hojd=0.95, kvinna=False, monster=True, extra=[])
+HJALTAR['wolf'] = dict(
+    klass='Monster', art='wolf', hud='#8c93a2', har='#4c5262', har2='#dfe3ea', ogon='#ffc21a', frans='#14121a', bryn='#2e3240',
+    glod='#ffd34a', arr='#d98c8c', nos='#1a1620', hojd=1.5, kvinna=False, monster=True, extra=['arr'])
+HJALTAR['boar'] = dict(
+    klass='Boss', art='boar', hud='#7a5440', har='#3a2620', har2='#b8aca0', ogon='#ff4a1a', frans='#1a0e0a', bryn='#2a1a14',
+    glod='#ff7a30', arr='#d0907c', farg='#d8382a', farg2='#f2ead8', tryne='#c89080',
+    rustning='#6a6e78', rustning2='#3e424c', trim='#a87a3a', tyg='#8a2a22', tyg2='#4a1a14', lader='#5a3420',
+    hojd=3.0, kvinna=False, monster=True, extra=['arr', 'krigsmalning'])
 ORDNING =['rowan', 'mira', 'pell', 'kit', 'fenna', 'bodo', 'aurelia', 'brann']

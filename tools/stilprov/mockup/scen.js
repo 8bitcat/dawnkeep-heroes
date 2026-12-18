@@ -12,7 +12,7 @@ import { LinjePass } from '../linjer.js';
 
 const q = new URLSearchParams(location.search);
 const SCEN = q.get('scen') || 'portratt', BAS = '../modeller/', ANS = '../../blender/ansikten/jpg/';
-const GLOD = { rowan: '#5ac8ff', mira: '#ffd870', pell: '#9a8aff', kit: '#ff3a4a', fenna: '#7aff9a', bodo: '#ffa040', aurelia: '#ffe070', brann: '#60e0ff', tornling: '#a8ff50' };
+const GLOD = { rowan: '#5ac8ff', mira: '#ffd870', pell: '#9a8aff', kit: '#ff3a4a', fenna: '#7aff9a', bodo: '#ffa040', aurelia: '#ffe070', brann: '#60e0ff', tornling: '#a8ff50', glob: '#9af0ff', wolf: '#ffd34a', boar: '#ff7a30' };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 let gs = 11; const r = () => ((gs = (gs * 16807) % 2147483647) / 2147483647);
 
@@ -100,8 +100,8 @@ const ankare = {};
 async function portratt() { const namn = q.get('hjalte') || 'rowan', f = GLOD[namn];
   himmel([[0, '#120c1c'], [0.55, new THREE.Color(f).multiplyScalar(0.45).getStyle()], [1, '#1a1026']], 0); hemi.intensity = 1.1;
   const fig = await figur(namn, { klipp: q.get('klipp') || 'idle', t: +(q.get('t') || 0.3), u: q.get('u') || 'neutral' });
-  const hd = fig.huvud(), H = fig.H, monster = namn === 'tornling';
-  const mal = hd.clone().add(V(0, H * (monster ? 0.12 : 0.06), 0)); cam.fov = 26; cam.position.copy(mal).add(V(H * 0.15, H * 0.03, H * (monster ? 0.85 : 0.68))); cam.lookAt(mal);
+  const hd = fig.huvud(), H = fig.H, monster = ['tornling', 'glob', 'wolf', 'boar'].includes(namn);
+  const mal = hd.clone().add(V(0, H * (monster ? 0.12 : 0.06), 0)); cam.fov = 26; cam.position.copy(mal).add(V(H * 0.15, H * 0.03, H * (monster ? 0.85 : 0.68)).multiplyScalar(+(q.get('avst') || 1))); cam.lookAt(mal);
   sun.position.copy(hd).add(V(-4, 6, 6)); sun.target.position.copy(hd); scene.add(sun.target); rim.position.copy(hd).add(V(4, 3, -5)); }
 async function helfigur() { const namn = q.get('hjalte') || 'rowan', f = GLOD[namn], c = new THREE.Color(f);
   himmel([[0, '#0e0918'], [0.6, c.clone().multiplyScalar(0.35).getStyle()], [1, '#22162e']], 0);
@@ -110,7 +110,7 @@ async function helfigur() { const namn = q.get('hjalte') || 'rowan', f = GLOD[na
   const ring = mesh(new THREE.RingGeometry(0.95, 1.05, 60), glow(f, 2.5), [0, 0.31, 0], [-Math.PI / 2, 0, 0]); ring.userData.ingenStil = true;
   const fig = await figur(namn, { klipp: q.get('klipp') || 'idle', t: +(q.get('t') || 0.3), u: q.get('u'), pos: V(0, 0.3, 0), rot: +(q.get('rot') || 0.35) });
   styla(props); const H = fig.H;
-  cam.fov = 30; cam.position.set(0, H * 0.66, H * 2.55); cam.lookAt(0, H * 0.54, 0); hemi.intensity = 1.0; }
+  const av = +(q.get('avst') || 1); cam.fov = 30; cam.position.set(0, H * 0.66 * Math.min(av, 1.3), H * 2.55 * av); cam.lookAt(0, H * 0.54, 0); hemi.intensity = 1.0; }
 async function grupp() { himmel([[0, '#1c1440'], [0.45, '#7a4a8a'], [0.72, '#f0a070'], [1, '#ffd8a0']], 18, '#ffd8c0a0');
   scene.fog = new THREE.Fog('#d89a90', 20, 95); hemi.color.set('#ffe0c8'); sun.color.set('#ffd0a0'); sun.position.set(-6, 7, 6);
   mark(markTex('#5e8a3a', ['#9a8452aa', '#467e32aa'], ['#7cb446', '#467e32', '#9cc858', '#56903a', '#34642c']));
