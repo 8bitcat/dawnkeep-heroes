@@ -47,8 +47,13 @@
   - **Rörelserna** är omgjorda av en granskningsagent: alla slag dras tillbaka, passerar målet och följer igenom med kroppen. Pell har stavstöt och stavslag, Fenna Bågslag, Bodo en riktig rundspark. Före/efter och kvarvarande brister: `tools/stilprov/arena/ANIMATIONSGRANSKNING.md`.
   - **Hela spelet som bilder:** `node tools/genomgang.mjs` ger 45 bilder i `shots/genomgang/` (guide, borg, hjältar, karta, uppdrag, boss, vänner, butik). Artefakt: https://claude.ai/artifact/EwzCePKTDjYoJ6Df5RbeyF. Spelet har inget gille.
 
+- **Skärmskiss av hela spelet i animestil (18 dec kväll, Carl: «visa mig hemskärmen och allt annat, hur skulle spelet se ut så här?»):** designyta https://claude.ai/artifact/F2tfS2omfebSYSL4ykVsLw med elva telefonskärmar (start, borgen, hjältarna, en hjälte, kartan, förberedelse, striden, superslaget, seger, ny hjälte, butiken).
+  - Bilderna: `node tools/stilprov/mockup/bilder.mjs [namn ...]` ger `shots/mockup/*.jpg`. `scen.js` bygger borgen (`scen=borg`), kartområdena (`scen=karta&omr=ang|skog|krypta|glod`), striden (`scen=strid&lage=start|seger`), porträtt (`scen=portratt&hjalte=&u=`), helfigur och gruppbild i 3D med arenans toon. Arenabilderna (`a-*`) tas ur själva arenan.
+  - Designytans källfiler ligger i scratchpaden (`design/project/*.dc.html`). Är de borta: läs artefaktens filer med Artifact `read` och `path`.
+  - Carl har fått frågan om han säger ja till stilen. Spelet (1.0/1.0.1 i App Store) har fortfarande den gamla grafiken.
+
 ## Väntar
-1. **Carls svar på stridsarenan version 3 (ansikten, kupol, hela svingar) och om han vill ha ett förslag på ett gille.** Räcker detaljnivån? Vilka av de åtta ska behållas eller göras om, och ska Brann bli en ny klass? Vilka drag och effekter ska justeras?
+1. **Carls ja eller nej till att bygga om spelet i animestil (skärmskissen och arenan version 3), och om han vill ha ett förslag på ett gille.** Säger han ja: striden byggs om i 3D först, sedan monstren och bossarna (bara törnlingen finns), sedan menyerna. Det kräver ett nytt bygge till App Store. Räcker detaljnivån? Vilka av de åtta ska behållas eller göras om, och ska Brann bli en ny klass? Vilka drag och effekter ska justeras?
    - Bygg inte om hela spelet i ny stil innan han har sagt ja.
    - Den nya stilen släpps först efter att 1.0 är godkänd, enligt hans val.
 2. ~~Apples granskning av 1.0~~ Klart 18 dec: godkänd, och 1.0.1 är släppt som självuppdatering.
