@@ -1,4 +1,4 @@
-# Överlämning – Dawnkeep Heroes (heroes-tycoon), 18 dec 2026 kl. 01
+# Överlämning – Dawnkeep Heroes (heroes-tycoon), 18 dec 2026 kl. 01 (avslutande)
 
 ## Läget nu
 - **1.0 (bygge 2) ligger hos App Review.**
@@ -70,6 +70,7 @@
   - `shots/modell/` innehåller arken (`h_rowan-toon-ark.jpg`, `h_tornling-toon-ark.jpg`), `fore-efter.jpg`, `strid-staende.mp4` och `strid-liggande.mp4`.
   - `shots/hjaltar/` innehåller prov 4: `rad.png` och `ark-fram/sida/bak/ansikte.jpg`.
   - Commits för prov 4: 4c1f52a (detaljrundan) och b8fab10 (BESLUT och överlämning).
+  - Stridsarenan: `shots/arena/<hjälte>.jpg` (alla drag per hjälte, rad för rad), `shots/arena/ui-1..4.png` (telefonvyn). Commits 69ce310 (arenan) och 92b8404 (törnlingens dödsrörelse). Artefakten version 2.
   - `shots/stilprov-alla.jpg` och `shots/stilprov-jamfor.jpg`.
-- Beslut: BESLUT.md, raderna från 17 dec om grafikprov 2, 3 och 4.
+- Beslut: BESLUT.md, raderna från 17 dec om grafikprov 2, 3 och 4 och från 18 dec om stridsarenan.
 - Rapporten: `D:\GamesProjects\kontrolltorn\app\rapporter\heroes-tycoon\index.html`.
