@@ -1,4 +1,4 @@
-# Överlämning – Dawnkeep Heroes (heroes-tycoon), 18 dec 2026 eftermiddag
+# Överlämning – Dawnkeep Heroes (heroes-tycoon), 18 dec 2026 eftermiddag (avslutande)
 
 ## Läget nu
 - **1.0 (bygge 2) ligger hos App Review.**
@@ -7,7 +7,7 @@
   - TestFlight: bygge 2 står som IN_BETA_TESTING och Carl som INSTALLED.
   - Kolla läget: `node asc/asc-app.mjs inskick`.
 - **Inget arbete pågår.** Inga vakter, loopar eller köjobb körs, och grafikkortet används inte.
-- **Commits är inte pushade.** Pusha med `bash tools/push.sh origin master`. En vanlig `git push` ger 403.
+- **Allt är committat och pushat** (f2bd878 och överlämningen). Pusha med `bash tools/push.sh origin master`. En vanlig `git push` ger 403.
 
 ## Klart
 - **Rapportval:** 7 av 44 är klara (u1, m4, a3, u3, m14, m15, u4). u5 är markerad som pågående (`--nu`).
