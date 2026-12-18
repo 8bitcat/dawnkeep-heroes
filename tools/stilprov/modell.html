@@ -58,12 +58,13 @@ const loader = new GLTFLoader(), M = {};
 const names = (q.get('m') || 'rowan').split(',');
 await Promise.all(names.map(async (n) => { const g = await loader.loadAsync(`./modeller/${n}.glb`); styla(g.scene); g.scene.visible = false; scene.add(g.scene);
   M[n] = { g, mixer: new THREE.AnimationMixer(g.scene), clips: Object.fromEntries(g.animations.map((a) => [a.name, a])) }; }));
-window.visa = ({ m = names[0], anim = 'idle', t = 0, vy = 'fram', zoom = 1, x = 0 } = {}) => {
+window.visa = ({ m = names[0], anim = 'idle', t = 0, vy = 'fram', zoom = 1, x = 0, fix = false } = {}) => {
   for (const k in M) M[k].g.scene.visible = false;
   const o = M[m]; o.g.scene.visible = true; o.g.scene.position.x = x;
+  if (fix && !o.box0) { o.mixer.stopAllAction(); const ci = o.clips.idle; if (ci) { o.mixer.clipAction(ci).play(); o.mixer.setTime(0); } o.box0 = new THREE.Box3().setFromObject(o.g.scene); }
   o.mixer.stopAllAction(); const c = o.clips[anim]; if (c) { const a = o.mixer.clipAction(c); a.play(); o.mixer.setTime(t * c.duration); }
-  const box = new THREE.Box3().setFromObject(o.g.scene), h = box.max.y - box.min.y, cy = box.min.y + h * 0.5;
-  const d = h * 2.4 / zoom, V = { fram: [0.55, 0.12, 1], bak: [0.45, 0.25, -1], sida: [1, 0.1, 0.05] }[vy] || [0.55, 0.12, 1];
+  const box = fix ? o.box0 : new THREE.Box3().setFromObject(o.g.scene), h = box.max.y - box.min.y, cy = box.min.y + h * 0.5;
+  const d = h * 2.4 / zoom, V = { fram: [0.55, 0.12, 1], bak: [0.45, 0.25, -1], sida: [1, 0.1, 0.05], snett: [0.95, 0.18, 0.75] }[vy] || [0.55, 0.12, 1];
   cam.position.set(V[0] * d + x, cy + V[1] * d, V[2] * d); cam.lookAt(x, cy, 0);
   if (vy === 'ansikte') { const hb = o.g.scene.getObjectByName('huvud') || o.g.scene.getObjectByName('skalle') || o.g.scene.getObjectByName('head'); const p = new THREE.Vector3(); o.g.scene.updateMatrixWorld(true); new THREE.Box3().setFromObject(hb).getCenter(p); p.y -= 0.03; cam.position.set(p.x + 0.35, p.y + 0.05, p.z + 1.1); cam.lookAt(p); }
   comp.render(); return { anims: Object.keys(o.clips), h: +h.toFixed(2) };

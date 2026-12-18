@@ -1,0 +1,14 @@
+import { chromium } from 'playwright';
+import { startServer } from '../../serve.mjs';
+const srv = await startServer(8998), br = await chromium.launch({ args: ['--use-angle=d3d11'] });
+const pg = await br.newPage({ viewport: { width: 390, height: 751 }, deviceScaleFactor: 2, hasTouch: true });
+const errs = []; pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (c) => c.type() === 'error' && errs.push(c.text()));
+await pg.goto('http://127.0.0.1:8998/tools/stilprov/arena/dist/index.html');
+await pg.waitForFunction(() => window.klar, null, { timeout: 60000 });
+await pg.waitForTimeout(1500); await pg.screenshot({ path: 'shots/arena/ui-1.png' });
+const b = await pg.locator('#bS').boundingBox(); await pg.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await pg.mouse.down(); await pg.waitForTimeout(1500);
+await pg.screenshot({ path: 'shots/arena/ui-2.png' }); await pg.mouse.up(); await pg.waitForTimeout(600); await pg.screenshot({ path: 'shots/arena/ui-3.png' });
+await pg.waitForTimeout(2500); await pg.click('#val button[data-n=kit]'); await pg.waitForFunction(() => !document.querySelector('#laddning').hidden === false && window.lage && !window.lage().hand, null, { timeout: 30000 });
+await pg.waitForTimeout(1200); await pg.click('#bA'); await pg.waitForTimeout(450); await pg.screenshot({ path: 'shots/arena/ui-4.png' });
+console.log(errs.length ? 'FEL: ' + errs.join(' | ') : 'INGA FEL');
+await br.close(); srv.close();

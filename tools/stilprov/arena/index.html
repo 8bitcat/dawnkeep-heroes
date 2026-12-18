@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dawnkeep stridsarena</title>
+<meta name="claude:search" content="Dawnkeep Heroes stridsarena: åtta hjältar med slag, laddat superslag och trollformler med partiklar, eld och svärdsspår, och törnlingens anfall.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<!--IMPORTMAP--><script type="importmap">{"imports":{"three":"../vendor/three.module.js","three/addons/":"../vendor/addons/"}}</script><!--/IMPORTMAP-->
+<style>
+:root{--hj:#5ac8ff;--ink:#fff8ec;--bg:#1c1430;--panel:#2a1c2ee6;--line:#fff8ec33}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#scen{position:relative;flex:1;min-height:0;overflow:hidden}
+#scen canvas{display:block;width:100%;height:100%}
+#val{display:flex;gap:6px;overflow-x:auto;padding:max(8px,env(safe-area-inset-top)) 10px 8px;background:#1c1430;scrollbar-width:none}
+#val::-webkit-scrollbar{display:none}
+#val button{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;padding:6px 12px 6px 10px;border-radius:10px;border:1px solid var(--line);background:#2a1c2e;color:var(--ink);font:600 14px/1.1 inherit;cursor:pointer;position:relative}
+#val button small{font-weight:400;font-size:11px;opacity:.7}
+#val button i{position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--c)}
+#val button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 26%,#2a1c2e);border-color:var(--c)}
+.hud{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;text-shadow:0 1px 2px #000a}
+.hp{width:min(46%,220px)}
+.hp b{font-size:14px}.hp span{font-size:11px;opacity:.8;margin-left:6px;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:#2a1c2ecc;border:1px solid #fff8ec55;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;transition:width .25s}
+#hhp i{background:linear-gradient(90deg,#5ad87a,#b0ffc0)}#mhp i{background:linear-gradient(90deg,#d84a3a,#ff9a6a)}
+.hp.m{text-align:right}
+#tal{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tal{position:absolute;left:0;top:0;font:900 26px/1 inherit;color:#fff;-webkit-text-stroke:1px #2a1c1e;text-shadow:0 2px 0 #2a1c1e,0 0 10px #0008;white-space:nowrap;will-change:transform}
+.tal.krit{color:#ffd040;font-size:32px}.tal.liten{font-size:17px;color:#ffe8d0}.tal.ont{color:#ff6a5a}.tal.lak{color:#7aff9a}
+.tal.text{font-size:15px;letter-spacing:.06em;color:#fff}.tal.niva{font-size:24px;letter-spacing:.08em}
+#banner{position:absolute;left:0;right:0;top:22%;text-align:center;pointer-events:none;opacity:0}
+#banner b{display:block;font:900 clamp(26px,7vw,44px)/1 inherit;color:#fff8ec;letter-spacing:.03em;-webkit-text-stroke:1px #2a1c1e;text-shadow:0 0 18px var(--f),0 3px 0 #2a1c1e}
+#banner small{display:block;margin-top:6px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--f);text-shadow:0 1px 2px #000}
+#banner.syns{animation:ban 1.3s ease-out}
+@keyframes ban{0%{opacity:0;transform:scale(1.5)}12%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+#flash{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:0}
+#vinj{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,color-mix(in srgb,var(--f,#5ac8ff) 55%,#000) 120%);transition:opacity .1s}
+#panel{background:var(--bg);padding:8px 10px max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr 1.25fr;grid-template-areas:"slag a s" "m b s" "demo demo lista";gap:8px}
+#panel button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:#2a1c2e;color:var(--ink);font:700 15px/1.15 inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 8px;touch-action:none}
+#panel button small{font-weight:400;font-size:11px;opacity:.72;text-align:center}
+#panel button:active{transform:scale(.97)}
+#bSlag{grid-area:slag}#bA{grid-area:a}#bB{grid-area:b}#bM{grid-area:m;border-color:#a8ff6066!important}
+#bS{grid-area:s;position:relative;overflow:hidden;border:2px solid var(--hj)!important;background:color-mix(in srgb,var(--hj) 18%,#2a1c2e)!important;font-size:18px!important}
+#bS::before{content:"";position:absolute;inset:0;background:conic-gradient(var(--hj) calc(var(--p,0)*360deg),transparent 0);opacity:.35;pointer-events:none}
+#bS::after{content:attr(data-n);position:absolute;top:6px;right:8px;font-size:11px;font-weight:700;color:#fff}
+#bS>*{position:relative}
+#ladd{display:none}
+#bDemo{grid-area:demo;min-height:44px!important}#bDemo[aria-pressed=true]{border-color:var(--hj)!important}
+details{grid-area:lista;font-size:12px;align-self:center}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+#lista{position:absolute;right:10px;bottom:calc(100% + 8px);margin:0;padding:10px 12px 10px 28px;background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(300px,calc(100vw - 20px));line-height:1.55}
+#pwrap{position:relative}
+#laddning,#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#1c1430d0;font-size:14px}
+#laddning[hidden],#start[hidden]{display:none}
+#laddbar{width:min(260px,70%);height:6px;border-radius:3px;background:#fff2;overflow:hidden}#laddbar i{display:block;height:100%;width:0;background:var(--hj)}
+@media (min-width:760px){#panel{grid-template-columns:repeat(4,1fr) 1.4fr;grid-template-areas:"slag a b m s" "demo demo demo lista s"}}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="val" aria-label="Välj hjälte"></nav>
+  <div id="scen">
+    <div id="vinj"></div><div id="flash"></div><div id="tal"></div>
+    <div class="hud">
+      <div class="hp"><b id="hhpn">Hjälte</b><span id="hhpt"></span><div class="bar" id="hhp"><i style="width:100%"></i></div></div>
+      <div class="hp m"><b>Törnling</b><span id="mhpt"></span><div class="bar" id="mhp"><i style="width:100%"></i></div></div>
+    </div>
+    <div id="banner"><b></b><small></small></div>
+    <div id="laddning" hidden><span id="laddtext">Laddar …</span><div id="laddbar"><i></i></div></div>
+    <div id="start"><span>Startar arenan …</span></div>
+  </div>
+  <div id="pwrap"><div id="panel">
+    <button id="bSlag">Slag<small></small></button>
+    <button id="bA"><b></b><small>Förmåga 1</small></button>
+    <button id="bB"><b></b><small>Förmåga 2</small></button>
+    <button id="bM">Törnlingen anfaller<small>Monstrets slag</small></button>
+    <button id="bS">Superslag<small></small></button>
+    <button id="bDemo" aria-pressed="false">▶ Visa alla drag</button>
+    <details><summary>Alla drag</summary><ol id="lista"></ol></details>
+  </div></div>
+  <div id="ladd"></div>
+</div>
+<!--SKRIPT--><script type="module" src="./arena.js"></script><!--/SKRIPT-->
+</body>
+</html>

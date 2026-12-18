@@ -6,6 +6,7 @@ sys.path.insert(0, HERE)
 from fabrik import *
 from detalj import Detaljhjalte, qrot
 from hjaltar_data import HJALTAR
+from rorelser import rorelser, monster_dod
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else ['rowan']
 NAMN = args[0]
@@ -329,7 +330,22 @@ elif NAMN == 'brann':
     sk.rotation_euler = (R(-4), 0, R(45))
     H.put(sk, 'forearm_l')
 
-extra = ROWAN_EXTRA if NAMN == 'rowan' else None
+
+def fyll(ready):
+    """Alla ben får ett värde i vilan, så att varje rörelse nollställer det som förra rörelsen ändrade."""
+    r = dict(ready)
+    for pb in H.arm.pose.bones:
+        r.setdefault(pb.name, (0, 0, 0))
+    r.setdefault('hips.loc', (0, 0, 0))
+    return r
+
+
+extra = None
+if NAMN != 'tornling':
+    ready = fyll(ready)
+    extra = rorelser(NAMN, ready)
+    if NAMN == 'rowan':
+        extra['attack'] = {f: dict(ready, **v) for f, v in ROWAN_EXTRA['attack'].items()}
 if NAMN == 'tornling':
     KLO = mat('klo', '#24161a', 0.4)
     MAGE = mat('mage', '#8ac060', 0.7)
@@ -491,4 +507,9 @@ if NAMN == 'tornling':
         'hit': {0: ready, 4: k(chest=(-16, 0, 0), spine=(2, 0, 0), head=(-38, 12, 0), hips__loc=(0, 0.02, 0.02), upperarm_l=(80, 0, 50), upperarm_r=(30, 0, -30)), 16: ready},
     }
 
+if NAMN == 'tornling':
+    ready_f = fyll(ready)
+    extra = {n: {f: dict(ready_f, **v) for f, v in keys.items()} for n, keys in extra.items()}
+    extra['dod'] = monster_dod(ready_f)
+    ready = ready_f
 H.spara(ready, UT, extra)

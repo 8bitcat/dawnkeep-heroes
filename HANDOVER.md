@@ -1,4 +1,4 @@
-# Överlämning – Dawnkeep Heroes (heroes-tycoon), 17 dec 2026 kl. 22 (avslutande)
+# Överlämning – Dawnkeep Heroes (heroes-tycoon), 18 dec 2026 kl. 01
 
 ## Läget nu
 - **1.0 (bygge 2) ligger hos App Review.**
@@ -32,8 +32,15 @@
   - Törnlingen har klohänder, taggrygg, magfjäll, barkplåtar, vårtor, kranium och svampar.
   - Artefakten (version 4, prov 4 överst): https://claude.ai/artifact/JR6b1vprPy6rZ5S7EBBtdi
 
+- **Stridsarenan (18 dec natt, Carl: «superslag och massa animationer, partiklar, eld och spår efter svärdet … man ska kunna ladda upp sitt slag, alla trollformler ska vara animationer och effekter … 6–10 per hjälte … monstren ska också ha slag»):**
+  - Artefakt: https://claude.ai/artifact/5r7FDnMBj3pD67jxLAKJgV. Välj hjälte, Slag (växlar slag 1/2), håll in Superslag för att ladda (nivå 1–3), Förmåga 1 och 2, Törnlingen anfaller och ▶ Visa alla drag.
+  - Varje hjälte har 8 rörelser i Blender (`tools/blender/rorelser.py`): slag1, slag2, ladda, super, trollA, trollB, hit, seger. Törnlingen har attack, hit och dod.
+  - Effektmotorn: `tools/stilprov/arena/fx.js` (partiklar, svärdsspår, blixtar, pelare, kupoler, explosioner, aura, rankor, ekobilder, hitstop och slowmotion). Dragen med namn, träffar och effekter per bildruta: `arena/drag.js`. Scenen, kameran och knapparna: `arena/arena.js` och `arena/index.html`.
+  - Granska: `node tools/stilprov/arena/prov.mjs <hjälte ...>` ger `shots/arena/<hjälte>.jpg` (en rad per drag, stegad klocka). Telefonprov: `node tools/stilprov/arena/ui-prov.mjs` (kräver `dist/`).
+  - Bygg artefakten: `node tools/stilprov/arena/bygg.mjs <utmapp>` packar three och arenan i ett skript, modellerna som base64-.txt i `m/` (artefakten serverar inte .glb) och ansiktena i `a/`. Publicera om med Artifact `url` ovan och samma `files`-lista.
+
 ## Väntar
-1. **Carls svar på prov 4 (och 3).** Räcker detaljnivån? Vilka av de åtta ska behållas eller göras om, och ska Brann bli en ny klass? Bara Rowan och törnlingen har hugg och träff. De andra har bara vila.
+1. **Carls svar på prov 4 och stridsarenan.** Räcker detaljnivån? Vilka av de åtta ska behållas eller göras om, och ska Brann bli en ny klass? Vilka drag och effekter ska justeras?
    - Bygg inte om hela spelet i ny stil innan han har sagt ja.
    - Den nya stilen släpps först efter att 1.0 är godkänd, enligt hans val.
 2. **Apples granskning av 1.0.** När 1.0 är godkänd släpps rapportvalen med självuppdatering via `tools/slapp.mjs`, och klart.mjs-notiserna skickas.
@@ -41,7 +48,7 @@
 ## Nästa steg när jag väcks
 - **Har Carl svarat på prov 4:**
   - Vill han ha mer detaljer: gravyr i plåten, fler hårslingor, mönster i tyget (i `detalj.py`).
-  - Säger han ja till stilen: ge alla åtta hugg, träff och specialanfall (som `ROWAN_EXTRA` i hjalte.py) och bygg nästa monster (Gråtand, Daggklump) i hjalte.py.
+  - Säger han ja till stilen: bygg nästa monster (Gråtand, Daggklump) i hjalte.py med ett slag var i `MONSTER` i arena/drag.js. Bodos rundspark ser mer ut som en bakåtspark (rorelser.py).
   - Efter varje ändring: `bash tools/blender/bygg_alla.sh`, `node tools/stilprov/hjaltar.mjs`, `hjaltar_ark.py <vy>`, `hjaltar_rad.mjs`, `granska.mjs h_<namn> toon`, `film3d.mjs staende`.
   - Uppdatera artefakten. Källan är `stilsida/` i sessionens scratchpad (head, prov4, prov3, rest, script). Är den borta: läs artefakten och bygg om från dess HTML.
 - **Annars:** fortsätt rapportvalen i ordning:
