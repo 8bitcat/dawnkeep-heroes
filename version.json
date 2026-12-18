@@ -1,4 +1,6 @@
 {
-  "version": "1.0.0",
-  "title": "Första versionen"
+  "version": "1.0.1",
+  "title": "Clearer battles, smarter forge, tidier windows",
+  "zip": "app-paket/dawnkeep-1.0.1.zip",
+  "sha256": "9345c1291ced680cf82d96ed626a504bfdac15a9d7ee6793e7baac71dc1f2fbe"
 }
