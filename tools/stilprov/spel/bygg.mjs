@@ -16,8 +16,8 @@ const three = { name: 'three', setup(b) {
 const r = await esbuild.build({ entryPoints: [path.join(HAR, 'spel.js')], bundle: true, format: 'esm', minify: true, write: false, plugins: [three], target: 'es2022', legalComments: 'none' });
 const kod = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 
-const modeller = ['rowan', 'mira', 'pell', 'kit', 'fenna', 'bodo', 'aurelia', 'tornling', 'glob', 'wolf', 'boar'].map((n) => 'h_' + n)
-  .filter((f) => fs.existsSync(path.join(STIL, 'modeller', f + '.glb')));
+// alla figurer (h_*) utom Brann (ingen klass i spelet än) och all miljö (m_*)
+const modeller = fs.readdirSync(path.join(STIL, 'modeller')).filter((f) => /^(h|m)_[a-z0-9_]+\.glb$/.test(f) && f !== 'h_brann.glb').map((f) => f.slice(0, -4)).sort();
 for (const f of modeller) fs.writeFileSync(path.join(UT, 'm', f + '.txt'), fs.readFileSync(path.join(STIL, 'modeller', f + '.glb')).toString('base64'));
 const AJ = path.join(ROT, 'tools', 'blender', 'ansikten', 'jpg');
 for (const f of fs.readdirSync(AJ)) if (f.endsWith('.jpg')) fs.copyFileSync(path.join(AJ, f), path.join(UT, 'a', f));

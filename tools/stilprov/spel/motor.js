@@ -74,6 +74,17 @@ async function hamta(fil, pa) {
 export function laddaModell(fil, pa) { return laddar[fil] || (laddar[fil] = hamta(fil, pa)); }
 export const finnsModell = (fil) => !window.MODELL_LISTA || window.MODELL_LISTA.includes(fil);
 
+// ---------- miljön: Blender-modeller (m_*.glb) som laddas en gång före borgen och klonas med prop(namn).
+// Saknas en modell ger prop() null, så att byggaren kan rita en enkel ersättare i stället.
+const PROPS = {};
+export async function laddaProps(lista, pa) { const nya = [...new Set(lista)].filter((n) => !PROPS[n] && finnsModell(n)); let k = 0;
+  await Promise.all(nya.map((n) => laddaModell(n).then((g) => { PROPS[n] = g; }, () => { PROPS[n] = null; }).finally(() => pa?.(++k / nya.length)))); }
+// en kopia av hela scenen i modellen (eller ett namngivet delobjekt), med toon och kontur om stil != false
+export function prop(namn, { del = null, stil = true, linje = 0.012 } = {}) { const g = PROPS[namn]; if (!g) return null;
+  const src = del ? g.scene.getObjectByName(del) : g.scene; if (!src) return null; const o = src.clone(true);
+  o.traverse((m) => { if (m.isMesh) m.material = m.material.clone(); }); if (stil) styla(o, { linje }); o.userData.gltf = g; return o; }
+export const harProp = (namn) => !!PROPS[namn];
+
 // ---------- figurerna
 const UTTRYCK_H = ['neutral', 'blunk', 'arg', 'skrik', 'glad', 'seger', 'ont', 'fokus'], UTTRYCK_M = ['neutral', 'blunk', 'skrik', 'ont', 'dod'];
 const KLIPP_U = { idle: 'neutral', slag1: 'arg', slag2: 'arg', super: 'skrik', trollA: 'fokus', trollB: 'fokus', hit: 'ont', seger: 'seger', ladda: 'fokus', attack: 'skrik', dod: 'dod' };

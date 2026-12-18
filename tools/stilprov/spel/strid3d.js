@@ -3,7 +3,7 @@
 // skada visas, så att siffrorna alltid är spelets egna. Text i dragen (t.ex. «STYRKA +30%») visas inte; i stället
 // visas den status spelet verkligen lade på.
 import { THREE, V, Figur, Kamera, nyVarld, laddaModell, finnsModell, skarm, vinkel, cam, ren, skelClone } from './motor.js';
-import { byggSlagfalt } from './miljo.js';
+import { byggSlagfalt } from './natur.js';
 import { FX, ease, rnd } from '../arena/fx.js';
 import { HJALTAR, MONSTER } from '../arena/drag.js';
 import { SKILLS, BURSTS, MSKILLS } from '../../../js/data.js';

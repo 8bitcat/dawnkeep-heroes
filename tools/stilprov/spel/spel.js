@@ -3,8 +3,9 @@
 // js/combat.js och js/state.js. Här finns bara skärmarna och 3D-visningen. Provet sparar under egna nycklar.
 import './lagring.js';
 import { nollstall } from './lagring.js';
-import { THREE, V, Figur, Kamera, nyVarld, laddaModell, rendera, storlek, ren, cam, skarm, vinkel, TEST } from './motor.js';
-import { byggBorg, byggKarta } from './miljo.js';
+import { THREE, V, Figur, Kamera, nyVarld, laddaModell, laddaProps, rendera, storlek, ren, cam, skarm, vinkel, TEST } from './motor.js';
+import { byggBorg, BORG_PROPS } from './borg.js';
+import { byggKarta, NATUR_PROPS } from './natur.js';
 import * as S3 from './strid3d.js';
 import { HJ, monInfo } from './strid3d.js';
 import { HJALTAR } from '../arena/drag.js';
@@ -338,6 +339,9 @@ $('#bSpela').onclick = spela;
 $('#bOm').onclick = () => modal('<h2>Börja om?</h2><p class="dim">Provets sparläge raderas. Appen påverkas inte.</p><div class="knapprad"><button class="btn" id="bJa">Börja om</button></div>', (r) => { r.querySelector('#bJa').onclick = () => { nollstall(); location.reload(); }; });
 if (S.heroes.length) { $('#bOm').hidden = false; $('#bSpela').textContent = 'Fortsätt'; }
 
+laddarVisa('Laddar världen …', 0);
+await laddaProps([...BORG_PROPS, ...NATUR_PROPS], (a) => laddarVisa('Laddar världen …', a));
+laddarVisa(null);
 byggBorgVarld(); S3.init({ scen: $('#scen'), tal: $('#tal'), banner: $('#banner'), flash: $('#flash'), vinj: $('#vinj'), hud });
 ritaOmraden(); storleksandring(); borgKamera(true);
 requestAnimationFrame(loop);
