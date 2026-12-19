@@ -6,6 +6,7 @@
 // första segern (2m4).
 import { T } from './text.js';
 const NYCKEL = 'dk3d.guide', TIPSNYCKEL = 'dk3d.tips';
+const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 // mal: knappen som pekas ut · vanta: steget visas först när detta syns · hoppaOm: syns detta redan, hoppa över steget
 const STEG = [
   { mal: '#bCta', text: () => T('This is <b>Dawnkeep</b>. Your heroes wait in the yard. Tap <b>To the map</b> to set out.', 'Det här är <b>Gryningsborgen</b>. Dina hjältar väntar på gården. Tryck på <b>Till kartan</b> för att ge dig ut.') },
@@ -34,7 +35,7 @@ function bygg() {
   ov = document.createElement('div'); ov.id = 'guide'; ov.hidden = true;
   ov.innerHTML = `<div class="hal"></div><div class="bubbla panel"><p></p><div class="rad2"><button class="btn sek liten" data-g="hoppa">${T('Skip guide', 'Hoppa över')}</button><button class="btn liten" data-g="nasta">${T('Next', 'Nästa')}</button></div></div>`;
   document.body.append(ov); hal = ov.querySelector('.hal'); bubbla = ov.querySelector('.bubbla');
-  ov.addEventListener('click', (e) => { const g = e.target.closest('[data-g]')?.dataset.g; if (g === 'hoppa') sluta(); if (g === 'nasta') vidare(); });
+  ov.addEventListener('click', (e) => { const g = e.target.closest('[data-g]')?.dataset.g; if (g === 'hoppa') { st8('guide_hoppad'); sluta(); } if (g === 'nasta') vidare(); });
   // ett tryck på den utpekade knappen för guiden vidare (trycket går fram till knappen som vanligt). pointerup räknas
   // också, eftersom superslaget hålls in och släpps.
   const tryck = (e) => { if (steg < 0) return; const m = flode[steg].mal; if (!m) return; const el = document.querySelector(m); if (el && el.contains(e.target)) { const s = steg; setTimeout(() => { if (steg === s) vidare(); }, 0); } };
@@ -44,9 +45,9 @@ function borja(f, t) { if (!ov) bygg(); flode = f; tips = t; steg = 0; ov.hidden
 export function startaGuide() { borja(STEG, null); lagra('pagar'); }
 // ett tips visas en gång, och aldrig mitt i guiden
 export function visaTips(id) { if (steg >= 0 || !TIPS[id] || !guideKlar()) return false; const s = sedda(); if (s.includes(id)) return false;
-  try { localStorage.setItem(TIPSNYCKEL, JSON.stringify([...s, id])); } catch { /* ok */ } borja(TIPS[id], id); return true; }
-function sluta() { if (!tips) lagra('klar'); steg = -1; flode = null; tips = null; if (ov) ov.hidden = true; }
-function vidare() { steg++; if (steg >= flode.length) sluta(); }
+  try { localStorage.setItem(TIPSNYCKEL, JSON.stringify([...s, id])); } catch { /* ok */ } borja(TIPS[id], id); st8('tips_' + id); return true; }
+function sluta() { if (!tips) { lagra('klar'); if (steg >= flode.length) st8('guide_klar'); } steg = -1; flode = null; tips = null; if (ov) ov.hidden = true; }
+function vidare() { steg++; if (!tips) st8('guide_steg' + steg); if (steg >= flode.length) sluta(); }
 
 // varje bildruta: lägg glorian över knappen (eller dölj guiden tills knappen syns)
 export function stegGuide() {

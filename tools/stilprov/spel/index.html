@@ -178,6 +178,14 @@ details.fall summary::after{content:'▾';margin-left:auto;color:var(--dim)}deta
 #guide .bubbla p{margin:0 0 8px;font-size:15px;line-height:1.35}
 #guide .rad2{display:flex;justify-content:space-between;gap:8px}
 .pill.rund{width:44px;height:44px;min-width:44px;padding:0;justify-content:center;font:800 21px var(--txt);color:var(--guld);cursor:pointer}
+/* butiken */
+.kronkort{position:relative;padding:0;overflow:hidden;margin-bottom:12px;border-color:var(--guld)}
+.kronkort img{display:block;width:100%;height:190px;object-fit:cover;object-position:50% 6%}
+.kronkort .i{padding:12px 14px 14px}.kronkort b{display:block;font:800 19px var(--rub);color:var(--guld)}.kronkort small{display:block;color:var(--dim);font-size:13px;margin:4px 0 10px}.kronkort .btn{width:100%}
+.marke{display:inline-block;padding:2px 8px;border-radius:8px;background:var(--knapp);color:#2a1406;font:900 11px var(--txt);vertical-align:2px}
+.kronkort .marke{position:absolute;top:10px;left:10px;font-size:13px;padding:4px 10px}.marke.guld{background:var(--guld)}
+.rad .f small.nu{color:#8ee08a;font-weight:800}
+.mport img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 /* inställningarna */
 .instrad{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 4px;border:0;border-bottom:1px solid #ffffff14;background:none;color:var(--ink);font:800 15px var(--txt);text-align:left;cursor:pointer}
 .instrad .ik{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#2a1f3d;border:1.5px solid var(--kant);font-size:17px}
@@ -228,7 +236,7 @@ details.fall summary::after{content:'▾';margin-left:auto;color:var(--dim)}deta
 <!-- butiken -->
 <div id="butik" class="sida" hidden>
   <div class="topp" style="position:fixed;background:linear-gradient(180deg,#120d1f,#120d1f00)"><span class="namn" data-en="Shop">Butik</span><span class="pill"><i class="ikon fjader">✦</i><span class="vFjader">0</span></span></div>
-  <div class="panel" style="padding:4px 14px" id="butikLista"></div>
+  <div id="butikLista"></div>
   </div>
 
 <!-- striden -->
