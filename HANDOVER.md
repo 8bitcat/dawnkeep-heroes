@@ -1,9 +1,15 @@
-# Överlämning – Dawnkeep Heroes (heroes-tycoon), 19 dec 2026 kväll (fönstret stängs, inget pågår)
+# Överlämning – Dawnkeep Heroes (heroes-tycoon), 19 dec 2026 sen kväll
 
 ## När du väcks
-- **Inget pågår:** inga bakgrundsjobb, inga köjobb och ingen vakt.
-- **Det enda som väntar är Carls ja till 2.0 bygge 4 i TestFlight.**
-- **Säger Carl ja, skicka in 2.0 (4) så här:**
+- **Läget 19 dec kväll:**
+  - Version 2.0 finns i App Store Connect (PREPARE_FOR_SUBMISSION) med **bygge 5** kopplat.
+  - Bygge 5 = bygge 4 + «Fler spel från 8bitcat» i inställningarna. Det är VALID, och Carl har det INSTALLED.
+  - Texterna (What's New + 3D-beskrivningen) på 15 språk ligger i `app/appstore*.md`. De är **inte uppladdade än**: kör `node asc/asc-app.mjs version`.
+  - 3D-bilderna är uppe för 13 av 15 språk. **Kvar: id och ms.** Kör `node asc/asc-app.mjs bilder --om --mapp skarmbilder-3d --sprak id,ms`. Den delade ASC-nyckeln gav 429 i flera timmar på kvällen 19 dec.
+  - Händelsebilderna finns i `app/store/event/dawnkeep3d/`.
+  - Inget pågår, och inga bakgrundsjobb finns.
+- **Det enda som väntar är Carls ja till 2.0 (App Store-läget frågar honom).**
+- **Säger Carl ja, skicka in 2.0 (5) så här** (steg 1–4 är redan avbockade 19 dec: VALID, inskickskoll 0 fel, likhetskoll 9 %, inte i NAMNVAL; kolla CHN med `koll`):
   1. Kolla att bygget är VALID.
   2. Kolla appen mot APPLE-FEL.md och de tio grundreglerna (likhetskollen ≤30 %).
   3. `grep -i heroes-tycoon /d/GamesProjects/NAMNVAL.md`
