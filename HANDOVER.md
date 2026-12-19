@@ -1,22 +1,26 @@
-# Överlämning – Dawnkeep Heroes (heroes-tycoon), 19 dec 2026 natt (avslutande)
+# Överlämning – Dawnkeep Heroes (heroes-tycoon), 19 dec 2026
 
 ## Läget nu
-- **1.0 (bygge 2) är godkänd och ute i App Store (18 dec kväll)**, med alla fem köpen godkända.
-  - **Självuppdatering 1.0.1 är släppt** (e3976a0, tagg v1.0.1) med rapportvalen u1, m4, a3, u3, m14, m15 och u4. Den ligger live på GitHub Pages och kontrollsumman stämmer.
-  - Nästa självuppdatering släpps med `node tools/slapp.mjs 1.0.2 "…"`. Skriptet pushar själv med push.sh.
-  - TestFlight: bygge 2 står som IN_BETA_TESTING och Carl som INSTALLED.
-  - Kolla läget: `node asc/asc-app.mjs inskick`.
-- **Inget arbete pågår.** Inga vakter, loopar eller köjobb körs, och grafikkortet används inte.
-- **Senast gjort:** skärmskissen blev ett spelbart prov i 3D (avsnittet nedan). Carl har fått länken och väntas säga vad han tycker när han spelat.
-- **Allt är committat och pushat** (99bd525 och den här överlämningen). Pusha med `bash tools/push.sh origin master`. En vanlig `git push` ger 403.
+- **App Store: 1.0 (bygge 2) är ute, med självuppdatering 1.0.1** (e3976a0) och alla fem köpen. Nästa självuppdatering av den gamla grafiken: `node tools/slapp.mjs 1.0.2 "…"`.
+- **TestFlight: 2.0 = hela spelet i 3D-animestil** (Carl 19 dec: «gör klart spelet … öka detaljerna i alla byggnader och all miljö … släpp till TestFlight»). **Bygge 2.0 (3) är VALID och IN_BETA_TESTING, Carl INSTALLED** (uppladdat 19 dec kl. 02:20, logg `bygg-2.0.log`). Inte inskickat till App Review – Carl spelar först.
+- Kolla läget: `node asc/asc-app.mjs inskick`. Pusha med `bash tools/push.sh origin master` (vanlig `git push` ger 403).
+- **Inget arbete pågår.** Inga agenter, vakter eller köjobb körs.
 
-## Spelbart prov i 3D (18 dec natt)
-- Artefakt: https://claude.ai/artifact/RETvA9NS65RZDffRYMM7qs (källa `tools/stilprov/spel/`, commit 5d3b245).
-- Borgen, kartan (Gröndalsängarna), förberedelse, strid med slag/superslag (håll in)/förmågor/föremål, seger och nederlag, hjältar och butik (köpen avstängda).
-- Reglerna kommer direkt ur `js/data.js`, `js/combat.js` och `js/state.js`. Provet sparar under `dawnkeep3d:` och rör inte appen.
-- Monstren daggklump, gråtand och Gamle Bete är byggda i Blender (c40e7ec, `tools/blender/monster.py`). Övriga områden är låsta tills deras monster finns.
-- Bygg: `node tools/stilprov/spel/bygg.mjs`. Prov: `node tools/stilprov/spel/prov.mjs [tools/stilprov/spel/dist/index.html]` → `shots/spel3d/`. Senaste prov: en hel strid till seger, INGA FEL.
-- Kvar att finslipa: kartans kamera på stående telefon (nod 1 ligger i kanten), mer luft under figurerna i striden, och porträtt av de nya monstren (nu visas en ikon).
+## 2.0 i TestFlight – 3D-spelet (19 dec)
+- **Källa:** `tools/stilprov/spel/` (spel.js, strid3d.js, motor.js, borg.js, natur.js, miljo.js, guide.js, lagring.js). Reglerna kommer direkt ur `js/data.js`, `js/combat.js`, `js/state.js` och köpen ur `js/shop.js`.
+- **Bygga appen:** `wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/heroes-tycoon/ios-linux/bygg.sh dawnkeep 2.0 --3d` (från Git Bash med `MSYS_NO_PATHCONV=1`). `--3d` gör att `app/build.mjs --3d` lägger 3D-spelet i app/www via `node tools/stilprov/spel/bygg.mjs <www> --app` (modellerna som .glb, typsnitten lokalt). `build.mjs --3d --ota` vägrar: 3D-spelet släpps bara som nytt bygge.
+- **I appen:** spelet fortsätter på spelarens riktiga sparfil från 1.0 (lagring.js utan prefix när `window.SPEL3D_APP`), riktiga köp + «Återställ köp», självuppdateringen får bara `notifyAppReady` och letar inte efter paket (annars skulle 1.0.x-paketen ersätta 3D-spelet). Capgo `resetWhenUpdate` byter till det inbyggda paketet när 2.0 installeras.
+- **Innehåll:** alla fem områdena (ett område är spelbart när alla dess monster finns som `h_<id>.glb`), egen karta och eget slagfält per område, guide i fem steg (`guide.js`, öppnas igen med ? i borgen), monsterporträtt ur ansiktsbilderna.
+- **Modellerna** (`tools/stilprov/modeller/`, 97 st, ~32 MB):
+  - borgen `m_borg_*` (22): `blender -b --python tools/blender/miljo_borg.py -- [namn]`, bilder `shots/miljo-borg/`
+  - naturen `m_n_*` (48): `tools/blender/miljo_natur.py`, provsida `tools/stilprov/spel/_natur-prov.mjs alla` → `shots/miljo-natur/`
+  - monstren per område: `tools/blender/monster_{skog,krypta,glod,skymning}.py -- <id>` och `ansikte_{omr}.py`, kontrollbilder `tools/stilprov/mockup/monsterbilder_{omr}.mjs` → `shots/monster-{omr}/`. Gröndalens monster i `monster.py`.
+- **Prov:** `PORT=8977 node tools/stilprov/spel/prov.mjs [app/www/index.html]` (hel genomgång, ska sluta INGA FEL) och `node tools/stilprov/spel/_omrade-prov.mjs [r ...] [--alla]` (strid i varje område → `shots/omraden/`). För appbygget: `MSYS_NO_PATHCONV=1 SID=/app/www/index.html`.
+- **Kvar att se över:** prestanda på riktig iPhone (scenerna är 0,7–1,2 M trianglar med konturerna; blir det tungt: `ingenLinje` på bakgrunden i natur.js och lägre pixelRatio i motor.js), små animationsbrister som agenterna noterade (riddarens och kungens knäpiggar genom golvet när de faller, kungens mantel i hit), byggnadernas nivåvarianter (finns inte), vulkanen syns knappt på kartan.
+- **Artefakten** https://claude.ai/artifact/RETvA9NS65RZDffRYMM7qs är kvar på provet från 18 dec (base64-modellerna blir nu för stora för en artefakt).
+
+## Väntar
+0. **Carls omdöme om 2.0 i TestFlight.** Säger han ja: skicka in 2.0 till App Review (iPad-bilder behövs om UIDeviceFamily behåller iPad, se varningen i bygg-2.0.log), med nya skärmbilder och texter i 3D-stilen.
 
 ## Klart
 - **Rapportval:** 7 av 44 är klara (u1, m4, a3, u3, m14, m15, u4). u5 är markerad som pågående (`--nu`).
@@ -61,15 +65,8 @@
   - Designytans källfiler ligger i scratchpaden (`design/project/*.dc.html`). Är de borta: läs artefaktens filer med Artifact `read` och `path`.
   - Carl har fått frågan om han säger ja till stilen. Spelet (1.0/1.0.1 i App Store) har fortfarande den gamla grafiken.
 
-## Väntar
-0. **Carls omdöme om det spelbara 3D-provet** (https://claude.ai/artifact/RETvA9NS65RZDffRYMM7qs). Det är ett prov vid sidan av appen. Inget i App Store är ändrat.
-1. **Carls ja eller nej till att bygga om spelet i animestil (skärmskissen och arenan version 3), och om han vill ha ett förslag på ett gille.** Säger han ja: striden byggs om i 3D först, sedan monstren och bossarna (bara törnlingen finns), sedan menyerna. Det kräver ett nytt bygge till App Store. Räcker detaljnivån? Vilka av de åtta ska behållas eller göras om, och ska Brann bli en ny klass? Vilka drag och effekter ska justeras?
-   - Bygg inte om hela spelet i ny stil innan han har sagt ja.
-   - Den nya stilen släpps först efter att 1.0 är godkänd, enligt hans val.
-2. ~~Apples granskning av 1.0~~ Klart 18 dec: godkänd, och 1.0.1 är släppt som självuppdatering.
-
 ## Nästa steg när jag väcks
-- **Har Carl spelat 3D-provet:** gör det han säger i `tools/stilprov/spel/`, kör `node tools/stilprov/spel/bygg.mjs` och `prov.mjs tools/stilprov/spel/dist/index.html` (ska sluta med INGA FEL) och uppdatera artefakten med samma `file_path` och `root` (`tools/stilprov/spel/dist`, filerna i m/, a/ och b/). Utan nya önskemål: finslipa kartans kamera på stående telefon, ta porträtt av daggklump, gråtand och Gamle Bete (`tools/stilprov/mockup/monsterbilder.mjs`) och visa dem i tidslinjen och förberedelsen, och bygg Törnskogens monster (sporhatt, skymningsfladdermus, mossklump, Äldste Törnrygg) med `tools/blender/monster.py` så att område 2 kan låsas upp.
+- **Har Carl spelat 2.0 i TestFlight:** gör det han säger i `tools/stilprov/spel/` (eller Blender-skripten), kör båda proven (INGA FEL) och bygg ett nytt TestFlight-bygge med `bygg.sh dawnkeep 2.0 --3d`. Säger han ja till att släppa: skicka in 2.0 till App Review enligt appstore-reglerna.
 - **Har Carl svarat på prov 4:**
   - Vill han ha mer detaljer: gravyr i plåten, fler hårslingor, mönster i tyget (i `detalj.py`).
   - Säger han ja till stilen: bygg nästa monster (Gråtand, Daggklump) i hjalte.py med ett slag var i `MONSTER` i arena/drag.js.
