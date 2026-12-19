@@ -42,6 +42,8 @@ async function call(method, p, body) {
     const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
     const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
     // 401 NOT_AUTHORIZED kom ibland mitt i en lång körning fast varje anrop har en ny token (19 dec): försök igen
+    // 429: den delade nyckeln har nått Apples gräns (15 språk × bilder, 19 dec) – vänta en minut och fortsätt
+    if (r.status === 429 && forsok < 8) { console.log(`  (${method} ${p} → 429, väntar 60 s)`); await new Promise((res) => setTimeout(res, 60000)); continue; }
     if ((r.status >= 500 || (r.status === 401 && forsok < 3)) && forsok < 5) { console.log(`  (${method} ${p} → ${r.status}, försök ${forsok + 1} om ${forsok * 5} s)`); await new Promise((res) => setTimeout(res, forsok * 5000)); continue; }
     if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 900)}`); e.status = r.status; throw e; }
     return j;
