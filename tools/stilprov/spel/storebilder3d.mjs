@@ -65,7 +65,8 @@ async function ettSet(lang, enh) {
   for (let i = 0; i < 10; i++) { await pg.waitForFunction(() => window.spel.lage().strid?.val || window.spel.lage().strid?.over, null, { timeout: 60000 }); await pg.waitForTimeout(400);
     if (await pg.evaluate(() => window.spel.BT.val?.u?.cls === 'mage' && !document.querySelector('#bSuper').disabled)) break; await fyll(); await pg.click('#bSlag').catch(() => {}); }
   const b = await pg.locator('#bSuper').boundingBox();
-  if (b) { await pg.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await pg.mouse.down(); await pg.waitForTimeout(1600); await pg.mouse.up(); if (process.env.TIDER) { for (const t of [300, 400, 400, 400, 400, 400]) { await pg.waitForTimeout(t); await pg.screenshot({ path: path.join(mapp, `tid-${Date.now()}.png`) }); } } else { await pg.waitForTimeout(0); await ta(1); } }
+  if (b) { await pg.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await pg.mouse.down(); await pg.waitForTimeout(1600); await pg.mouse.up(); if (process.env.TIDER) { for (const t of [300, 400, 400, 400, 400, 400]) { await pg.waitForTimeout(t); await pg.screenshot({ path: path.join(mapp, `tid-${Date.now()}.png`) }); } } else { // laddningens «NIVÅ 2» bleknar just då och ser ut som en dubbeltext i en stillbild – dölj den bara i bilden
+      await pg.addStyleTag({ content: '.tal.niva{visibility:hidden!important}' }); await ta(1); } }
   // 6 segern
   await pg.evaluate(() => { window.spel.auto(true); window.spel.fart(3); });
   await pg.waitForFunction(() => window.spel.lage().strid?.over, null, { timeout: 400000 });
