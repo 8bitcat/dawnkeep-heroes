@@ -338,7 +338,7 @@ const BT = { B: null, q: null, auto: false, fart: 1, val: null, mal: null, ladda
 async function startaStrid(q) {
   const party = S.party.map(heroById).filter(Boolean).slice(0, 3).map((h) => ({ h, s: stats(h) }));
   const B = CB.newBattle(q, party, { pot: potions(), eth: ethers(), fea: S.feathers | 0 }, { scale: q.scale || 1 });
-  Object.assign(BT, { B, q, val: null, mal: null }); st8('strid_start'); play('battle_start');
+  kortaBoss(B); Object.assign(BT, { B, q, val: null, mal: null }); st8('strid_start'); play('battle_start');
   laddarVisa(T('Loading the battle …', 'Laddar striden …'), 0);
   await S3.laddaFor(B, (a) => laddarVisa(T('Loading the battle …', 'Laddar striden …'), a));
   await S3.forbered(B, omrNyckel(q.r || 0)); laddarVisa(null);
@@ -369,8 +369,10 @@ async function turer() {
     if (await kollaSlut()) return;
   }
 }
+// bossarna har en fjärdedel mindre hälsa i 3D, där varje drag tar längre tid att spela upp (rapporten 2m7)
+function kortaBoss(B) { for (const u of B.foes) if (u.boss && !u.kort3d) { u.mhp = Math.round(u.mhp * 0.75); u.hp = Math.min(u.hp, u.mhp); u.kort3d = true; } }
 async function kollaSlut() { const B = BT.B, r = CB.checkEnd(B);
-  if (r === 'wave') { BT.mal = null; await S3.nyVag(B); hud(); return false; }
+  if (r === 'wave') { BT.mal = null; kortaBoss(B); await S3.nyVag(B); hud(); return false; }
   if (r === 'win' || r === 'lose') { await avsluta(); return true; } return false; }
 
 function spelarVal(u) { return new Promise((ok) => { BT.val = { u, ok }; S3.seVal(u); visaHandling(true); }); }
@@ -394,7 +396,8 @@ $('#bAvbryt').onclick = slutaPrompt;
 function vald(t) { if (BT.prompt) { if (BT.prompt.ok(t)) BT.prompt.gor(t); else toast(T('You cannot choose that one.', 'Det går inte att välja den.')); return; } if (t.side === 'm' && t.hp > 0) { BT.mal = t; } }
 function stridKlick(e) { const r = $('#scen').getBoundingClientRect(), u = S3.figurVid(e.clientX - r.left, e.clientY - r.top); if (u) vald(u); }
 
-function visaHandling(b) { const u = BT.val?.u; $('#handling').hidden = !b; $('#vantar').hidden = b;
+function visaHandling(b) { const u = BT.val?.u; $('#handling').hidden = !b; $('#vantar').hidden = b; $('#tur').hidden = !b;
+  if (b) $('#tur').innerHTML = `${T('Your turn: {0}', 'Din tur: {0}', `<b>${u.name}</b>`)} · ☀ ${u.burst >= CB.BURST_MAX ? T('Dawnburst ready!', 'Superslaget är redo!') : T('meter {0} %', 'mätaren {0} %', Math.round(u.burst))}`;
   if (!b) { $('#vantar').textContent = BT.aktor ? (BT.aktor.side === 'h' ? T('{0} acts…', '{0} agerar …', BT.aktor.name) : T('{0} attacks …', '{0} anfaller …', L(BT.aktor.name))) : '…'; stangArk(); return; }
   document.documentElement.style.setProperty('--hj', HJALTAR[HJ[u.cls]].glod); if (BT.B.turns <= 2) play('your_turn');
   const redo = u.burst >= CB.BURST_MAX, bs = $('#bSuper'); bs.disabled = !redo; bs.classList.toggle('redo', redo); bs.style.setProperty('--p', redo ? 0 : u.burst / 100);
@@ -419,7 +422,8 @@ function stangArk() { $('#ark').hidden = true; }
 // Auto använder aldrig köpta gryningsfjädrar (rapporten 2m6): förlustrutan frågar i stället
 function autoVal(B, u) { const f = B.items.fea; B.items.fea = 0; try { return CB.autoChoice(B, u, skillsOf(u.h)); } finally { B.items.fea = f; } }
 $('#bAuto').onclick = () => { BT.auto = !BT.auto; $('#bAuto').setAttribute('aria-pressed', BT.auto); if (BT.auto && BT.val) valj(autoVal(BT.B, BT.val.u)); };
-$('#bFart').onclick = () => { BT.fart = BT.fart === 1 ? 2 : 1; S3.satFart(BT.fart); $('#bFart').textContent = '×' + BT.fart; $('#bFart').setAttribute('aria-pressed', BT.fart > 1); };
+// ×3 för uppdrag man redan har vunnit (rapporten 2m7)
+$('#bFart').onclick = () => { const vunnet = BT.q && BT.q.r != null && starsOf(BT.q.r, BT.q.i) > 0; BT.fart = BT.fart === 1 ? 2 : BT.fart === 2 && vunnet ? 3 : 1; S3.satFart(BT.fart); $('#bFart').textContent = '×' + BT.fart; $('#bFart').setAttribute('aria-pressed', BT.fart > 1); };
 $('#bFly').onclick = () => modal(`<h2>${T('Retreat from the battle?', 'Fly från striden?')}</h2><p class="dim">${T('The heroes get half the XP for the monsters they defeated. The quest does not count.', 'Hjältarna får halva erfarenheten för monstren de besegrat. Uppdraget räknas inte.')}</p><div class="knapprad"><button class="btn sek" id="bNej">${T('Stay', 'Stanna')}</button><button class="btn" id="bJa">${T('Retreat', 'Fly')}</button></div>`, (r) => {
   r.querySelector('#bNej').onclick = stangModal; r.querySelector('#bJa').onclick = () => { stangModal(); st8('flykt'); const B = BT.B; B.over = 'flykt'; BT.val = null; S.feathers = Math.max(0, (S.feathers | 0) - B.usedFea); B.usedFea = 0; persist(); loseRewards({ kills: B.kills, party: B.heroes.map((u) => u.id) }); S3.rensa(); visa('karta'); }; });
 
@@ -427,7 +431,7 @@ $('#bFly').onclick = () => modal(`<h2>${T('Retreat from the battle?', 'Fly från
 function ritaHkort() { const B = BT.B; if (!B) return;
   $('#hkort').innerHTML = B.heroes.map((u, i) => { const hp = S3.visHp(u), st = Object.keys(u.st).map((s) => ({ poison: '☠', barrier: '🛡', ward: '✧', might: '↑', haste: '»', taunt: '!', regen: '+', stun: '✱' }[s] || '')).join('');
     return `<button class="hk ${u === BT.aktor ? 'aktiv' : ''} ${hp <= 0 ? 'fallen' : ''} ${BT.prompt && BT.prompt.ok(u) ? 'mal' : ''}" data-i="${i}" style="--hj:${HJALTAR[HJ[u.cls]].glod}"><img src="${portratt(u.cls)}" alt=""><div class="f"><b>${u.name}</b>
-      <div class="bar hp"><i style="width:${100 * hp / u.mhp}%"></i></div><small>${Math.max(0, Math.round(hp))}/${u.mhp}</small><div class="bar mp"><i style="width:${100 * u.mp / Math.max(1, u.mmp)}%"></i></div><div class="bar dw"><i style="width:${u.burst}%"></i></div></div>${st ? `<span class="st">${st}</span>` : ''}</button>`; }).join('');
+      <div class="bar hp"><i style="width:${100 * hp / u.mhp}%"></i></div><small>${Math.max(0, Math.round(hp))}/${u.mhp}</small><div class="bar mp"><i style="width:${100 * u.mp / Math.max(1, u.mmp)}%"></i></div><div class="bar dw ${u.burst >= CB.BURST_MAX ? 'full' : ''}"><i style="width:${u.burst}%"></i></div></div>${st ? `<span class="st">${st}</span>` : ''}</button>`; }).join('');
   $('#hkort').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) vald(B.heroes[+b.dataset.i]); }; }
 function ritaTidslinje(forst) { const B = BT.B; const lista = CB.preview(B, innerWidth < 500 ? 5 : 8, forst);
   $('#tidslinje').innerHTML = lista.map((u) => (u.side === 'h' ? `<span class="t"><img src="${portratt(u.cls)}" alt=""></span>` : `<span class="t m"><img src="${mbild(u.mid)}" alt=""></span>`)).join('');
@@ -436,7 +440,7 @@ function hud() { ritaHkort(); if (BT.B) ritaTidslinje(BT.aktor); }
 function stridEtiketter() { const B = BT.B; if (!B) return; const box = $('#fEtiketter'), sett = new Set(), mal = malMonster(), lagda = [], bredd = $('#scen').clientWidth;
   for (const u of B.foes) { const id = u.id; sett.add(id); let e = box.querySelector(`[data-id="${id}"]`);
     if (!e) { e = document.createElement('button'); e.className = 'fetikett'; e.dataset.id = id; e.onclick = () => vald(u); box.append(e); e._u = u; }
-    const p = S3.skarmPos(u, u.boss ? 1.4 : 1), hp = S3.visHp(u); if (!p || hp <= 0) { e.hidden = true; continue; } e.hidden = false;
+    const p = S3.skarmPos(u, u.boss ? 1.4 : 1), hp = S3.visHp(u); if (!p || hp <= 0 || S3.rorSig(u)) { e.hidden = true; continue; } e.hidden = false;
     const html = `${L(u.name)}<div class="bar"><i style="width:${100 * hp / u.mhp}%"></i></div>${u.weak.length ? `<div class="tg">${T('WEAK', 'SVAG')}: ${u.weak.map(elNamn).join(', ')}</div>` : ''}`;
     if (e.dataset.h !== html) { e.innerHTML = html; e.dataset.h = html; }
     e.classList.toggle('vald', u === mal && !!BT.val);

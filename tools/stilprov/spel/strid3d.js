@@ -299,6 +299,8 @@ export function aterupplivaAlla(B) { for (const u of B.heroes) { const f = figs.
 export function rensa() { for (const [, f] of figs) f.ta_bort(); figs.clear(); markera(null); for (const s of siffror) s.el.remove(); siffror = []; handlingar = []; later = []; }
 
 // ---------- etiketter och val av mål
+// monstret anfaller eller går in: då göms skylten (rapporten 2a6)
+export function rorSig(u) { const f = figs.get(u); return !!f && (f.handling || !!f.ga); }
 export function skarmPos(u, hojd = 1) { const f = figs.get(u); if (!f) return null; const p = f.punkt('huvud').add(V(0, 0.28 * hojd, 0)); return skarm(p, el.scen); }
 export function figurVid(x, y) { // närmaste levande figur under en tryckning (i CSS-punkter i scenen)
   let bast = null, bd = 1e9;

@@ -131,6 +131,10 @@ details.fall summary::after{content:'▾';margin-left:auto;color:var(--dim)}deta
 .fetikett.mal{animation:puls 1s infinite}
 #nedre{position:absolute;left:0;right:0;bottom:0;padding:6px 8px calc(8px + var(--sb));background:linear-gradient(180deg,#120d1f00,#120d1fe6 18%,#120d1f)}
 #hkort{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#tur{margin:0 auto 6px;width:max-content;max-width:100%;padding:4px 12px;border-radius:999px;background:#1a1228e6;border:1.5px solid var(--hj,var(--guld));font:800 13px var(--txt);color:var(--ink)}
+#tur b{color:var(--hj,var(--guld))}
+.hk .dw{position:relative;margin-left:13px}.hk .dw::before{content:'☀';position:absolute;left:-13px;top:-5px;font-size:10px;color:#ffe08a}
+.hk .dw.full i{animation:glod 1s ease-in-out infinite}
 .hk{position:relative;display:flex;gap:6px;align-items:center;padding:5px 6px;border-radius:12px;background:#1f1730e6;border:1.5px solid #3a2c52;min-height:58px;text-align:left}
 .hk img{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid var(--kant)}
 .hk .f{flex:1;min-width:0}.hk b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -246,6 +250,7 @@ details.fall summary::after{content:'▾';margin-left:auto;color:var(--dim)}deta
   <div id="prompt" class="panel" hidden><span id="promptText" data-en="Tap a hero">Tryck på en hjälte</span><button class="btn sek liten" id="bAvbryt" data-en="Cancel">Avbryt</button></div>
   <div id="nedre">
     <div id="ark" class="panel" hidden></div>
+    <div id="tur" hidden></div>
     <div id="hkort"></div>
     <div id="handling" hidden>
       <button id="bSlag" data-en="Attack"><span>⚔</span>Slag</button>
