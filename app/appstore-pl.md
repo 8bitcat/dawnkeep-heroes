@@ -1,7 +1,18 @@
 # Dawnkeep Heroes – polska strona App Store (pl)
 
 Translated from `app/appstore-en.md` (ASC agent, 2026-12-17). Read by `node asc/asc-app.mjs` (the code blocks under each
-bold heading). Version 1.0 has no What's New.
+bold heading). Version 1.0 had no What's New; the block below is for 2.0 (the 3D game).
+
+**What's New** (max 4,000)
+```
+Dawnkeep jest teraz w 3D!
+• Każdy bohater, potwór i kraina, a także sam zamek, na nowo w 3D, z nowymi animacjami walki
+• Brann, ósmy bohater, dołącza po pokonaniu finałowego bossa
+• Zadania Koszmar, arena na Placu ćwiczeń i bohaterowie, którzy mówią, gdy ich dotkniesz
+• Prezent dnia, cele dnia i polowania prosto na ekranie zamku
+• Wydarzenie zimowe: śnieg na mapie i polowanie na Mroźnego wilka do 2 stycznia
+Twoi bohaterowie, złoto i zakupy zostają z tobą.
+```
 
 **Name** (max 30)
 ```
@@ -15,7 +26,7 @@ Turowe RPG z bohaterami
 
 **Promotional Text** (max 170)
 ```
-Poprowadź bohaterów Dawnkeep do turowych bajkowych bitew. Rzucaj czary, uwolnij Dawnburst, wykuwaj lepszy ekwipunek i pokonaj bossa każdej krainy.
+Teraz w pełnym 3D. Poprowadź bohaterów Dawnkeep do turowych bitew, uwolnij Dawnburst, wykuwaj lepszy ekwipunek i pokonaj bossa każdej krainy.
 ```
 
 **Description** (max 4,000)
@@ -26,27 +37,30 @@ WYBIERZ ZADANIE Z TABLICY
 Rolnicy, kapłani i zagubieni wędrowcy przypinają swoje kłopoty do tablicy zadań na murze zamku. Wybierz zadanie, zbierz drużynę trzech bohaterów i ruszaj.
 
 BITWY TUROWE
-Klasyczne bitwy w widoku z boku, z kolejnością tur na górze. Każdy bohater ma Atak, Umiejętności, Obronę i Przedmioty. Ulecz jednego bohatera lub całą drużynę, wskrześ poległych, wznieś Barierę przed ciosami lub Osłonę przed magią, zwiększ Siłę i Szybkość – i trafiaj potwory ogniem, mrozem lub błyskawicą tam, gdzie są słabe.
+Bitwy w pełnym 3D, z kamerą tuż przy każdym ciosie i kolejnością tur na górze. Każdy bohater ma Atak, Umiejętności, Obronę i Przedmioty. Ulecz jednego bohatera lub całą drużynę, wskrześ poległych, wznieś Barierę przed ciosami lub Osłonę przed magią, zwiększ Siłę i Szybkość – i trafiaj potwory ogniem, mrozem lub błyskawicą tam, gdzie są słabe.
 
 DAWNBURST
 Obrażenia, które bohater przyjmuje i zadaje, napełniają jego pasek Dawnburst. Gdy jest pełny, uwolnij potężny atak specjalny z własną animacją dla każdej klasy.
 
-EKWIPUNEK, KTÓRY WIDAĆ
-Broń, zbroje i amulety na sześciu poziomach. Wszystko, co założysz, widać na bohaterze w bitwie.
+EKWIPUNEK I BOHATEROWIE
+Broń, zbroje i amulety na sześciu poziomach oraz ośmiu bohaterów do zwerbowania. Ostatni, Brann, czeka za finałowym bossem.
 
 PIĘĆ KRAIN, PIĘCIU BOSSÓW
 Każda kraina na mapie ma sześć zadań fabularnych, a szóste to boss. Pokonaj go, aby otworzyć kolejną krainę.
+
+ZADANIA KOSZMAR
+Zdobądź trzy gwiazdki w każdym zadaniu krainy, aby odblokować zadania Koszmar: te same bitwy o dziesięć poziomów trudniejsze, za podwójne złoto.
 
 ROZBUDUJ ZAMEK
 • Skarbiec – zbiera złoto, gdy cię nie ma
 • Kuźnia – lepsza broń i zbroje
 • Kaplica – mikstury przed każdą bitwą
-• Plac ćwiczeń – bohaterowie w domu zdobywają doświadczenie
+• Plac ćwiczeń – bohaterowie w domu zdobywają doświadczenie, a na arenie wypróbujesz każdy ruch za darmo
 
 POWÓD, BY WRACAĆ
 Codzienna nagroda z wyrozumiałą serią, trzy codzienne polowania z dodatkowym łupem, a następny boss, następny poziom ekwipunku i następny bohater zawsze w zasięgu wzroku. Wymień kod znajomego i śledź zamek przyjaciela.
 
-Ręcznie rysowana bajkowa grafika, Auto i podwójna prędkość dla ukończonych zadań oraz krótkie bitwy na jedną rękę w pionie.
+Bohaterowie 3D w stylu anime w gotyckim, baśniowym świecie, Auto i podwójna prędkość dla ukończonych zadań oraz krótkie bitwy na jedną rękę w pionie.
 
 Za darmo, bez reklam, bez skrzynek z łupami i bez śledzenia. Całą grę można ukończyć bez płacenia. Zakupy opcjonalne: Pióra świtu, Pakiet startowy, Słoneczna lansjerka Aurelia, Królewski skarbiec i Korona świtu.
 

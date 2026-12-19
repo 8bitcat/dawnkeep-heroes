@@ -6,7 +6,7 @@ import './brann.js';
 import '../../../js/stats8.js';
 import '../../../js/flerspel8.js';
 import { vanner } from '../../../js/vanner.js';
-import { shareGame } from '../../../js/flerspel.js';
+import { shareGame, moreGames, loadMore, openStore } from '../../../js/flerspel.js';
 import { nollstall, iAppen } from './lagring.js';
 import { buy, restore, startShop, canBuy, priceText, hasProduct } from '../../../js/shop.js';
 import { THREE, V, Figur, Kamera, nyVarld, slappVarld, laddaModell, laddaProps, finnsModell, rendera, storlek, ren, cam, skarm, vinkel, TEST } from './motor.js';
@@ -233,7 +233,7 @@ function instModal() {
     ${rad('iMusik', '♫', T('Music', 'Musik'), vx(musicOn()))}${rad('iLjud', '🔊', T('Sounds', 'Ljud'), vx(soundOn()))}${rad('iNotis', '🔔', T('Notifications', 'Notiser'), vx(notisOn()))}
     ${rad('iSprak', '🌐', T('Language', 'Språk'), `<span class="v">${langName(LANG)}</span>`)}${rad('iGuide', '▶', T('Play the guide again', 'Spela guiden igen'))}
     ${rad('iAterstall', '↺', T('Restore purchases', 'Återställ köp'))}${rad('iBetyg', '♥', T('Rate Dawnkeep Heroes', 'Betygsätt Dawnkeep Heroes'))}
-    ${rad('iIntegritet', '🔒', T('Privacy', 'Integritet'))}${rad('iHjalp', '?', T('Support', 'Hjälp'))}
+    ${rad('iFler', '★', T('More games from 8bitcat', 'Fler spel från 8bitcat'))}${rad('iIntegritet', '🔒', T('Privacy', 'Integritet'))}${rad('iHjalp', '?', T('Support', 'Hjälp'))}
     <p class="dim mitt" style="font-size:12px;margin:10px 0 0">Dawnkeep Heroes ${VER3D}</p>`, (r) => {
     r.querySelector('#iMusik').onclick = () => { setMusic(!musicOn()); instModal(); };
     r.querySelector('#iLjud').onclick = () => { setSfx(!soundOn()); instModal(); };
@@ -242,8 +242,17 @@ function instModal() {
     r.querySelector('#iGuide').onclick = async () => { stangModal(); await visa('borg'); startaGuide(); };
     r.querySelector('#iAterstall').onclick = async () => { const n = await restore(); toast(n === 'error' ? T('Could not reach the App Store.', 'Det gick inte att nå App Store.') : n > 0 ? T('Purchases restored.', '{0} köp återställda.', n) : T('No purchases to restore.', 'Inga köp att återställa.')); if (n > 0) efterKop(); };
     r.querySelector('#iBetyg').onclick = () => oppnaLank(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`);
+    r.querySelector('#iFler').onclick = flerModal;
     r.querySelector('#iIntegritet').onclick = () => oppnaLank(WEB + 'privacy.html');
     r.querySelector('#iHjalp').onclick = () => oppnaLank(WEB + 'support.html');
+  });
+}
+// «Fler spel från 8bitcat» som i 1.0 (grundreglerna): listan från App Store via flerspel8, appens egna ikoner utan nät
+function flerModal() {
+  st8('flerspel'); loadMore();
+  const lista = moreGames();
+  modal(`<h2 style="padding-right:56px">${T('More games from 8bitcat', 'Fler spel från 8bitcat')}</h2><div class="flerlista">${lista.map((g, i) => `<button class="instrad fler" data-g="${i}"><img src="${g.ikon}" data-res="img/more/${g.id}.jpg" alt="" onerror="if(this.dataset.res&&!this.src.endsWith(this.dataset.res)){this.src=this.dataset.res}else{this.style.visibility='hidden'}"><span>${g.namn}</span><span class="v">›</span></button>`).join('')}</div>`, (r) => {
+    r.querySelector('.flerlista').onclick = (e) => { const b = e.target.closest('[data-g]'); if (b) openStore(lista[+b.dataset.g]); };
   });
 }
 function sprakModal() {
@@ -693,7 +702,7 @@ $('#bOm').onclick = () => modal(`<h2>${T('Start over?', 'Börja om?')}</h2><p cl
 if (S.heroes.length) { $('#bOm').hidden = iAppen; $('#bSpela').textContent = T('Continue', 'Fortsätt'); }
 if (iAppen) { $('#titelText').textContent = T('Defend Dawnkeep with your heroes.', 'Försvara Gryningsborgen med dina hjältar.');
   try { window.Capacitor?.Plugins?.CapacitorUpdater?.notifyAppReady?.(); } catch { /* ok */ } // annars rullar självuppdateringen tillbaka
-  tellServer();   // borgkoden finns innan spelaren öppnar Vänner
+  tellServer(); loadMore();   // listan «Fler spel» hämtas i förväg; borgkoden finns innan spelaren öppnar Vänner
   startNotify(() => { if (vy !== 'strid' && $('#modal').hidden && $('#titel').hidden) visa('borg'); });
   startShop((k) => { if (k) toast(T('Thank you! {0} is yours.', 'Tack! {0} är ditt.', pnamn(k))); efterKop(); if (!$('#butik').hidden) ritaButik(); }); }
 

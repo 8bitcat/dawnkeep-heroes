@@ -22,6 +22,9 @@ const modeller = fs.readdirSync(path.join(STIL, 'modeller')).filter((f) => /^(h|
 for (const f of modeller) { const src = path.join(STIL, 'modeller', f + '.glb'); if (APP) fs.copyFileSync(src, path.join(UT, 'm', f + '.glb')); else fs.writeFileSync(path.join(UT, 'm', f + '.txt'), fs.readFileSync(src).toString('base64')); }
 for (const f of fs.readdirSync(path.join(HAR, 'fonts'))) fs.copyFileSync(path.join(HAR, 'fonts', f), path.join(UT, 'fonts', f));
 fs.copyFileSync(path.join(HAR, 'typsnitt.css'), path.join(UT, 'typsnitt.css'));
+// «Fler spel»: appens egna ikoner när App Store-listan inte går att hämta (js/flerspel.js reserv)
+const MORE = path.join(HAR, '..', '..', '..', 'img', 'more'); fs.rmSync(path.join(UT, 'img', 'more'), { recursive: true, force: true }); fs.mkdirSync(path.join(UT, 'img', 'more'), { recursive: true });
+for (const f of fs.readdirSync(MORE)) if (f.endsWith('.jpg')) fs.copyFileSync(path.join(MORE, f), path.join(UT, 'img', 'more', f));
 const AJ = path.join(ROT, 'tools', 'blender', 'ansikten', 'jpg');
 for (const f of fs.readdirSync(AJ)) if (f.endsWith('.jpg')) fs.copyFileSync(path.join(AJ, f), path.join(UT, 'a', f));
 const BJ = path.join(ROT, 'shots', 'mockup');

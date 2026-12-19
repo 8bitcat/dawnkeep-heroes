@@ -4,7 +4,7 @@
 //   node asc/asc-app.mjs koll        finns appen? versioner, språk, bygge, pris, granskning, åldersgräns
 //   node asc/asc-app.mjs info        kategorier, innehållsrättigheter, åldersgräns (tecknat fantasivåld, ofta), namn/undertitel/integritets-URL
 //   node asc/asc-app.mjs version     copyright, släpps efter godkännande, beskrivning, nyckelord, promo, support-URL
-//   node asc/asc-app.mjs bilder [--om]   app/store/skarmbilder/<en|sv>/ (tools/storebilder.mjs)
+//   node asc/asc-app.mjs bilder [--om] [--mapp skarmbilder-3d]   app/store/<mapp>/<spelspråk>/ (1.0: tools/storebilder.mjs, 2.0: tools/stilprov/spel/storebilder3d.mjs)
 //   node asc/asc-app.mjs granskning  App Review: kontakt (kopieras från Pixelcity) + Notes
 //   node asc/asc-app.mjs pris        gratis (basland Sverige), alla länder utom Kina
 //   node asc/asc-app.mjs bygge       koppla senaste VALID-bygget till versionen
@@ -25,7 +25,7 @@ const PIXELCITY = '6818844405';
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
 const BUNDLE = opt('bundle', 'io.eightbitcat.dawnkeep');
-const cmd = args.find((a) => !a.startsWith('--') && a !== opt('bundle', '') && a !== opt('sprak', '') && a !== opt('version', '')) || 'koll';
+const cmd = args.find((a) => !a.startsWith('--') && a !== opt('bundle', '') && a !== opt('sprak', '') && a !== opt('version', '') && a !== opt('mapp', '')) || 'koll';
 
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
@@ -41,7 +41,8 @@ async function call(method, p, body) {
   for (let forsok = 1; ; forsok++) {
     const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
     const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
-    if (r.status >= 500 && forsok < 5) { console.log(`  (${method} ${p} → ${r.status}, försök ${forsok + 1} om ${forsok * 5} s)`); await new Promise((res) => setTimeout(res, forsok * 5000)); continue; }
+    // 401 NOT_AUTHORIZED kom ibland mitt i en lång körning fast varje anrop har en ny token (19 dec): försök igen
+    if ((r.status >= 500 || (r.status === 401 && forsok < 3)) && forsok < 5) { console.log(`  (${method} ${p} → ${r.status}, försök ${forsok + 1} om ${forsok * 5} s)`); await new Promise((res) => setTimeout(res, forsok * 5000)); continue; }
     if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 900)}`); e.status = r.status; throw e; }
     return j;
   }
@@ -214,7 +215,7 @@ async function bilder() {
     const under = SPELSPRAK[loc] ?? 'en';
     const l = lokal(lok, loc);
     if (!l) { console.log(`✗ ingen lokalisering ${loc} – kör version först`); continue; }
-    const mapp = path.join(APP, 'store', 'skarmbilder', under);
+    const mapp = path.join(APP, 'store', opt('mapp', 'skarmbilder'), under);   // 2.0: --mapp skarmbilder-3d
     if (!fs.existsSync(mapp)) { console.log(`✗ ${mapp} saknas – kör node tools/storebilder.mjs ${under}`); continue; }
     console.log(`${loc}:`);
     await bilderFor(l, mapp);
@@ -224,7 +225,13 @@ async function bilderFor(sv, mapp) {
   const sets = await alla(`/v1/appStoreVersionLocalizations/${sv.id}/appScreenshotSets`);
   for (const B of BILDSET) {
     const filer = fs.readdirSync(mapp).filter((f) => f.startsWith(B.prefix) && f.endsWith('.png')).sort((a, b) => +a.match(/-(\d+)\.png$/)[1] - +b.match(/-(\d+)\.png$/)[1]).slice(0, 10);
-    if (!filer.length) { console.log(`✗ inga ${B.prefix}*.png i ${mapp} – kör node tools/storebilder.mjs`); continue; }
+    if (!filer.length) {
+      // 2.0 (3D) har bara 6,9" och iPad: de gamla 2D-bilderna i 6,5"-setet tas bort, så att Apple skalar ner 6,9"-bilderna i stället
+      const gammal = opt('mapp', '') && sets.find((s) => s.attributes.screenshotDisplayType === B.typ);
+      if (gammal) { await call('DELETE', `/v1/appScreenshotSets/${gammal.id}`); console.log(`✓ ${B.typ}: de gamla bilderna borttagna (inga i ${mapp})`); }
+      else console.log(`✗ inga ${B.prefix}*.png i ${mapp} – kör node tools/storebilder.mjs`);
+      continue;
+    }
     for (const f of filer) { const b = fs.readFileSync(path.join(mapp, f)); const w = b.readUInt32BE(16), h = b.readUInt32BE(20); if (w !== B.mått[0] || h !== B.mått[1]) throw new Error(`${f} är ${w}×${h}, ${B.typ} vill ha ${B.mått.join('×')}`); }
     let set = sets.find((s) => s.attributes.screenshotDisplayType === B.typ);
     if (!set) set = (await call('POST', '/v1/appScreenshotSets', { data: { type: 'appScreenshotSets', attributes: { screenshotDisplayType: B.typ }, relationships: { appStoreVersionLocalization: rel('appStoreVersionLocalizations', sv.id) } } })).data;

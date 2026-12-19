@@ -4,7 +4,18 @@ Read by `node asc/asc-app.mjs` (the code blocks under each bold heading). The Sw
 Written 2026-12-17 from the plan (ASC agent), before the game was finished. The game session corrects **Description**
 and **Notes** if the real button names and screens turn out different, then runs `node asc/asc-app.mjs version` and
 `granskning`. The 13 other languages (`app/appstore-<locale>.md`) are translated from this file. There is no
-**What's New** block: version 1.0 has none (Apple refuses it on the first version).
+**What's New** is for 2.0 (the 3D game, Apple refuses it on the first version).
+
+**What's New** (max 4,000)
+```
+Dawnkeep is now in 3D!
+• Every hero, monster and realm and the keep itself rebuilt in 3D, with new battle animations
+• Brann, the eighth hero, joins after the final boss
+• Nightmare quests, the Training Yard arena and heroes who talk when you tap them
+• Daily gift, daily tasks and bounties right on the keep screen
+• Winter event: snow on the map and the Frostwolf hunt until 2 January
+Your heroes, gold and purchases carry over.
+```
 
 **Name** (max 30)
 ```
@@ -18,7 +29,7 @@ Turn-based RPG hero keep
 
 **Promotional Text** (max 170)
 ```
-Lead the heroes of Dawnkeep into turn-based storybook battles. Cast spells, unleash Dawnburst specials, forge better gear and defeat the boss of each realm.
+Now in full 3D. Lead the heroes of Dawnkeep into turn-based battles, unleash Dawnburst specials, forge better gear and defeat the boss of each realm.
 ```
 
 **Description** (max 4,000)
@@ -29,27 +40,30 @@ PICK A QUEST FROM THE BOARD
 Farmers, priests and lost travellers pin their troubles to the quest board on the castle wall. Choose a quest, pick a party of three heroes and march out.
 
 TURN-BASED BATTLES
-Classic side-view battles with the turn order shown at the top. Every hero has Attack, Skills, Guard and Items. Heal one hero or the whole party, revive the fallen, raise a Barrier against blows or a Ward against magic, boost Strength and Speed – and hit monsters with fire, frost or lightning where they are weak.
+Battles in full 3D, with the camera close on every strike and the turn order shown at the top. Every hero has Attack, Skills, Guard and Items. Heal one hero or the whole party, revive the fallen, raise a Barrier against blows or a Ward against magic, boost Strength and Speed – and hit monsters with fire, frost or lightning where they are weak.
 
 DAWNBURST
 Taking and dealing damage fills each hero's Dawnburst meter. When it is full, unleash a huge special attack with its own animation for every class.
 
-GEAR YOU CAN SEE
-Weapons, armour and charms in six tiers. Every piece you equip shows on the hero in battle.
+GEAR AND HEROES
+Weapons, armour and charms in six tiers, and eight heroes to recruit. The last, Brann, waits behind the final boss.
 
 FIVE REALMS, FIVE BOSSES
 Each realm on the map has six story quests, and the sixth is a boss. Beat it to open the next realm.
+
+NIGHTMARE QUESTS
+Win three stars on every quest in a realm to unlock Nightmare quests: the same battles ten levels harder, for double gold.
 
 BUILD UP THE KEEP
 • Treasury – gathers gold while you are away
 • Forge – better weapons and armour
 • Chapel – potions before every battle
-• Training Yard – heroes at home gain experience
+• Training Yard – heroes at home gain experience, and the arena lets you try every move for free
 
 A REASON TO COME BACK
 A daily reward with a forgiving streak, three daily hunts with extra loot, and the next boss, the next gear tier and the next hero always in sight. Swap a friend code to follow a friend's keep.
 
-Hand-drawn storybook art, an Auto button and double speed for quests you have already cleared, and short battles made for one hand in portrait.
+Anime-style 3D heroes in a gothic storybook world, an Auto button and double speed for quests you have already cleared, and short battles made for one hand in portrait.
 
 Free to play, with no ads, no loot boxes and no tracking. The whole game can be beaten without paying. Optional purchases: Dawn Feathers, Starter Pack, Sunlancer Aurelia, Royal Treasury and Dawn Crown.
 
