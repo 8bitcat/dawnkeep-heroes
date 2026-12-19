@@ -304,13 +304,18 @@ function ritaTidslinje(forst) { const B = BT.B; const lista = CB.preview(B, inne
   $('#tidslinje').innerHTML = lista.map((u) => (u.side === 'h' ? `<span class="t"><img src="${portratt(u.cls)}" alt=""></span>` : `<span class="t m"><img src="${mbild(u.mid)}" alt=""></span>`)).join('');
   $('#vaginfo').innerHTML = `<b>Våg ${B.wave + 1}/${B.waves.length}</b><br>Tur ${B.turns}/${B.q.par}`; }
 function hud() { ritaHkort(); if (BT.B) ritaTidslinje(BT.aktor); }
-function stridEtiketter() { const B = BT.B; if (!B) return; const box = $('#fEtiketter'), sett = new Set(), mal = malMonster();
+function stridEtiketter() { const B = BT.B; if (!B) return; const box = $('#fEtiketter'), sett = new Set(), mal = malMonster(), lagda = [], bredd = $('#scen').clientWidth;
   for (const u of B.foes) { const id = u.id; sett.add(id); let e = box.querySelector(`[data-id="${id}"]`);
     if (!e) { e = document.createElement('button'); e.className = 'fetikett'; e.dataset.id = id; e.onclick = () => vald(u); box.append(e); e._u = u; }
     const p = S3.skarmPos(u, u.boss ? 1.4 : 1), hp = S3.visHp(u); if (!p || hp <= 0) { e.hidden = true; continue; } e.hidden = false;
     const html = `${L(u.name)}<div class="bar"><i style="width:${100 * hp / u.mhp}%"></i></div>${u.weak.length ? `<div class="tg">SVAG: ${u.weak.map(elNamn).join(', ')}</div>` : ''}`;
     if (e.dataset.h !== html) { e.innerHTML = html; e.dataset.h = html; }
-    e.classList.toggle('vald', u === mal && !!BT.val); e.style.transform = `translate(${p[0].toFixed(0)}px,${p[1].toFixed(0)}px) translate(-50%,-100%)`; }
+    e.classList.toggle('vald', u === mal && !!BT.val);
+    // inom skärmen och aldrig ovanpå en annan skylt (den senare flyttas uppåt)
+    const bw = e.offsetWidth || 96, bh = e.offsetHeight || 40; let x = Math.max(bw / 2 + 4, Math.min(bredd - bw / 2 - 4, p[0])), y = p[1];
+    for (let f = 0; f < 4; f++) { const k = lagda.find((q) => Math.abs(q.x - x) < (q.w + bw) / 2 + 3 && Math.abs(q.y - y) < (q.h + bh) / 2 + 3); if (!k) break; y = k.y - (k.h + bh) / 2 - 4; }
+    y = Math.max(bh + 70, y); lagda.push({ x, y, w: bw, h: bh });
+    e.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px) translate(-50%,-100%)`; }
   for (const e of [...box.children]) if (!sett.has(e.dataset.id)) e.remove(); }
 
 // slutet av striden
