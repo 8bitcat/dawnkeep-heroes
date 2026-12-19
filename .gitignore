@@ -14,6 +14,7 @@ app/node_modules/
 app/ios/App/App/public/
 ljud-app/
 app/store/skarmbilder/
+app/store/skarmbilder-3d/
 tools/stilprov/vendor/
 tools/blender/logg_*.txt
 tools/stilprov/arena/dist/
