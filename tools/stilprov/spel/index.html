@@ -131,7 +131,7 @@ h1,h2,h3{font-family:var(--rub);margin:0;letter-spacing:.02em}
 .hk .st{position:absolute;top:-6px;right:4px;font-size:10px;font-weight:900;color:#c8a8ff}
 #handling{display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr 1fr;gap:6px;margin-top:6px}
 #handling button{min-height:58px;border-radius:14px;border:1.5px solid var(--kant);background:linear-gradient(180deg,#3a2c52,#2a1f3d);font:900 13px/1.1 var(--txt);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;touch-action:none}
-#handling button span{font-size:20px;line-height:1}
+#handling button span{font-size:20px;line-height:1}#handling button b.bn{font:inherit}
 #handling button:disabled{opacity:.45}
 #bSlag{background:linear-gradient(180deg,#f6a640,var(--knapp))!important;border-color:var(--knappK)!important;color:#2a1406}
 #bSuper{position:relative;overflow:hidden;border:2px solid var(--hj)!important;background:color-mix(in srgb,var(--hj) 22%,#2a1f3d)!important}
@@ -177,17 +177,17 @@ h1,h2,h3{font-family:var(--rub);margin:0;letter-spacing:.02em}
 <!-- titel -->
 <div id="titel" class="lager">
   <div class="logo"><b>Dawnkeep</b><small>Heroes</small></div>
-  <button class="btn" id="bSpela">Spela</button>
+  <button class="btn" id="bSpela" data-en="Play">Spela</button>
   <div id="laddbar" hidden><i></i></div>
-  <p class="dim" id="titelText">Spelbart prov i 3D. Samma uppdrag, hjältar och värden som spelet. Provet sparas för sig och rör inte appen.</p>
-  <button class="btn sek liten" id="bOm" hidden>Börja om från början</button>
+  <p class="dim" id="titelText" data-en="A playable 3D preview. The same quests, heroes and stats as the game. The preview saves on its own and does not touch the app.">Spelbart prov i 3D. Samma uppdrag, hjältar och värden som spelet. Provet sparas för sig och rör inte appen.</p>
+  <button class="btn sek liten" id="bOm" hidden data-en="Start over">Börja om från början</button>
 </div>
 
 <!-- borgen -->
 <div id="borg" class="lager" hidden>
-  <div class="topp"><span class="namn">Gryningsborgen</span><span class="pill"><i class="ikon guld">●</i><span class="vGuld">0</span></span><span class="pill"><i class="ikon fjader">✦</i><span class="vFjader">0</span></span><button class="pill" id="bGuide" aria-label="Guide">?</button></div>
+  <div class="topp"><span class="namn" data-en="Dawnkeep">Gryningsborgen</span><span class="pill"><i class="ikon guld">●</i><span class="vGuld">0</span></span><span class="pill"><i class="ikon fjader">✦</i><span class="vFjader">0</span></span><button class="pill" id="bGuide" aria-label="Guide" data-en-aria="Guide">?</button></div>
   <div id="borgEtiketter"></div>
-  <div id="cta" class="panel"><div class="txt"><small>Nästa uppdrag</small><b id="ctaNamn">…</b></div><button class="btn" id="bCta">Till kartan</button></div>
+  <div id="cta" class="panel"><div class="txt"><small data-en="Next quest">Nästa uppdrag</small><b id="ctaNamn">…</b></div><button class="btn" id="bCta" data-en="To the map">Till kartan</button></div>
 </div>
 
 <!-- kartan -->
@@ -195,49 +195,49 @@ h1,h2,h3{font-family:var(--rub);margin:0;letter-spacing:.02em}
   <div class="topp"><span class="namn" id="kartNamn">Gröndalsängarna</span><span class="pill"><i class="ikon guld">●</i><span class="vGuld">0</span></span><span class="pill">★ <span id="vStj">0</span></span></div>
   <div id="omraden"></div>
   <div id="kartEtiketter"></div>
-  <div id="kartinfo" class="panel dim">Tryck på ett uppdrag. Dra åt sidan för att se hela området.</div>
+  <div id="kartinfo" class="panel dim" data-en="Tap a quest. Drag sideways to see the whole area.">Tryck på ett uppdrag. Dra åt sidan för att se hela området.</div>
 </div>
 
 <!-- hjältar -->
 <div id="hjaltar" class="sida" hidden>
-  <div class="topp" style="position:fixed;background:linear-gradient(180deg,#120d1f,#120d1f00)"><span class="namn">Hjältar</span><span class="pill"><i class="ikon guld">●</i><span class="vGuld">0</span></span></div>
-  <p class="dim" style="margin:0 0 10px;font-size:13px">Gruppen är de tre som går ut i strid. Tryck på en hjälte för värden, utrustning och förmågor.</p>
+  <div class="topp" style="position:fixed;background:linear-gradient(180deg,#120d1f,#120d1f00)"><span class="namn" data-en="Heroes">Hjältar</span><span class="pill"><i class="ikon guld">●</i><span class="vGuld">0</span></span></div>
+  <p class="dim" style="margin:0 0 10px;font-size:13px" data-en="Your party is the three who go into battle. Tap a hero for stats, gear and skills.">Gruppen är de tre som går ut i strid. Tryck på en hjälte för värden, utrustning och förmågor.</p>
   <div class="rutnat" id="hjalteLista"></div>
 </div>
 
 <!-- butiken -->
 <div id="butik" class="sida" hidden>
-  <div class="topp" style="position:fixed;background:linear-gradient(180deg,#120d1f,#120d1f00)"><span class="namn">Butik</span><span class="pill"><i class="ikon fjader">✦</i><span class="vFjader">0</span></span></div>
+  <div class="topp" style="position:fixed;background:linear-gradient(180deg,#120d1f,#120d1f00)"><span class="namn" data-en="Shop">Butik</span><span class="pill"><i class="ikon fjader">✦</i><span class="vFjader">0</span></span></div>
   <div class="panel" style="padding:4px 14px" id="butikLista"></div>
   </div>
 
 <!-- striden -->
 <div id="strid" class="lager" hidden>
-  <div class="tl"><div id="tidslinje"></div><div id="vaginfo"></div><button class="sknapp" id="bAuto" aria-pressed="false">Auto</button><button class="sknapp" id="bFart" aria-pressed="false">×1</button><button class="sknapp" id="bFly" aria-label="Fly">⚑</button></div>
+  <div class="tl"><div id="tidslinje"></div><div id="vaginfo"></div><button class="sknapp" id="bAuto" aria-pressed="false" data-en="Auto">Auto</button><button class="sknapp" id="bFart" aria-pressed="false">×1</button><button class="sknapp" id="bFly" aria-label="Fly" data-en-aria="Retreat">⚑</button></div>
   <div id="fEtiketter"></div>
-  <div id="prompt" class="panel" hidden><span id="promptText">Tryck på en hjälte</span><button class="btn sek liten" id="bAvbryt">Avbryt</button></div>
+  <div id="prompt" class="panel" hidden><span id="promptText" data-en="Tap a hero">Tryck på en hjälte</span><button class="btn sek liten" id="bAvbryt" data-en="Cancel">Avbryt</button></div>
   <div id="nedre">
     <div id="ark" class="panel" hidden></div>
     <div id="hkort"></div>
     <div id="handling" hidden>
-      <button id="bSlag"><span>⚔</span>Slag</button>
-      <button id="bForm"><span>✦</span>Förmågor</button>
-      <button id="bSuper"><span>☀</span>Superslag<small>Fyll mätaren</small></button>
-      <button id="bForsvar"><span>🛡</span>Försvar</button>
-      <button id="bForemal"><span>🧪</span>Föremål</button>
+      <button id="bSlag" data-en="Attack"><span>⚔</span>Slag</button>
+      <button id="bForm" data-en="Skills"><span>✦</span>Förmågor</button>
+      <button id="bSuper"><span>☀</span><b class="bn" data-en="Dawnburst">Superslag</b><small data-en="Fill the meter">Fyll mätaren</small></button>
+      <button id="bForsvar" data-en="Guard"><span>🛡</span>Försvar</button>
+      <button id="bForemal" data-en="Items"><span>🧪</span>Föremål</button>
     </div>
     <div id="vantar">…</div>
   </div>
 </div>
 
 <nav id="meny" hidden>
-  <button data-s="borg"><span>🏰</span>Borgen</button>
-  <button data-s="karta"><span>🗺</span>Kartan</button>
-  <button data-s="hjaltar"><span>⚔</span>Hjältar</button>
-  <button data-s="butik"><span>💎</span>Butik</button>
+  <button data-s="borg" data-en="Keep"><span>🏰</span>Borgen</button>
+  <button data-s="karta" data-en="Map"><span>🗺</span>Kartan</button>
+  <button data-s="hjaltar" data-en="Heroes"><span>⚔</span>Hjältar</button>
+  <button data-s="butik" data-en="Shop"><span>💎</span>Butik</button>
 </nav>
 <div id="modal" hidden><div class="ruta panel"></div></div>
-<div id="laddar" hidden><span id="laddarText">Laddar …</span><div id="laddbar2" style="width:min(300px,70%);height:8px;border-radius:4px;background:#ffffff1a;overflow:hidden"><i style="display:block;height:100%;width:0;background:linear-gradient(90deg,var(--knapp),var(--guld))"></i></div></div>
+<div id="laddar" hidden><span id="laddarText" data-en="Loading …">Laddar …</span><div id="laddbar2" style="width:min(300px,70%);height:8px;border-radius:4px;background:#ffffff1a;overflow:hidden"><i style="display:block;height:100%;width:0;background:linear-gradient(90deg,var(--knapp),var(--guld))"></i></div></div>
 <div id="toast" class="panel" style="opacity:0"></div>
 <!--SKRIPT--><script type="module" src="./spel.js"></script><!--/SKRIPT-->
 </body>

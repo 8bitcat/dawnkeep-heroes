@@ -7,6 +7,7 @@ import { byggSlagfalt } from './natur.js';
 import { FX, ease, rnd } from '../arena/fx.js';
 import { HJALTAR, MONSTER } from '../arena/drag.js';
 import { SKILLS, BURSTS, MSKILLS } from '../../../js/data.js';
+import { L as Lt, T } from './text.js';
 
 export const HJ = { knight: 'rowan', cleric: 'mira', mage: 'pell', rogue: 'kit', ranger: 'fenna', monk: 'bodo', sunlancer: 'aurelia' };
 // monstrens modeller; saknas en modell används törnlingen i annan färg och storlek
@@ -27,7 +28,8 @@ const DRAG = {
   monk: { flurry: 'slag1', chiheal: 'trollB', focus: 'trollB', quake: 'super' },
   sunlancer: { leap: 'super', sunspear: 'trollA', rally: 'trollB', skyfall: 'super' },
 };
-const ST_NAMN = { poison: 'GIFT', barrier: 'BARRIÄR', ward: 'SKYDD', might: 'STYRKA', haste: 'SNABBHET', taunt: 'HÅNAR', regen: 'LÄKER', stun: 'BEDÖVAD' };
+const ST_NAMN = { poison: ['Poison', 'GIFT'], barrier: ['Barrier', 'BARRIÄR'], ward: ['Ward', 'SKYDD'], might: ['Might', 'STYRKA'], haste: ['Haste', 'SNABBHET'], taunt: ['Provoke', 'HÅNAR'], regen: ['Regen', 'LÄKER'], stun: ['Stunned', 'BEDÖVAD'] };
+const stNamn = (s) => (ST_NAMN[s] ? Lt(ST_NAMN[s]).toUpperCase() : s);
 const EL_F = { fire: '#ff8a30', frost: '#9ae0ff', spark: '#c8b8ff', light: '#ffe070', dark: '#a070ff', phys: '#ffffff' };
 const FPS = 30;
 
@@ -90,7 +92,7 @@ async function nyaMonster(B, intro) {
     f.hem.set(x, 0, z); f.pos.set(x - 5.5, 0, z); f.ga = { fran: f.pos.clone(), till: f.hem.clone(), t: 0, d: 0.8 + i * 0.15 }; figs.set(u, f);
     if (!intro) F.burst(f.hem.clone().setY(0.4), 16, { typ: 'rok', farg: '#c8b890', farg2: '#6a5a40', s: [0.4, 1.0], fart: 1.2, livP: 0.8, a: 0.6 }); }
 }
-export async function nyVag(B) { banner(`Våg ${B.wave + 1}`, `av ${B.waves.length}`, '#ffd060'); await nyaMonster(B, false); oversikt(); await vanta(1.3); }
+export async function nyVag(B) { banner(T('Wave {0}', 'Våg {0}', B.wave + 1), T('of {0}', 'av {0}', B.waves.length), '#ffd060'); await nyaMonster(B, false); oversikt(); await vanta(1.3); }
 
 // ---------- kameran
 function oversikt(direkt = false) { sagLage = 'oversikt'; const st = cam.aspect < 0.9;
@@ -137,30 +139,30 @@ function visaTraff({ e, extra }, aktor) {
   const f = figs.get(e.tgt); if (!f) return;
   f.vis = Math.max(0, f.vis - e.dmg);
   siffra(String(e.dmg), e.crit || e.weak ? 'krit' : 'vanlig', f.punkt('huvud').add(V(rnd() * 0.5 - 0.25, 0, 0)));
-  if (e.weak) text(f, 'SVAG!', '#ffd040'); else if (e.res) text(f, 'MOTSTÅR', '#c8c0d8');
+  if (e.weak) text(f, T('WEAK!', 'SVAG!'), '#ffd040'); else if (e.res) text(f, T('RESISTS', 'MOTSTÅR'), '#c8c0d8');
   if (!f.handling) F.traff(f.punkt('brost'), { farg: '#fff0c0', farg2: aktor?.def?.glod || '#ff7a30', k: 0.6 });
   const ko = extra.some((x) => x.t === 'ko');
-  for (const x of extra) { if (x.t === 'status') text(f, x.st.map((s) => ST_NAMN[s] || s).join(' · '), '#c8a8ff'); if (x.t === 'steal') siffra(`+${x.gold} guld`, 'text', f.punkt('huvud').add(V(0, 0.45, 0)), '#ffd860'); }
+  for (const x of extra) { if (x.t === 'status') text(f, x.st.map(stNamn).join(' · '), '#c8a8ff'); if (x.t === 'steal') siffra(T('+{0} gold', '+{0} guld', x.gold), 'text', f.punkt('huvud').add(V(0, 0.45, 0)), '#ffd860'); }
   if (ko) fall(f); else if (!f.handling) { if (f.u.guard) { F.kupol(() => f.punkt('mark'), { farg: '#9ad8ff', r: 0.8, liv: 0.5 }); f.uttryck('ont', 0.4); } else f.spela('hit'); }
   el.hud?.();
 }
 function fall(f) { if (f.u.side === 'm') { f.dod = true; f.spela(f.har('dod') ? 'dod' : 'hit'); f.dodT = 0; f.uttryck('dod', 99); }
-  else { f.spela('hit'); f.fallMal = 1; f.uttryck('ont', 99); f.ko = true; text(f, 'FÄLLD', '#ff8a7a'); } }
-function resa(f) { f.fallMal = 0; f.ko = false; f.tillf = null; f.idle(); F.pelare(f.punkt('mark'), { farg: '#ffe8a0', r: 0.5, h: 4, liv: 0.9 }); F.ring(f.punkt('mark'), { farg: '#ffe070', r1: 2, liv: 0.6 }); text(f, 'UPPSTÅNDEN', '#ffe08a'); }
+  else { f.spela('hit'); f.fallMal = 1; f.uttryck('ont', 99); f.ko = true; text(f, T('DOWN', 'FÄLLD'), '#ff8a7a'); } }
+function resa(f) { f.fallMal = 0; f.ko = false; f.tillf = null; f.idle(); F.pelare(f.punkt('mark'), { farg: '#ffe8a0', r: 0.5, h: 4, liv: 0.9 }); F.ring(f.punkt('mark'), { farg: '#ffe070', r1: 2, liv: 0.6 }); text(f, T('Revived!', 'UPPSTÅNDEN').toUpperCase(), '#ffe08a'); }
 function visaOvrig(e) {
   const f = figs.get(e.tgt || e.src); if (!f) return;
   switch (e.t) {
     case 'heal': if (e.quiet && e.amt <= 0) break; f.vis = Math.min(f.u.mhp, f.vis + e.amt); siffra(`+${e.amt}`, 'lak', f.punkt('huvud')); if (!e.quiet) { F.pelare(f.punkt('mark'), { farg: '#b8ffa0', r: 0.45, h: 3, liv: 0.8, inre: '#fffbe0' }); F.burst(f.punkt('brost'), 14, { typ: 'stjarna', farg: '#fff', farg2: '#9aff8a', s: [0.1, 0.02], fart: 1.2, upp: 1, livP: 0.8 }); } if (f.u.side === 'h') f.uttryck('glad', 1); break;
     case 'revive': f.vis = f.u.hp; resa(f); break;
     case 'mp': siffra(`+${e.amt} MP`, 'mp', f.punkt('huvud')); F.burst(f.punkt('brost'), 12, { typ: 'stjarna', farg: '#fff', farg2: '#6ab0ff', s: [0.1, 0.02], fart: 1.2, upp: 1, livP: 0.7 }); break;
-    case 'status': text(f, e.st.map((s) => ST_NAMN[s] || s).join(' · '), e.tgt.side === 'h' ? '#9ae8ff' : '#c8a8ff'); F.ring(f.punkt('mark'), { farg: e.tgt.side === 'h' ? '#9ad8ff' : '#c8a8ff', r1: 1.4, liv: 0.5 }); break;
-    case 'guard': F.kupol(() => f.punkt('mark'), { farg: '#9ad8ff', r: 0.9, liv: 1.1 }); text(f, 'FÖRSVAR', '#9ad8ff'); break;
-    case 'charge': text(f, 'SAMLAR KRAFT …', '#ff8a7a'); F.ring(f.punkt('mark'), { farg: '#ff5a4a', r1: 2.4, liv: 0.8 }); break;
+    case 'status': text(f, e.st.map(stNamn).join(' · '), e.tgt.side === 'h' ? '#9ae8ff' : '#c8a8ff'); F.ring(f.punkt('mark'), { farg: e.tgt.side === 'h' ? '#9ad8ff' : '#c8a8ff', r1: 1.4, liv: 0.5 }); break;
+    case 'guard': F.kupol(() => f.punkt('mark'), { farg: '#9ad8ff', r: 0.9, liv: 1.1 }); text(f, T('Guard', 'FÖRSVAR').toUpperCase(), '#9ad8ff'); break;
+    case 'charge': text(f, T('Gathers darkness…', 'SAMLAR KRAFT …').toUpperCase(), '#ff8a7a'); F.ring(f.punkt('mark'), { farg: '#ff5a4a', r1: 2.4, liv: 0.8 }); break;
     case 'dot': f.vis = Math.max(0, f.vis - e.dmg); siffra(String(e.dmg), 'gift', f.punkt('huvud')); F.burst(f.punkt('brost'), 14, { typ: 'rok', farg: '#a8ff60', farg2: '#3a6a1a', s: [0.2, 0.5], fart: 0.8, upp: 0.6, livP: 0.8, a: 0.6 }); if (!f.handling) f.spela('hit'); break;
     case 'ko': fall(f); break;
-    case 'nomp': text(f, 'INTE NOG MP', '#9ab8ff'); break;
-    case 'noitem': text(f, 'SLUT', '#c8c0d8'); break;
-    case 'fizzle': text(f, 'INGEN ATT VÄCKA', '#c8c0d8'); break;
+    case 'nomp': text(f, T('Not enough MP', 'INTE NOG MP').toUpperCase(), '#9ab8ff'); break;
+    case 'noitem': text(f, T('EMPTY', 'SLUT'), '#c8c0d8'); break;
+    case 'fizzle': text(f, T('Nothing happened', 'INGEN ATT VÄCKA').toUpperCase(), '#c8c0d8'); break;
     default: break;
   }
   el.hud?.();
@@ -225,14 +227,14 @@ export async function spelaHjalte(u, act, ev, o = {}) {
   if (fel) { visaOvrig(fel); await vanta(0.6); return; }
   if (act.kind === 'guard' || act.kind === 'item') {
     const d = act.kind === 'guard' ? PSEUDO.guard : PSEUDO.item;
-    egenbild(fig); await spelaUpp(fig, mal, d, ev, { klipp: 'trollB', banderoll: [act.kind === 'guard' ? 'Försvar' : { pot: 'Läkedryck', eth: 'Eter', fea: 'Gryningsfjäder' }[act.id], H.namn, H.glod] }); oversikt(); return; }
+    egenbild(fig); await spelaUpp(fig, mal, d, ev, { klipp: 'trollB', banderoll: [act.kind === 'guard' ? T('Guard', 'Försvar') : { pot: T('Potion', 'Läkedryck'), eth: T('Ether', 'Eter'), fea: T('Dawn Feather', 'Gryningsfjäder') }[act.id], H.namn, H.glod] }); oversikt(); return; }
   let dn, k = 1, niva = 0, namnText;
-  if (act.kind === 'burst') { dn = u.cls === 'cleric' ? 'trollA' : 'super'; niva = o.niva || 1; k = 1 + (niva - 1) * 0.3; namnText = BURSTS[u.cls].n[1]; }
+  if (act.kind === 'burst') { dn = u.cls === 'cleric' ? 'trollA' : 'super'; niva = o.niva || 1; k = 1 + (niva - 1) * 0.3; namnText = Lt(BURSTS[u.cls].n); }
   else if (act.id === 'attack') { fig.kombo = !fig.kombo; dn = fig.kombo ? 'slag1' : 'slag2'; namnText = H.drag[dn].namn; }
-  else { dn = DRAG[u.cls]?.[act.id] || 'trollA'; namnText = SKILLS[act.id].n[1]; if (dn === 'super') niva = 1; }
+  else { dn = DRAG[u.cls]?.[act.id] || 'trollA'; namnText = Lt(SKILLS[act.id].n); if (dn === 'super') niva = 1; }
   const d = H.drag[dn]; const sk = act.kind === 'burst' ? BURSTS[u.cls] : SKILLS[act.id];
   if (dn === 'super' || act.kind === 'burst') { egenbild(fig, 4); later.push({ t: tid + 0.3, fn: () => narbild(fig.pos, mal.pos, 3, 0.6) }); } else narbild(fig.pos, mal.pos, 3.2);
-  await spelaUpp(fig, mal, d, ev, { k, niva, klipp: dn, random: sk.tgt === 'random', banderoll: [namnText, act.kind === 'burst' ? `DAWNBURST · nivå ${niva}` : H.namn, H.glod] });
+  await spelaUpp(fig, mal, d, ev, { k, niva, klipp: dn, random: sk.tgt === 'random', banderoll: [namnText, act.kind === 'burst' ? T('DAWNBURST · level {0}', 'DAWNBURST · nivå {0}', niva) : H.namn, H.glod] });
   oversikt();
 }
 const PSEUDO = {
@@ -247,7 +249,7 @@ export async function spelaMonster(u, ev) {
   const traffMal = ev.find((e) => e.t === 'hit')?.tgt; const mal = figs.get(traffMal) || [...figs.values()].find((x) => x.u.side === 'h' && !x.ko) || fig;
   const d = monsterDrag(fig, sk, id);
   if (d.narstrid || sk.tgt === 'hero') narbild(fig.pos, mal.pos, 3.2); else { sagLage = 'oversikt'; oversikt(); }
-  await spelaUpp(fig, mal, d, ev, { klipp: 'attack', banderoll: [sk.n[1], u.name[1], u.boss ? '#ff6a5a' : '#c8ff90'] });
+  await spelaUpp(fig, mal, d, ev, { klipp: 'attack', banderoll: [Lt(sk.n), Lt(u.name), u.boss ? '#ff6a5a' : '#c8ff90'] });
   if (u.charge) { F.aura(() => fig.pos, { farg: '#a050ff', niva: () => 2, liv: 1.2 }); }
   oversikt();
 }
@@ -279,7 +281,7 @@ export function laddaSlut() { const L = laddning; if (!L) return 1; laddning = n
 export const laddNiva = () => (laddning ? { niva: laddning.niva, andel: Math.min(laddning.t / 1.9, 1) } : null);
 function stegLadd(dt) { const L = laddning; if (!L) return; L.t += dt; const n = L.t < 1.1 ? 1 : L.t < 1.9 ? 2 : 3, fig = L.fig;
   if (n > L.niva) { L.niva = n; if (n >= 3) fig.basU = 'skrik'; F.ring(fig.punkt('mark'), { farg: L.g, r1: 2.2 + n * 0.5, liv: 0.5 }); F.burst(fig.punkt('brost'), 20 + n * 10, { typ: 'stjarna', farg: '#fff', farg2: L.g, s: [0.14, 0.02], fart: 3, livP: 0.6 });
-    F.skaka(0.03 * n); F.lampa(fig.punkt('brost'), L.g, 20 + n * 10, 0.4); siffra(`NIVÅ ${n}`, 'niva', fig.punkt('huvud').add(V(0, 0.3, 0)), n >= 3 ? '#fff4c0' : L.g); }
+    F.skaka(0.03 * n); F.lampa(fig.punkt('brost'), L.g, 20 + n * 10, 0.4); siffra(T('LEVEL {0}', 'NIVÅ {0}', n), 'niva', fig.punkt('huvud').add(V(0, 0.3, 0)), n >= 3 ? '#fff4c0' : L.g); }
   F.skaka(L.niva >= 3 ? 0.012 : 0); el.vinj.style.opacity = Math.min(L.t / 2, 1) * 0.7; el.vinj.style.setProperty('--f', L.g); }
 
 // seger: hjältarna jublar
