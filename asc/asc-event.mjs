@@ -45,6 +45,16 @@ export const EVENTS = {
       en: ['The Frost Lantern Festival', 'A new snowy world and lanterns in the guild', 'Frostfell opens beyond the northern pass. Finish festival notes, open the daily gift and win the Lantern banner.'],
     },
   },
+  // 2.0: hela spelet i 3D (rapporten 2p8). Tiderna sätts när 2.0 skickas in (Carl säger ja efter TestFlight): publish ≤ 14 dagar före start,
+  // start när 2.0 är ute, högst 31 dagar. Skapa bara den här: node asc/asc-event.mjs skapa dawnkeep3d. Bilderna: kort.jpg och sida.jpg i app/store/event/dawnkeep3d/.
+  dawnkeep3d: {
+    ref: 'Dawnkeep i 3D', lank: null, badge: 'MAJOR_UPDATE', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
+    publish: null, start: null, slut: null,
+    text: {
+      sv: ['Gryningsborgen i 3D', 'Hela spelet i 3D, med en ny hjälte', 'Borgen, kartan och striderna i 3D. Möt Brann, träna i arenan och ta dig an mardrömsuppdragen.'],
+      en: ['Dawnkeep in 3D', 'The whole game rebuilt in 3D, with a new hero', 'The keep, the map and every battle in 3D. Meet Brann, train in the arena and take on Nightmare quests.'],
+    },
+  },
 };
 for (const [id, E] of Object.entries(EVENTS)) for (const [l, [a, b, c]] of Object.entries(E.text)) {
   if ([...a].length > 30 || [...b].length > 50 || [...c].length > 120) throw new Error(`${id} ${l}: för lång text (${[...a].length}/${[...b].length}/${[...c].length})`);
@@ -84,6 +94,7 @@ if (cmd === 'skapa') {
   const har = await finns();
   if (a1 && !EVENTS[a1]) throw new Error(`okänd händelse: ${a1}`);
   for (const [id, E] of Object.entries(EVENTS).filter(([id]) => !a1 || id === a1)) {
+    if (!E.start) { console.log(`${id}: inga tider än – hoppar över`); continue; }
     let ev = har.find((x) => x.attributes.referenceName === E.ref);
     const attrs = { referenceName: E.ref, ...(E.lank ? { deepLink: E.lank } : {}), badge: E.badge, primaryLocale: 'en-US', priority: E.priority, purpose: E.purpose, purchaseRequirement: 'NO_COST_ASSOCIATED',
       territorySchedules: [{ territories: terr, publishStart: E.publish, eventStart: E.start, eventEnd: E.slut }] };

@@ -1,10 +1,12 @@
-# Överlämning – Dawnkeep Heroes (heroes-tycoon), 19 dec 2026 natt (avslutande)
+# Överlämning – Dawnkeep Heroes (heroes-tycoon), 19 dec 2026 eftermiddag
 
 ## Läget nu
 - **App Store: 1.0 (bygge 2) är ute, med självuppdatering 1.0.1** (e3976a0) och alla fem köpen. Nästa självuppdatering av den gamla grafiken: `node tools/slapp.mjs 1.0.2 "…"`.
-- **TestFlight: 2.0 = hela spelet i 3D-animestil** (Carl 19 dec: «gör klart spelet … öka detaljerna i alla byggnader och all miljö … släpp till TestFlight»). **Bygge 2.0 (3) är VALID och IN_BETA_TESTING, Carl INSTALLED** (uppladdat 19 dec kl. 02:20, logg `bygg-2.0.log`). Inte inskickat till App Review – Carl spelar först.
+- **TestFlight: 2.0 = hela spelet i 3D-animestil.** **Bygge 2.0 (4)** (19 dec eftermiddag, logg `bygg-2.0.log`) har alla 43 förslagen ur 2.0-rapporten (Carl valde alla i tornet): se BESLUT.md 2026-12-19 och commits 6284eab … 7b9deed. Bygge 2.0 (3) var det första 3D-bygget. Inte inskickat till App Review – Carl spelar först.
+- **Rapporten 2.0:** https://kingensdator.taildec823.ts.net/rapport/heroes-tycoon/ – 41/43 bockade. Kvar: **2p7** (produktsidan i 3D: bilderna görs med `node tools/stilprov/spel/storebilder3d.mjs` → `app/store/skarmbilder-3d/`, laddas upp när 2.0 skickas in) och **2p8** (In-App Event «Dawnkeep i 3D» i `asc/asc-event.mjs`, skickas när 2.0 skickas in).
+- **Nytt i 3D-spelet (alla i `tools/stilprov/spel/`):** dagens gåva/uppgifter/jakter (raden ovanför Nästa uppdrag), fliken Vänner (1.0:s server, `js/vanner.js`), träningsarenan (Övningsgården), repliker när man trycker på en hjälte, Brann (klassen Bastion i `brann.js`, belöning efter sista spelbara bossen), mardröm (☠-knappen i uppdragsrutan när området har tre stjärnor överallt), vintern 19 dec–2 jan (`VINTER` i spel.js: snö, Frostvarg, vinterjakt). Texterna på 15 språk: `sprak/omgang1.json`, `omgang2.json`, `lagg-in.mjs`. Snabbprov med egna steg: `EXTRA=<skript> node tools/prov3d.mjs <ut> sv lang [--app]`.
 - Kolla läget: `node asc/asc-app.mjs inskick`. Pusha med `bash tools/push.sh origin master` (vanlig `git push` ger 403).
-- **Inget arbete pågår.** Inga agenter, vakter, loopar eller köjobb körs, grafikkortet används inte och inget väntar på Apple (2.0 ska inte skickas in förrän Carl sagt ja).
+- **Inget arbete pågår** när bygge 2.0 (4) är VALID och Carls TestFlight-inbjudan är kollad. 2.0 ska inte skickas in förrän Carl sagt ja.
 
 ## 2.0 i TestFlight – 3D-spelet (19 dec)
 - **Källa:** `tools/stilprov/spel/` (spel.js, strid3d.js, motor.js, borg.js, natur.js, miljo.js, guide.js, lagring.js). Reglerna kommer direkt ur `js/data.js`, `js/combat.js`, `js/state.js` och köpen ur `js/shop.js`.
