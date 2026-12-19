@@ -20,6 +20,7 @@ export const MON = {
   goblin: { fil: 'h_tornling', ans: 'tornling' },
   wolf: { fil: 'h_wolf', ans: 'wolf', ers: { ton: '#b4b0c8', skala: 1.0 } },
   boar: { fil: 'h_boar', ans: 'boar', ers: { ton: '#d09070', skala: 1.75 } },
+  frostwolf: { fil: 'h_wolf', ans: 'wolf', ton: '#cfe6ff', ers: { ton: '#cfe6ff', skala: 1.1 } },
 };
 export const monInfo = (mid) => MON[mid] || (finnsModell('h_' + mid) ? { fil: 'h_' + mid, ans: mid } : { fil: 'h_tornling', ans: 'tornling', ers: { ton: '#c0a0ff', skala: 1 } });
 // vilket drag i arenan som visar en förmåga
@@ -69,7 +70,7 @@ export async function laddaFor(B, pa) {
     .catch(() => { prog[f] = 1; return null; })));
 }
 async function monsterGltf(mid) { const m = monInfo(mid);
-  if (finnsModell(m.fil)) { try { return { g: await laddaModell(m.fil), ans: m.ans, ton: null, skala: mid === 'boar' ? 1.35 : 1.15 }; } catch { /* reserv */ } }
+  if (finnsModell(m.fil)) { try { return { g: await laddaModell(m.fil), ans: m.ans, ton: m.ton || null, skala: mid === 'boar' ? 1.35 : 1.15 }; } catch { /* reserv */ } }
   return { g: await laddaModell('h_tornling'), ans: 'tornling', ton: m.ers?.ton || null, skala: 1.15 * (m.ers?.skala || 1) }; }
 
 // ---------- platser

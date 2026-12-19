@@ -22,7 +22,7 @@ import { WEB, APP_STORE_ID, STATS_APP } from '../../../js/config.js';
 import { startNotify, tellServer } from '../../../js/notify.js';
 import { HJ, monInfo } from './strid3d.js';
 import { HJALTAR } from '../arena/drag.js';
-import { SKILLS, BURSTS, CLASSES, MONSTERS, REGIONS, BUILDINGS, B_ORDER, ELEM, TIERS, itemInfo, GIFTS, DAILY, DAILY_GOLD, DAILY_BONUS, CLIENTS } from '../../../js/data.js';
+import { SKILLS, BURSTS, CLASSES, MONSTERS, REGIONS, BUILDINGS, B_ORDER, ELEM, TIERS, itemInfo, goldT, BOUNTY_POOL, GIFTS, DAILY, DAILY_GOLD, DAILY_BONUS, CLIENTS } from '../../../js/data.js';
 import * as CB from '../../../js/combat.js';
 import {
   S, persist, ensureStart, heroById, stats, power, skillsOf, xpNeed, potions, ethers, winRewards, loseRewards, bumpDaily, bumpStreak,
@@ -66,7 +66,7 @@ function steg(dt) {
 }
 
 // ---------- borgen
-function byggBorgVarld() { BORG.W = nyVarld({ skugga: 14 }); BORG.ank = byggBorg(BORG.W); for (const k of B_ORDER) nivaFlaggor(k); }
+function byggBorgVarld() { BORG.W = nyVarld({ skugga: 14 }); BORG.ank = byggBorg(BORG.W); for (const k of B_ORDER) nivaFlaggor(k); if (vinterAktiv()) lagSno(BORG.W, [-14, 14, -12, 12], 14, 800, 0.17); }
 // bygg ut syns på byggnaden (rapporten 2a2): en vimpel per nivå framför byggnaden, och när man bygger ut en byggnadsställning
 // som damm virvlar kring och som sedan försvinner
 const BFARG = { treasury: '#f0c45a', forge: '#e8602a', chapel: '#7ab0ff', yard: '#6ac85a' };
@@ -128,7 +128,7 @@ function pratSteg(dt) { if (!PRAT.f) return; PRAT.t -= dt; const p = $('#prat');
   const [x, y] = skarm(PRAT.f.pos.clone().setY(2.1), $('#scen')); p.style.transform = `translate(${Math.max(90, Math.min(innerWidth - 90, x)) - p.offsetWidth / 2}px,${y - p.offsetHeight}px)`; }
 function borgKamera(direkt) { const st = innerWidth / innerHeight < 0.9; if (st) BORG.kam.satt(V(0, 15.5, 21.5), V(0, 0.2, -1.6), 56, 2, direkt); else BORG.kam.satt(V(0, 7.4, 11.0), V(0, 1.0, -1.9), 44, 2, direkt); }
 let borgT = 0;
-function stegBorg(dt) { borgT += dt; for (const f of BORG.figs) f.update(dt);
+function stegBorg(dt) { borgT += dt; for (const f of BORG.figs) f.update(dt); snoSteg(BORG.W, dt);
   BORG.anim = BORG.anim.filter((a) => !a.steg(dt)); for (const g of Object.values(BORG.flaggor)) for (const f of g.children) if (f.userData.vaj != null) f.rotation.y = Math.sin(borgT * 2.4 + f.userData.vaj) * 0.18;
   if (vy === 'titel') { const a = borgT * 0.08; BORG.kam.satt(V(Math.sin(a) * 13, 6.5, Math.cos(a) * 13), V(0, 1.2, -1.5), 46, 1); }
   BORG.kam.steg(dt, borgT);
@@ -146,7 +146,7 @@ function borgEtiketter() { const box = $('#borgEtiketter'), scen = $('#scen'), l
 
 // ---------- kartan
 function byggKartVarld(r = KARTA.r) { if (KARTA.byggd === r && KARTA.W) return; for (const f of KARTA.figs) f.ta_bort(); KARTA.figs = []; slappVarld(KARTA.W);
-  KARTA.W = nyVarld({ skugga: 10 }); KARTA.data = byggKarta(KARTA.W, omrNyckel(r)); KARTA.byggd = r; KARTA.r = r; }
+  KARTA.W = nyVarld({ skugga: 10 }); KARTA.data = byggKarta(KARTA.W, omrNyckel(r)); KARTA.byggd = r; KARTA.r = r; if (vinterAktiv()) lagSno(KARTA.W, [-12, 12, -8, 10]); }
 // senaste området som är öppet och spelbart (dit nästa uppdrag leder)
 const aktuelltOmrade = () => { const n = nextStory(); if (n && n.r < SPELBARA) return n.r; let r = 0; while (r + 1 < SPELBARA && regionOpen(r + 1)) r++; return r; };
 async function synkaKarta() {
@@ -168,7 +168,7 @@ async function synkaKarta() {
 function kartKamera(direkt) { const st = innerWidth / innerHeight < 0.9;
   if (st) KARTA.kam.satt(V(KARTA.pan * 0.85, 10.5, 9.6), V(KARTA.pan, 0, 0.7), 50, 3, direkt); else KARTA.kam.satt(V(0, 8.2, 8.0), V(0, 0, 0.6), 36, 3, direkt); }
 let kartT = 0;
-function stegKarta(dt) { kartT += dt; for (const f of KARTA.figs) { if (f.gang) { const G = f.gang; G.t += dt; const a = Math.min(1, Math.max(0, G.t / G.d)); f.pos.lerpVectors(G.fran, G.till, a); f.pos.y = 0.22 + Math.abs(Math.sin(a * Math.PI * 7)) * 0.08 * (a < 1 ? 1 : 0); if (a >= 1) { f.gang = null; f.rot = 0.5; } } f.update(dt); } if (KARTA.W.kvarn) KARTA.W.kvarn.rotation.z += dt * 0.6;
+function stegKarta(dt) { kartT += dt; snoSteg(KARTA.W, dt); for (const f of KARTA.figs) { if (f.gang) { const G = f.gang; G.t += dt; const a = Math.min(1, Math.max(0, G.t / G.d)); f.pos.lerpVectors(G.fran, G.till, a); f.pos.y = 0.22 + Math.abs(Math.sin(a * Math.PI * 7)) * 0.08 * (a < 1 ? 1 : 0); if (a >= 1) { f.gang = null; f.rot = 0.5; } } f.update(dt); } if (KARTA.W.kvarn) KARTA.W.kvarn.rotation.z += dt * 0.6;
   KARTA.data.ringar.forEach((r, i) => { r.scale.setScalar(i === Math.min(questsDone(KARTA.r), 5) ? 1 + Math.sin(kartT * 4) * 0.08 : 1); });
   { const g = KARTA.figs.find((f) => f.gang); if (g) KARTA.pan = Math.max(-4.5, Math.min(4.5, g.pos.x)); }   // kameran följer gruppen när den går (2a7)
   kartKamera(false); KARTA.kam.steg(dt, kartT); kartEtiketter(); }
@@ -176,7 +176,7 @@ function kartEtiketter() { const box = $('#kartEtiketter'), scen = $('#scen'), N
   N.forEach((p, i) => { let e = box.querySelector(`[data-i="${i}"]`);
     if (!e) { e = document.createElement('button'); e.className = 'etikett nod'; e.dataset.i = i; e.onclick = () => { if (questOpen(KARTA.r, i)) { KARTA.pan = Math.max(-4, Math.min(4, KARTA.data.noder[i].x)); forberedModal(KARTA.r, i); } else toast(T('Win the quest before first.', 'Klara uppdraget innan först.')); }; box.append(e); }
     const R = KARTA.r, q = REGIONS[R].quests[i], st = starsOf(R, i), open = questOpen(R, i), nasta = open && st === 0;
-    const html = `${q.boss ? '☠' : i + 1}<span class="stj">${st ? '★'.repeat(st) + '☆'.repeat(3 - st) : open ? '' : '🔒'}</span>`;
+    const html = `${q.boss ? '☠' : i + 1}${mardVunnen(R, i) ? '<span class="mardm">☠</span>' : ''}<span class="stj">${st ? '★'.repeat(st) + '☆'.repeat(3 - st) : open ? '' : '🔒'}</span>`;
     if (e.dataset.h !== html) { e.innerHTML = html; e.dataset.h = html; }
     e.classList.toggle('boss', !!q.boss); e.classList.toggle('last', !open); e.classList.toggle('nasta', nasta);
     const [x, y] = skarm(p.clone().add(V(0, 0.1, 0)), scen); e.style.left = x.toFixed(0) + 'px'; e.style.top = y.toFixed(0) + 'px'; e.style.transform = ''; });
@@ -268,11 +268,27 @@ function guldFlyg(fran, fore) {
 function uppdateraVarden() { $$('.vGuld').forEach((e) => { e.textContent = fmt(S.gold); }); $$('.vFjader').forEach((e) => { e.textContent = S.feathers | 0; }); $('#vStj').textContent = totalStars(); ritaDagrad(); nyheter(); }
 
 // ---------- dagens gåva, dagens uppgifter och jakterna (rapporten 2s2 och 2s3): samma regler och texter som 1.0
-const qNamn = (q) => (q.kind === 'bounty' ? T('Bounty: {0}', 'Jakt: {0}', L(MONSTERS[q.main].n)) : L(q.n));
-function ritaDagrad() { const g = $('#bGava'); if (!g) return; const dl = dailyLeft(), jl = bounties().filter((b) => !b.done).length;
+const qNamn = (q) => (q.kind === 'vinter' ? '❄ ' + T('Winter hunt: {0}', 'Vinterjakt: {0}', L(MONSTERS.frostwolf.n)) : q.kind === 'bounty' ? T('Bounty: {0}', 'Jakt: {0}', L(MONSTERS[q.main].n)) : q.kind === 'mardrom' ? T('Nightmare: {0}', 'Mardröm: {0}', L(q.n)) : L(q.n));
+// mardrömsläget (rapporten 2s8): samma uppdrag på nivå +10 med dubbelt guld, när området har tre stjärnor överallt
+// vinterhändelsen (rapporten 2s9): snö på borgen och kartan i två veckor, Frostvargen och en vinterjakt om dagen
+const VINTER = ['2026-12-19', '2027-01-02'], vinterAktiv = () => { const d = today(); return d >= VINTER[0] && d <= VINTER[1]; };
+function vinterJakt() { if (!vinterAktiv() || !S.firstWin) return null; const r = aktuelltOmrade();
+  const pool = BOUNTY_POOL[r], bas = MONSTERS[pool[2]], lvl = REGIONS[r].quests[Math.min(REGIONS[r].quests.length - 1, Math.max(0, questsDone(r) - 1))].lvl;
+  MONSTERS.frostwolf = { ...bas, n: ['Frost Wolf', 'Frostvarg'], art: 'wolf', hp: Math.round(bas.hp * 1.8), atk: Math.round(bas.atk * 1.15), gold: bas.gold * 2, xp: Math.round(bas.xp * 1.5), weak: ['fire'], res: ['frost'], boss: false };
+  return { kind: 'vinter', r, lvl, main: 'frostwolf', client: 0, waves: [[pool[0], pool[1]], [pool[0], 'frostwolf', pool[1]]], par: 14, gold: Math.round(goldT(lvl) * 1.6), done: S.vinter === today(), n: ['Winter hunt', 'Vinterjakt'] }; }
+const SNO = new Map();
+function lagSno(W, [x0, x1, z0, z1], h = 12, n = 700, size = 0.09) { const g = new THREE.BufferGeometry(), p = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { p[i * 3] = x0 + Math.random() * (x1 - x0); p[i * 3 + 1] = Math.random() * h; p[i * 3 + 2] = z0 + Math.random() * (z1 - z0); }
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size, transparent: true, opacity: 0.9, depthWrite: false }));
+  W.scene.add(m); SNO.set(W, { m, h, t: 0 }); }
+function snoSteg(W, dt) { const o = SNO.get(W); if (!o) return; o.t += dt; const a = o.m.geometry.attributes.position, p = a.array;
+  for (let i = 0; i < p.length; i += 3) { p[i + 1] -= dt * (0.7 + (i % 7) * 0.08); p[i] += Math.sin(o.t * 0.8 + i) * dt * 0.15; if (p[i + 1] < 0) p[i + 1] = o.h; } a.needsUpdate = true; }
+const MARD_NIVA = 10, mardOppen = (r) => REGIONS[r].quests.every((_, j) => starsOf(r, j) >= 3), mardVunnen = (r, i) => !!S.mard?.[r]?.[i];
+const mardUppdrag = (r, i) => { const q = storyQuest(r, i); return { ...q, kind: 'mardrom', lvl: q.lvl + MARD_NIVA, scale: 2.2 }; };
+function ritaDagrad() { const g = $('#bGava'); if (!g) return; const dl = dailyLeft(), vj = vinterJakt(), jl = bounties().filter((b) => !b.done).length + (vj && !vj.done ? 1 : 0);
   g.classList.toggle('lyser', giftReady()); g.querySelector('.prick').hidden = !giftReady();
   $('#bUppg .rakn').textContent = dl ? dl : '✓'; $('#bUppg').classList.toggle('klar', !dl);
-  $('#bJakt .rakn').textContent = jl; $('#bJakt').hidden = !bounties().length; }
+  $('#bJakt .rakn').textContent = jl; $('#bJakt').hidden = !bounties().length && !vj; $('#bJakt').classList.toggle('vinter', !!vj); }
 // en rad när en uppgift blir klar (state.js lägger dem i pending)
 function nyheter() { while (pending.length) { const n = pending.shift();
   if (n.t === 'daily') { toast(T('Daily task done: {0} (+{1} gold)', 'Dagens uppgift klar: {0} (+{1} guld)', L(DAILY[n.k].t), n.gold)); st8('daglig'); }
@@ -293,10 +309,12 @@ function uppgiftModal() { const list = dailyList(), d = S.daily;
     <p class="mitt" style="font-size:13.5px;${d.bonus ? 'color:#8ee08a;font-weight:800' : 'color:var(--dim)'}">${d.bonus ? T('All three done today. See you tomorrow!', 'Alla tre klara i dag. Vi ses i morgon!') : T('New tasks at midnight.', 'Nya uppgifter vid midnatt.')}</p>`,
     (r) => { r.querySelector('#bOk').onclick = stangModal; }, `<div class="knapprad"><button class="btn" id="bOk">OK</button></div>`);
   st8('ruta_daily'); }
-function jaktModal() { const list = bounties();
+function jaktModal() { const list = bounties(), vj = vinterJakt();
+  const vrad = vj ? `<div class="rad vinterrad${vj.done ? ' klar' : ''}">${mportratt('wolf')}<div class="f"><b>❄ ${T('Winter hunt: {0}', 'Vinterjakt: {0}', L(MONSTERS.frostwolf.n))}</b><small>${T('One a day until {0}. Extra reward: a Dawn Feather.', 'En om dagen till {0}. Extra belöning: en gryningsfjäder.', new Date(VINTER[1] + 'T12:00').toLocaleDateString(LANG, { month: 'long', day: 'numeric' }))}</small></div>${vj.done ? '<b style="color:#8ee08a;font-size:20px">✓</b>' : `<button class="btn liten" id="bVinter">● ${fmt(vj.gold)}</button>`}</div>` : '';
   const rader = list.length ? list.map((b, i) => `<div class="rad${b.done ? ' klar' : ''}">${mportratt(b.main)}<div class="f"><b>${qNamn(b)}</b><small>${T('For {0} · {1}', 'Åt {0} · {1}', L(CLIENTS[b.client]), T('Level {0}', 'Nivå {0}', b.lvl))}</small></div>${b.done ? '<b style="color:#8ee08a;font-size:20px">✓</b>' : `<button class="btn liten" data-j="${i}">● ${fmt(b.gold)}</button>`}</div>`).join('')
     : `<p class="mitt dim">${T('Win your first quest and the townsfolk will pin bounties here every day.', 'Vinn ditt första uppdrag så sätter stadsborna upp jakter här varje dag.')}</p>`;
-  modal(`<h2 class="mitt" style="color:var(--guld)">🎯 ${T("Today's bounties", 'Dagens jakter')}</h2>${rader}`, (r) => {
+  modal(`<h2 class="mitt" style="color:var(--guld)">🎯 ${T("Today's bounties", 'Dagens jakter')}</h2>${vrad}${rader}`, (r) => {
+    const bv = r.querySelector('#bVinter'); if (bv) bv.onclick = () => { st8('vinterjakt_vald'); forberedModal(vj.r, null, vj); };
     r.querySelectorAll('[data-j]').forEach((b) => { b.onclick = () => { const q = { ...list[+b.dataset.j], scale: 1 }; st8('jakt_vald'); forberedModal(q.r, null, q); }; }); });
   st8('ruta_jakt'); }
 // ---------- vänner med borgkod (rapporten 2s4): samma server och texter som 1.0 (js/vanner.js)
@@ -369,18 +387,19 @@ function byggnadModal(k) {
 }
 
 function forberedModal(r, i, jakt) {
-  const q = jakt || REGIONS[r].quests[i], st = jakt ? 0 : starsOf(r, i);
+  const q = jakt || REGIONS[r].quests[i], st = jakt ? 0 : starsOf(r, i), mard = !jakt && mardOppen(r);
   const vagor = q.waves.map((w, k) => { const c = {}; w.forEach((m) => { c[m] = (c[m] || 0) + 1; });
     return `<div class="rad">${Object.keys(c).map((m) => mportratt(m)).join('')}<div class="f"><b>${T('Wave {0}', 'Våg {0}', k + 1)}: ${Object.entries(c).map(([m, n]) => `${L(MONSTERS[m].n)}${n > 1 ? ` ×${n}` : ''}`).join(', ')}</b><small>${Object.keys(c).map((m) => (MONSTERS[m].weak || []).map((e) => `<span class="tagg svag">${T('WEAK', 'SVAG')}: ${elNamn(e)}</span>`).join('')).join('')}</small></div></div>`; }).join('');
   const grp = () => S.heroes.map((h) => `<button data-h="${h.id}" aria-pressed="${S.party.includes(h.id)}"><img src="${portratt(h.cls)}" alt="">${h.name} · ${h.lvl}</button>`).join('');
   modal(`<h2>${qNamn(q)}</h2><p class="dim" style="margin:4px 0 6px">${q.boss ? T('BOSS', 'Boss') + ' · ' : ''}${T('Recommended level {0}', 'Rekommenderad nivå {0}', q.lvl)}${jakt ? ` · ● ${fmt(q.gold)}` : ` · ${st ? '★'.repeat(st) + '☆'.repeat(3 - st) : T('Not won yet', 'Inte klarat')}`}</p>
-    ${vagor}<h3 style="margin-top:12px;font-size:15px">${T('Your party', 'Gruppen')} <span class="dim" style="font:600 12px var(--txt)">(${T('tap to swap, three at most', 'tryck för att byta, högst tre')})</span></h3><div class="valj" id="grp">${grp()}</div>
+    ${vagor}${mard ? `<div class="rad"><span class="mport" style="border-color:#a04060">☠</span><div class="f"><b>${T('Nightmare: level +{0} and double gold.', 'Mardröm: nivå +{0} och dubbelt guld.', MARD_NIVA)}</b><small>${mardVunnen(r, i) ? '✓ ' + T('Won', 'Vunnen') : T('Unlocked: three stars on every quest in the area.', 'Upplåst: tre stjärnor på alla uppdrag i området.')}</small></div></div>` : ''}<h3 style="margin-top:12px;font-size:15px">${T('Your party', 'Gruppen')} <span class="dim" style="font:600 12px var(--txt)">(${T('tap to swap, three at most', 'tryck för att byta, högst tre')})</span></h3><div class="valj" id="grp">${grp()}</div>
     <p class="dim" style="font-size:12.5px;margin:4px 0">${T('With you: {0} potions · {1} ethers · {2} Dawn Feathers. Three stars: win, nobody falls, {3} turns at most.', 'Med dig: {0} läkedrycker · {1} etrar · {2} gryningsfjädrar. Tre stjärnor: vinn, ingen faller, högst {3} turer.', potions(), ethers(), S.feathers | 0, q.par)}</p>`, (rr) => {
     rr.querySelector('#grp').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const id = +b.dataset.h;
       if (S.party.includes(id)) { if (S.party.length > 1) S.party = S.party.filter((x) => x !== id); } else if (S.party.length < 3) S.party.push(id); else toast(T('The party is full. Take someone out first.', 'Gruppen är full. Ta först ur någon.'));
       persist(); rr.querySelector('#grp').innerHTML = grp(); };
     rr.querySelector('#bStrid').onclick = () => { stangModal(); startaStrid(jakt || storyQuest(r, i)); };
-  }, `<div class="knapprad"><button class="btn" id="bStrid">${T('Fight!', 'Till strid!')}</button></div>`);
+    const bm = rr.querySelector('#bMard'); if (bm) bm.onclick = () => { stangModal(); st8('mardrom_start'); startaStrid(mardUppdrag(r, i)); };
+  }, `<div class="knapprad">${mard ? `<button class="btn sek" id="bMard">☠ ${T('Nightmare', 'Mardröm')}</button>` : ''}<button class="btn" id="bStrid">${T('Fight!', 'Till strid!')}</button></div>`);
 }
 
 // ---------- hjältar
@@ -604,7 +623,7 @@ async function avsluta() {
   S.feathers = Math.max(0, (S.feathers | 0) - B.usedFea); B.usedFea = 0; B.items.fea = S.feathers; persist();
   if (B.over === 'win') {
     play('victory'); S3.banner(T('Victory!', 'Seger!'), qNamn(BT.q), '#ffd060'); await S3.seger(B);
-    const forsta = !S.firstWin, stars = CB.starsFor(B), r = winRewards({ q: BT.q, kills: B.kills, stars, turns: B.turns, stolen: B.stolen, party }); brannBelöning(r); bumpStreak(); rapporteraDag(); markDay();
+    const forsta = !S.firstWin, stars = CB.starsFor(B), r = winRewards({ q: BT.q, kills: B.kills, stars, turns: B.turns, stolen: B.stolen, party }); brannBelöning(r); if (BT.q.kind === 'vinter') { S.vinter = today(); S.gold += BT.q.gold; r.gold += BT.q.gold; S.feathers = (S.feathers | 0) + 1; persist(); st8('vinterjakt_vunnen'); toast(T('+{0} Dawn Feather', '+{0} gryningsfjäder', 1)); } if (BT.q.kind === 'mardrom') { S.mard = S.mard || {}; (S.mard[BT.q.r] = S.mard[BT.q.r] || [])[BT.q.i] = 1; S.gold += r.gold; r.gold *= 2; persist(); st8('mardrom_vunnen'); } bumpStreak(); rapporteraDag(); markDay();
     await S3.nivaUpp(r.ups.map((x) => ({ u: B.heroes.find((h) => h.id === x.id), niva: x.to })).filter((x) => x.u));
     if (forsta) st8('forsta_vinst'); st8('strid_vunnen'); st8(BT.q.kind === 'bounty' ? 'jakt_vunnen' : `uppdrag_${(BT.q.r | 0) + 1}_${(BT.q.i | 0) + 1}`); if (BT.q.boss && r.first) st8('boss_' + ((BT.q.r | 0) + 1)); if (stars === 3) st8('tre_stjarnor'); if (r.newHero) st8('ny_hjalte');
     BT.efter = { stars, r, q: BT.q }; segerModal(stars, r, B);
@@ -617,7 +636,7 @@ function segerModal(stars, r, B) {
   const ups = r.ups.map((x) => { const h = heroById(x.id), nya = CLASSES[h.cls].skills.filter(([l]) => l > x.from && l <= x.to).map(([, id]) => L(SKILLS[id].n)); return `<div class="rad"><img class="portr" src="${portratt(h.cls)}" alt=""><div class="f"><b>${T('{0} reaches level {1}!', '{0} når nivå {1}!', h.name, x.to)}</b><small>${nya.length ? T('New skill: {0}', 'Ny förmåga: {0}', nya.join(', ')) : T('Stronger in every stat', 'Starkare i alla värden')}</small></div></div>`; }).join('');
   const kriterier = [[T('Win the battle', 'Vinn striden'), true], [T('Nobody fell', 'Ingen hjälte föll'), !B.anyKO], [T('{0} turns at most ({1})', 'Högst {0} turer ({1})', q.par, B.turns), B.turns <= q.par]];
   const guldFore = S.gold - r.gold;
-  modal(`<span class="pill segerguld"><i class="ikon guld">●</i><span class="vGuld">${fmt(guldFore)}</span></span><h2 class="mitt" style="color:var(--guld);font-size:30px">${T('Victory!', 'Seger!')}</h2><p class="dim mitt" style="margin:2px 0">${L(q.n)}</p>
+  modal(`<span class="pill segerguld"><i class="ikon guld">●</i><span class="vGuld">${fmt(guldFore)}</span></span><h2 class="mitt" style="color:var(--guld);font-size:30px">${T('Victory!', 'Seger!')}</h2><p class="dim mitt" style="margin:2px 0">${qNamn(q)}</p>
     <div class="stjarnor">${[0, 1, 2].map((k) => `<span class="${k < stars ? 'ja' : ''}" style="animation-delay:${0.2 + k * 0.25}s">★</span>`).join('')}</div>
     <p class="dim mitt" style="font-size:12px;margin:0 0 8px">${kriterier.map(([t, ok]) => `${ok ? '✓' : '✗'} ${t}`).join(' · ')}</p>
     ${ny ? `<div class="panel" style="padding:0;overflow:hidden;margin:8px 0"><img src="${BILD}f-${HJ[ny.cls]}-seger.jpg" onerror="this.src='${helbild(ny.cls)}'" alt="" style="width:100%;max-height:260px;object-fit:cover;object-position:50% 20%;display:block"><div style="padding:10px 12px"><b style="font:800 20px var(--rub);color:var(--guld)">${T('{0} joins your keep!', '{0} ansluter till borgen!', ny.name)}</b><br><small class="dim">${L(CLASSES[ny.cls].name)}: ${L(CLASSES[ny.cls].trait)}</small></div></div>` : ''}
