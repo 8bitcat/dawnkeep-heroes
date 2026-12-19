@@ -17,8 +17,8 @@ const three = { name: 'three', setup(b) {
 const r = await esbuild.build({ entryPoints: [path.join(HAR, 'spel.js')], bundle: true, format: 'esm', minify: true, write: false, plugins: [three], target: 'es2022', legalComments: 'none' });
 const kod = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 
-// alla figurer (h_*) utom Brann (ingen klass i spelet än) och all miljö (m_*)
-const modeller = fs.readdirSync(path.join(STIL, 'modeller')).filter((f) => /^(h|m)_[a-z0-9_]+\.glb$/.test(f) && f !== 'h_brann.glb').map((f) => f.slice(0, -4)).sort();
+// alla figurer (h_*) och all miljö (m_*)
+const modeller = fs.readdirSync(path.join(STIL, 'modeller')).filter((f) => /^(h|m)_[a-z0-9_]+\.glb$/.test(f)).map((f) => f.slice(0, -4)).sort();
 for (const f of modeller) { const src = path.join(STIL, 'modeller', f + '.glb'); if (APP) fs.copyFileSync(src, path.join(UT, 'm', f + '.glb')); else fs.writeFileSync(path.join(UT, 'm', f + '.txt'), fs.readFileSync(src).toString('base64')); }
 for (const f of fs.readdirSync(path.join(HAR, 'fonts'))) fs.copyFileSync(path.join(HAR, 'fonts', f), path.join(UT, 'fonts', f));
 fs.copyFileSync(path.join(HAR, 'typsnitt.css'), path.join(UT, 'typsnitt.css'));

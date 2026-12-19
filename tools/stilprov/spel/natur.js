@@ -226,7 +226,8 @@ export function byggKarta(W, omr = 'ang') { seed(23); const O = PAL[omr] || PAL.
 // mitten (x −3.8…3.8, z −1.6…4.2) är fri; framför (z > 4.2) står bara lågt, så att kameran ser striden
 const STRID_OMR = {
   ang(S) {
-    { const o = S.lagg('kvarn', -8.6, -10.5, { s: 0.85, ry: 0.45 }); if (o) { S.G.remove(o); styla(o, { linje: 0.04 }); S.W.props.add(o); S.W.kvarn = o.getObjectByName('nav'); } }
+    // kvarnen står långt bak, så att vingen aldrig hamnar framför närbilderna (rapporten 2a5)
+    { const o = S.lagg('kvarn', -14.5, -17, { s: 0.85, ry: 0.45 }); if (o) { S.G.remove(o); styla(o, { linje: 0.04 }); S.W.props.add(o); S.W.kvarn = o.getObjectByName('nav'); } }
     S.lagg('stuga', 9.8, -12.5, { s: 0.9, ry: -0.55 }); S.lagg('brunn', 6.2, -5.2, { s: 0.95, ry: -0.3 });
     for (let i = 0; i < 3; i++) { S.lagg('gard', -5.6 - i * 2.9, -3.4 - i * 0.25, { s: 1, ry: 0.08 }); S.lagg('gard', 5.6 + i * 2.9, -3.6 - i * 0.2, { s: 1, ry: -0.07 }); }
     const fk = flod(S.W, [[-40, -17], [-18, -15.5], [-6, -17], [4, -15.2], [16, -17], [40, -15.5]], 1.1, S.O.vatten);
