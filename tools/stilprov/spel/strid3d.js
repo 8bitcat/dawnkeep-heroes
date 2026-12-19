@@ -66,7 +66,7 @@ async function monsterGltf(mid) { const m = monInfo(mid);
   return { g: await laddaModell('h_tornling'), ans: 'tornling', ton: m.ers?.ton || null, skala: 1.15 * (m.ers?.skala || 1) }; }
 
 // ---------- platser
-const HPLATS = [[1.35, 1.05], [2.2, -0.15], [2.1, 2.35]];
+const HPLATS = [[1.15, 1.25], [2.2, -0.1], [2.75, 2.2]];
 function fplatser(foes) { const n = foes.length, boss = foes.some((u) => u.boss);
   if (boss) return n === 1 ? [[-2.0, 1.0]] : [[-2.1, 1.0], [-1.0, -0.4], [-1.1, 2.5]];
   return [[[-1.45, 1.05]], [[-1.2, 0.35], [-1.95, 2.0]], [[-1.15, -0.1], [-2.1, 1.2], [-1.3, 2.55]], [[-1.05, -0.3], [-2.15, 0.55], [-1.2, 1.75], [-2.25, 2.8]]][Math.min(n, 4) - 1]; }
@@ -94,7 +94,7 @@ export async function nyVag(B) { banner(`Våg ${B.wave + 1}`, `av ${B.waves.leng
 
 // ---------- kameran
 function oversikt(direkt = false) { sagLage = 'oversikt'; const st = cam.aspect < 0.9;
-  if (st) kam.satt(V(3.6, 6.6, 16.0), V(0.0, 1.9, 1.0), 46, 2.5, direkt); else kam.satt(V(0.9, 3.2, 10.8), V(0.2, 1.0, 1.0), 40, 2.5, direkt); }
+  if (st) kam.satt(V(0.8, 6.4, 16.8), V(0.3, 1.5, 1.1), 55, 2.5, direkt); else kam.satt(V(0.9, 3.2, 10.8), V(0.2, 1.0, 1.0), 40, 2.5, direkt); }
 function narbild(a, b, k = 3.5, extra = 0) { sagLage = 'nar'; const st = cam.aspect < 0.9, m = a.clone().lerp(b, 0.5), d = a.distanceTo(b);
   const pos = m.clone().add(V(st ? 1.8 : 0.6, 1.8 + extra * 0.4, (st ? 8.4 : 5.0) + d * (st ? 0.9 : 0.55) - extra)); kam.satt(pos, m.clone().add(V(0, 0.95, 0)), st ? 44 : 40, k); }
 function egenbild(f, k = 3) { sagLage = 'nar'; const st = cam.aspect < 0.9, p = f.pos.clone(), dir = f.u.side === 'h' ? -1 : 1;
