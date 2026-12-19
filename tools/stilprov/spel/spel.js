@@ -60,20 +60,22 @@ async function synkaBorgHjaltar() {
   for (let i = 0; i < hs.length; i++) { const h = hs[i], n = HJ[h.cls]; let g; try { g = await laddaModell('h_' + n); } catch { continue; }
     const f = new Figur(BORG.W, g, n, HJALTAR[n], { h: 1.75 }); const [x, z, r] = BORG.ank.platser[i]; f.pos.set(x, 0, z); f.rot = r; f.h = h; BORG.figs.push(f); }
 }
-function borgKamera(direkt) { const st = innerWidth / innerHeight < 0.9; if (st) BORG.kam.satt(V(0, 12.5, 17.5), V(0, 0.2, -1.4), 56, 2, direkt); else BORG.kam.satt(V(0, 7.4, 11.0), V(0, 1.0, -1.9), 44, 2, direkt); }
+function borgKamera(direkt) { const st = innerWidth / innerHeight < 0.9; if (st) BORG.kam.satt(V(0, 15.5, 21.5), V(0, 0.2, -1.6), 56, 2, direkt); else BORG.kam.satt(V(0, 7.4, 11.0), V(0, 1.0, -1.9), 44, 2, direkt); }
 let borgT = 0;
 function stegBorg(dt) { borgT += dt; for (const f of BORG.figs) f.update(dt);
   if (vy === 'titel') { const a = borgT * 0.08; BORG.kam.satt(V(Math.sin(a) * 13, 6.5, Math.cos(a) * 13), V(0, 1.2, -1.5), 46, 1); }
   BORG.kam.steg(dt, borgT);
   if (BORG.W.essja) BORG.W.essja.material.emissiveIntensity = 1.8 + Math.sin(borgT * 9) * 0.5;
   if (vy === 'borg') borgEtiketter(); }
-function borgEtiketter() { const box = $('#borgEtiketter'), scen = $('#scen');
+function borgEtiketter() { const box = $('#borgEtiketter'), scen = $('#scen'), lagda = [];
   for (const k of B_ORDER) { let e = box.querySelector(`[data-k="${k}"]`);
     if (!e) { e = document.createElement('button'); e.className = 'etikett bygg'; e.dataset.k = k; e.onclick = () => byggnadModal(k); box.append(e); }
     const ny = (k === 'treasury' && treasuryFull()) || (upCost(k) != null && S.gold >= upCost(k));
     const html = `${L(BUILDINGS[k].n)}<small>Nivå ${bLvl(k)}${k === 'treasury' ? ` · ${fmt(treasuryAmount())} guld` : ''}</small>${ny ? '<span class="ny">!</span>' : ''}`;
     if (e.dataset.h !== html) { e.innerHTML = html; e.dataset.h = html; }
-    const [x, y, syns] = skarm(BORG.ank.ankare[k], scen); e.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px) translate(-50%,-100%)`; e.hidden = !syns; } }
+    let [x, y, syns] = skarm(BORG.ank.ankare[k], scen); const w2 = (e.offsetWidth || 110) / 2 + 6; x = Math.max(w2, Math.min(scen.clientWidth - w2, x)); y = Math.max((e.offsetHeight || 44) + 64, y);
+    { const bw = e.offsetWidth || 110, bh = e.offsetHeight || 44; for (let f = 0; f < 4; f++) { const krock = lagda.find((q) => Math.abs(q.x - x) < (q.w + bw) / 2 + 4 && Math.abs(q.y - y) < (q.h + bh) / 2 + 4); if (!krock) break; y = krock.y + (krock.h + bh) / 2 + 6; } lagda.push({ x, y, w: bw, h: bh }); }
+    e.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px) translate(-50%,-100%)`; e.hidden = !syns; } }
 
 // ---------- kartan
 function byggKartVarld(r = KARTA.r) { if (KARTA.byggd === r && KARTA.W) return; for (const f of KARTA.figs) f.ta_bort(); KARTA.figs = []; slappVarld(KARTA.W);

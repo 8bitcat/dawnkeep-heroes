@@ -6,7 +6,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const DELAR = ['port', 'mur', 'mur_b', 'mur_c', 'torn', 'torn_bla', 'treasury', 'forge', 'chapel', 'yard', 'brunn',
   'tunna', 'lada', 'hobal', 'vagn', 'stand', 'lykta', 'fana', 'fana_bla', 'blomlada', 'gang', 'kant'];
-export const BORG_PROPS = DELAR.map((n) => 'm_borg_' + n);
+const TRAD = ['m_n_lov1', 'm_n_lov2', 'm_n_lov3', 'm_n_gran1', 'm_n_buske1'];
+export const BORG_PROPS = [...DELAR.map((n) => 'm_borg_' + n), ...TRAD];
 const TEST = new URLSearchParams(location.search).get('test') === '1';
 
 // en Blender-del utan toon (den läggs på efter sammanslagningen), på (x, z), vriden rot runt Y, skala s (tal eller [x, y, z])
@@ -90,7 +91,13 @@ export function byggBorg(W) { seed(11); const P = W.props;
   for (const [x, z, rot] of [[-1.25, -3.75, 0.25], [1.25, -3.75, -0.25]]) del(R, 'blomlada', x, z, rot);
   P.add(slaIhop(R, 0.016));
 
-  for (const [x, z, s] of [[-12, -4, 1.6], [12, -3, 1.5], [-13, 4, 1.4], [13, 5, 1.7], [-11, -12, 1.8], [11, -12, 1.6]]) trad(P, x, z, s);
+  // träden utanför muren: naturens Blender-träd (tools/blender/miljo_natur.py), skalade till höjden h; annars de enkla
+  const tradH = (namn, x, z, h) => { const o = prop(namn, { stil: false }); if (!o) return false; const b = new THREE.Box3().setFromObject(o), k = h / Math.max(0.5, b.max.y - b.min.y);
+    o.scale.setScalar(k); o.position.set(x, 0, z); o.rotation.y = r() * 6.3; P.add(o); return true; };
+  [[-12, -4, 1.6], [12, -3, 1.5], [-13, 4, 1.4], [13, 5, 1.7], [-11, -12, 1.8], [11, -12, 1.6], [-15, -8, 1.5], [15, -8, 1.6], [-16, 1, 1.3], [16, 0, 1.4]].forEach(([x, z, s], i) => {
+    if (!tradH(TRAD[i % 3], x, z, 3.6 * s)) trad(P, x, z, s); });
+  for (const [x, z] of [[-9.6, 5.2], [9.8, 5.6], [-10.5, -1], [10.4, -0.5], [-3.2, 8.5], [3.4, 8.8]]) tradH('m_n_buske1', x, z, 0.9 + r() * 0.4);
+  for (const [x, z] of [[-17, -14], [17, -15], [-19, -4]]) tradH('m_n_gran1', x, z, 6 + r() * 2);
   berg(P, -20, 0, -30, 12, 7, 6, '#8aa070'); berg(P, 18, 0, -32, 14, 8, 6, '#7a9a64');
   gras(W, 2500, [-16, 16, -12, 10], (x, z) => Math.hypot(x, z) < 6.75 || (Math.abs(x) < 8.6 && z < 3.4 && z > -7.6) || (Math.abs(x) < 0.85 && z > 6));
   styla(P, { linje: 0.02 });
