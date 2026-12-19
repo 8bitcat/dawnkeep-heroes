@@ -8,7 +8,7 @@ import { THREE, V, Figur, Kamera, nyVarld, slappVarld, laddaModell, laddaProps, 
 import { byggBorg, BORG_PROPS } from './borg.js';
 import { byggKarta, NATUR_PROPS } from './natur.js';
 import * as S3 from './strid3d.js';
-import { startaGuide, stegGuide, guideKlar } from './guide.js';
+import { startaGuide, stegGuide, guideKlar, visaTips } from './guide.js';
 import { L, T, fmt, oversattSidan, LANG, LANGS, setLang, langName } from './text.js';
 import { musicOn, soundOn, setMusic, setSfx } from '../../../js/sound.js';
 import { notisOn, setNotis } from '../../../js/notify.js';
@@ -37,6 +37,8 @@ const helbild = (cls) => (['rowan', 'pell', 'aurelia', 'kit'].includes(HJ[cls]) 
 const mbild = (mid) => { const a = monInfo(mid).ans; return a === 'tornling' ? `${BILD}p-tornling.jpg` : `${ANSB}${a}-neutral.jpg`; };
 const mportratt = (mid) => `<img class="portr mon" src="${mbild(mid)}" alt="">`;
 const elNamn = (e) => L(ELEM[e]);
+// föremålets namn som i 1.0: «Steel Sword» på engelska, annars «Svärd (Stål)»
+const foremalNamn = (id) => { const it = itemInfo(id); if (!it) return ''; const tn = L(TIERS[it.t - 1]), n = itemName(L, id); return LANG === 'en' ? `${tn} ${n}` : `${n} (${tn})`; };
 function toast(t) { const e = $('#toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => { e.style.opacity = 0; }, 2200); }
 
 // ---------- renderaren och slingan
@@ -132,7 +134,7 @@ async function visa(s) {
   $$('#meny button').forEach((b) => b.setAttribute('aria-current', b.dataset.s === s));
   stangModal(); uppdateraVarden();
   if (s === 'borg' || s === 'hjaltar' || s === 'butik') { if (vy !== 'borg') { vy = 'borg'; borgKamera(true); } }
-  if (s === 'borg') { applyYard(); const n = nextStory(); $('#ctaNamn').textContent = n ? (n.r < SPELBARA ? L(REGIONS[n.r].quests[n.i].n) : T('More areas coming soon!', 'Fler områden kommer snart!')) : T('Everything is done!', 'Allt är klart!'); }
+  if (s === 'borg') { applyYard(); if (S.firstWin) setTimeout(() => visaTips('borgen'), 600); const n = nextStory(); $('#ctaNamn').textContent = n ? (n.r < SPELBARA ? L(REGIONS[n.r].quests[n.i].n) : T('More areas coming soon!', 'Fler områden kommer snart!')) : T('Everything is done!', 'Allt är klart!'); }
   if (s === 'karta') { if (vy !== 'karta' && !visa.behall) KARTA.r = aktuelltOmrade(); visa.behall = false; byggKartVarld(KARTA.r); ritaOmraden(); $('#kartNamn').textContent = L(REGIONS[KARTA.r].name); await synkaKarta(); vy = 'karta'; kartKamera(true); }
   if (s === 'hjaltar') ritaHjaltar();
   if (s === 'butik') ritaButik();
@@ -181,7 +183,7 @@ function byggnadModal(k) {
   if (k === 'treasury') extra = `<div class="rad"><div class="f"><b>${T('{0} gold to collect', '{0} guld att hämta', fmt(treasuryAmount()))}</b><small>${T('{0} gold an hour, holds {1} hours', '{0} guld i timmen, fylls på {1} timmar', fmt(treasuryRate()), Math.round(treasuryCap() / HOUR))}</small></div><button class="btn liten" id="bHamta" ${treasuryAmount() > 0 ? '' : 'disabled'}>${T('Collect', 'Hämta')}</button></div>`;
   if (k === 'chapel') extra = `<div class="rad"><div class="f"><b>${T('For every quest', 'Till varje uppdrag')}</b><small>${T('{0} potions and {1} ethers in every battle', '{0} läkedrycker och {1} etrar', potions(), ethers())}</small></div></div>`;
   if (k === 'yard') extra = `<div class="rad"><div class="f"><b>${T('{0} XP an hour', '{0} erfarenhet i timmen', BUILDINGS.yard.xp[niva - 1])}</b><small>${T('for heroes below your strongest hero', 'till hjältar under din starkaste hjälte')}</small></div></div>`;
-  if (k === 'forge') extra = forgeList().map((id) => { const it = itemInfo(id), bu = bestUser(id); return `<div class="rad"><div class="f"><b>${L(TIERS[it.t - 1])} ${itemName(L, id).toLowerCase()}</b><small>${bu ? `${bu.h.name}: ${bu.d.from} → ${bu.d.to}` : T('Nobody in the party gets stronger', 'Ingen i gruppen blir starkare')}</small></div><button class="btn liten" data-kop="${id}" ${S.gold >= itemPrice(id) ? '' : 'disabled'}>${fmt(itemPrice(id))} ●</button></div>`; }).join('') || `<p class="dim">${T('Sold out until tomorrow.', 'Smedjan har sålt slut i dag.')}</p>`;
+  if (k === 'forge') extra = forgeList().map((id) => { const it = itemInfo(id), bu = bestUser(id); return `<div class="rad"><div class="f"><b>${foremalNamn(id)}</b><small>${bu ? `${bu.h.name}: ${bu.d.from} → ${bu.d.to}` : T('Nobody in the party gets stronger', 'Ingen i gruppen blir starkare')}</small></div><button class="btn liten" data-kop="${id}" ${S.gold >= itemPrice(id) ? '' : 'disabled'}>${fmt(itemPrice(id))} ●</button></div>`; }).join('') || `<p class="dim">${T('Sold out until tomorrow.', 'Smedjan har sålt slut i dag.')}</p>`;
   modal(`<h2>${L(B.n)}</h2><p class="dim" style="margin:4px 0 8px">${T('Level {0}', 'Nivå {0}', niva)} · ${L(B.d)}</p>${extra}
     <div class="knapprad"><button class="btn" id="bUpp" ${kost != null && S.gold >= kost ? '' : 'disabled'}>${kost == null ? T('Highest level!', 'Högsta nivån') : T('Upgrade to level {0} · {1} gold', 'Bygg ut till nivå {0} · {1} guld', niva + 1, fmt(kost))}</button></div>`, (r) => {
     r.querySelector('#bUpp').onclick = () => { if (upgrade(k)) { toast(T('{0} is now level {1}!', '{0} är nu nivå {1}!', L(B.n), bLvl(k))); uppdateraVarden(); byggnadModal(k); } };
@@ -213,7 +215,7 @@ function ritaHjaltar() {
 }
 function hjalteModal(h) {
   const s = stats(h), C = CLASSES[h.cls], need = xpNeed(h.lvl), iGrp = S.party.includes(h.id);
-  const gear = ['w', 'a', 'c'].map((sl) => { const id = h.gear[sl], it = itemInfo(id); return `<div class="rad"><div class="f"><b>${it ? `${L(TIERS[it.t - 1])} ${itemName(L, id).toLowerCase()}` : T('Empty', 'Inget')}</b><small>${{ w: T('Weapon', 'Vapen'), a: T('Armor', 'Rustning'), c: T('Charm', 'Smycke') }[sl]}</small></div></div>`; }).join('');
+  const gear = ['w', 'a', 'c'].map((sl) => { const id = h.gear[sl], it = itemInfo(id); return `<div class="rad"><div class="f"><b>${it ? `${foremalNamn(id)}` : T('Empty', 'Inget')}</b><small>${{ w: T('Weapon', 'Vapen'), a: T('Armor', 'Rustning'), c: T('Charm', 'Smycke') }[sl]}</small></div></div>`; }).join('');
   const fm = C.skills.map(([l, id]) => `<div class="rad" style="${h.lvl < l ? 'opacity:.45' : ''}"><div class="f"><b>${L(SKILLS[id].n)} ${SKILLS[id].mp ? `<span class="tagg">${SKILLS[id].mp} MP</span>` : ''}</b><small>${h.lvl < l ? `${T('Level {0}', 'Nivå {0}', l)} · ` : ''}${L(SKILLS[id].d)}</small></div></div>`).join('');
   modal(`<img src="${helbild(h.cls)}" alt="" style="width:100%;max-height:300px;object-fit:cover;object-position:50% 18%;border-radius:12px;display:block">
     <h2 style="margin-top:10px">${h.name}</h2><p class="dim" style="margin:2px 0 6px">${L(C.name)} · ${T('level {0}', 'nivå {0}', h.lvl)} · ${L(C.trait)}</p>
@@ -303,6 +305,7 @@ function visaHandling(b) { const u = BT.val?.u; $('#handling').hidden = !b; $('#
   if (!b) { $('#vantar').textContent = BT.aktor ? (BT.aktor.side === 'h' ? T('{0} acts…', '{0} agerar …', BT.aktor.name) : T('{0} attacks …', '{0} anfaller …', L(BT.aktor.name))) : '…'; stangArk(); return; }
   document.documentElement.style.setProperty('--hj', HJALTAR[HJ[u.cls]].glod);
   const redo = u.burst >= CB.BURST_MAX, bs = $('#bSuper'); bs.disabled = !redo; bs.classList.toggle('redo', redo); bs.style.setProperty('--p', redo ? 0 : u.burst / 100);
+  if (redo) visaTips('superslag');
   bs.querySelector('small').textContent = redo ? T('Hold to charge', 'Håll in för att ladda') : T('Meter {0} %', 'Mätaren {0} %', Math.round(u.burst));
   $('#bForm').disabled = skillsOf(u.h).length === 0; }
 $('#bSlag').onclick = () => valj({ kind: 'skill', id: 'attack', tgt: malMonster() });
@@ -372,7 +375,7 @@ function segerModal(stars, r, B) {
     ${ny ? `<div class="panel" style="padding:0;overflow:hidden;margin:8px 0"><img src="${BILD}f-${HJ[ny.cls]}-seger.jpg" onerror="this.src='${helbild(ny.cls)}'" alt="" style="width:100%;max-height:260px;object-fit:cover;object-position:50% 20%;display:block"><div style="padding:10px 12px"><b style="font:800 20px var(--rub);color:var(--guld)">${T('{0} joins your keep!', '{0} ansluter till borgen!', ny.name)}</b><br><small class="dim">${L(CLASSES[ny.cls].name)}: ${L(CLASSES[ny.cls].trait)}</small></div></div>` : ''}
     <div class="rad"><i class="ikon guld">●</i><div class="f"><b>${T('+{0} gold', '+{0} guld', fmt(r.gold))}</b><small>${r.first ? T('The first win gives an extra reward', 'Första gången ger extra belöning') : T('From the monsters', 'Från monstren')}${B.stolen ? ` · ${T('{0} stolen by Kit', '{0} stulet av Kit', fmt(B.stolen))}` : ''}</small></div></div>
     <div class="rad"><span class="ikon" style="background:#6a4ad0">✦</span><div class="f"><b>${T('+{0} XP', '+{0} erfarenhet', fmt(r.xp))}</b><small>${T('for everyone in the party', 'till alla i gruppen')}</small></div></div>
-    ${ups}${r.items.map((id) => { const it = itemInfo(id); return `<div class="rad"><span class="ikon" style="background:#3a8a5a">⚒</span><div class="f"><b>${L(TIERS[it.t - 1])} ${itemName(L, id).toLowerCase()}</b><small>${T('New item in the bag', 'Nytt föremål i förrådet')}</small></div></div>`; }).join('')}
+    ${ups}${r.items.map((id) => { const it = itemInfo(id); return `<div class="rad"><span class="ikon" style="background:#3a8a5a">⚒</span><div class="f"><b>${foremalNamn(id)}</b><small>${T('New item in the bag', 'Nytt föremål i förrådet')}</small></div></div>`; }).join('')}
     <div class="knapprad"><button class="btn sek" id="bKarta">${T('To the map', 'Till kartan')}</button><button class="btn" id="bNasta">${T('Next quest', 'Nästa uppdrag')}</button></div>`, (rr) => {
     rr.querySelector('.stang').onclick = () => { S3.rensa(); visa('karta'); };
     rr.querySelector('#bKarta').onclick = () => { S3.rensa(); visa('karta'); };
