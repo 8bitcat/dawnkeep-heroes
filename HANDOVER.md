@@ -1,10 +1,10 @@
-# Överlämning – Dawnkeep Heroes (heroes-tycoon), 19 dec 2026
+# Överlämning – Dawnkeep Heroes (heroes-tycoon), 19 dec 2026 natt (avslutande)
 
 ## Läget nu
 - **App Store: 1.0 (bygge 2) är ute, med självuppdatering 1.0.1** (e3976a0) och alla fem köpen. Nästa självuppdatering av den gamla grafiken: `node tools/slapp.mjs 1.0.2 "…"`.
 - **TestFlight: 2.0 = hela spelet i 3D-animestil** (Carl 19 dec: «gör klart spelet … öka detaljerna i alla byggnader och all miljö … släpp till TestFlight»). **Bygge 2.0 (3) är VALID och IN_BETA_TESTING, Carl INSTALLED** (uppladdat 19 dec kl. 02:20, logg `bygg-2.0.log`). Inte inskickat till App Review – Carl spelar först.
 - Kolla läget: `node asc/asc-app.mjs inskick`. Pusha med `bash tools/push.sh origin master` (vanlig `git push` ger 403).
-- **Inget arbete pågår.** Inga agenter, vakter eller köjobb körs.
+- **Inget arbete pågår.** Inga agenter, vakter, loopar eller köjobb körs, grafikkortet används inte och inget väntar på Apple (2.0 ska inte skickas in förrän Carl sagt ja).
 
 ## 2.0 i TestFlight – 3D-spelet (19 dec)
 - **Källa:** `tools/stilprov/spel/` (spel.js, strid3d.js, motor.js, borg.js, natur.js, miljo.js, guide.js, lagring.js). Reglerna kommer direkt ur `js/data.js`, `js/combat.js`, `js/state.js` och köpen ur `js/shop.js`.
