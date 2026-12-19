@@ -101,7 +101,7 @@
   - Efter varje ändring: `bash tools/blender/bygg_alla.sh`, `node tools/stilprov/hjaltar.mjs`, `hjaltar_ark.py <vy>`, `hjaltar_rad.mjs`, `granska.mjs h_<namn> toon`, `film3d.mjs staende`.
   - Uppdatera artefakten. Källan är `stilsida/` i sessionens scratchpad (head, prov4, prov3, rest, script). Är den borta: läs artefakten och bygg om från dess HTML.
 - **Kvar i rörelserna** (se ANIMATIONSGRANSKNING.md): Rowans Bakåthugg slutar högt bakom axeln, Pells stöt kommer i en liten båge, Bodos kross ~0,3 m till vänster, rundsparken i midjehöjd, Fennas båge passerar lågt, Rowans och Branns superslag går 0,1–0,2 m ner i marken.
-- **Annars:** fortsätt rapportvalen i ordning:
+- **Annars:** bygg Carls val ur rapporten för bygge 4 (3u/3m/3a/3s/3p, se överst). Listan nedan är 1.0-rapportens gamla val (17 dec), som ersattes av 3D-spelet:
   - u5 u6 u7
   - m2 m6 m8 m9 m11 m13 m17 m19
   - a1–a10, s1–s8, p1–p9
