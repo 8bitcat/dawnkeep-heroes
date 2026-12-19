@@ -8,6 +8,7 @@ import { THREE, V, Figur, Kamera, nyVarld, slappVarld, laddaModell, laddaProps, 
 import { byggBorg, BORG_PROPS } from './borg.js';
 import { byggKarta, NATUR_PROPS } from './natur.js';
 import * as S3 from './strid3d.js';
+import { startaGuide, stegGuide, guideKlar } from './guide.js';
 import { HJ, monInfo } from './strid3d.js';
 import { HJALTAR } from '../arena/drag.js';
 import { SKILLS, BURSTS, CLASSES, MONSTERS, REGIONS, BUILDINGS, B_ORDER, ELEM, TIERS, itemInfo } from '../../../js/data.js';
@@ -26,10 +27,12 @@ const OMR_NYCKEL = { meadow: 'ang', forest: 'skog', crypt: 'krypta', volcano: 'g
 const omrNyckel = (r) => OMR_NYCKEL[REGIONS[r].bg] || 'ang';
 const spelbar = (r) => REGIONS[r].quests.every((q) => q.waves.every((w) => w.every((m) => finnsModell(monInfo(m).fil))));
 const SPELBARA = REGIONS.findIndex((_, r) => !spelbar(r)) < 0 ? REGIONS.length : REGIONS.findIndex((_, r) => !spelbar(r));
-const MIKON = { glob: '💧', goblin: '🌿', wolf: '🐺', boar: '🐗' };
+const ANSB = window.ANSIKTEN || '../../blender/ansikten/jpg/';
 const portratt = (cls) => `${BILD}p-${HJ[cls]}.jpg`;
 const helbild = (cls) => (['rowan', 'pell', 'aurelia', 'kit'].includes(HJ[cls]) ? `${BILD}f-${HJ[cls]}.jpg` : `${BILD}pg-${HJ[cls]}.jpg`);
-const mportratt = (mid) => (monInfo(mid).ans === 'tornling' && mid === 'goblin' ? `<img class="portr" src="${BILD}p-tornling.jpg" alt="">` : `<span class="mport">${MIKON[mid] || '👾'}</span>`);
+// monstrens porträtt: ansiktsbilden (samma som på modellen), törnlingen har ett eget porträtt
+const mbild = (mid) => { const a = monInfo(mid).ans; return a === 'tornling' ? `${BILD}p-tornling.jpg` : `${ANSB}${a}-neutral.jpg`; };
+const mportratt = (mid) => `<img class="portr mon" src="${mbild(mid)}" alt="">`;
 const fmt = (n) => Math.round(n).toLocaleString('sv-SE');
 const elNamn = (e) => L(ELEM[e]);
 function toast(t) { const e = $('#toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => { e.style.opacity = 0; }, 2200); }
@@ -43,6 +46,7 @@ addEventListener('resize', storleksandring);
 
 function loop(t) { const dt = Math.min((t - last) / 1000, 0.05); last = t; steg(dt); requestAnimationFrame(loop); }
 function steg(dt) {
+  stegGuide();
   if (vy === 'strid') { S3.steg(dt); rendera(S3.varld().scene); stridEtiketter(); return; }
   if (vy === 'karta') { stegKarta(dt); rendera(KARTA.W.scene); return; }
   stegBorg(dt); rendera(BORG.W.scene);
@@ -114,7 +118,7 @@ function ritaOmraden() {
   $('#omraden').onclick = async (e) => { const b = e.target.closest('button'); if (!b) return; const r = +b.dataset.r;
     if (r >= SPELBARA) return toast('Det här området kommer snart.');
     if (!regionOpen(r)) return toast(`Besegra bossen i ${L(REGIONS[r - 1].name)} först.`);
-    if (r === KARTA.r) return; KARTA.r = r; byggKartVarld(r); ritaOmraden(); await synkaKarta(); kartKamera(true); }; }
+    if (r === KARTA.r) return; KARTA.r = r; byggKartVarld(r); ritaOmraden(); $('#kartNamn').textContent = L(REGIONS[r].name); await synkaKarta(); kartKamera(true); }; }
 
 // ---------- skärmbyten
 const SKARMAR = ['titel', 'borg', 'karta', 'hjaltar', 'butik', 'strid'];
@@ -125,11 +129,12 @@ async function visa(s) {
   stangModal(); uppdateraVarden();
   if (s === 'borg' || s === 'hjaltar' || s === 'butik') { if (vy !== 'borg') { vy = 'borg'; borgKamera(true); } }
   if (s === 'borg') { applyYard(); const n = nextStory(); $('#ctaNamn').textContent = n ? (n.r < SPELBARA ? L(REGIONS[n.r].quests[n.i].n) : 'Fler områden kommer snart!') : 'Allt är klart!'; }
-  if (s === 'karta') { if (vy !== 'karta' && !visa.behall) KARTA.r = aktuelltOmrade(); visa.behall = false; byggKartVarld(KARTA.r); ritaOmraden(); await synkaKarta(); vy = 'karta'; kartKamera(true); }
+  if (s === 'karta') { if (vy !== 'karta' && !visa.behall) KARTA.r = aktuelltOmrade(); visa.behall = false; byggKartVarld(KARTA.r); ritaOmraden(); $('#kartNamn').textContent = L(REGIONS[KARTA.r].name); await synkaKarta(); vy = 'karta'; kartKamera(true); }
   if (s === 'hjaltar') ritaHjaltar();
   if (s === 'butik') ritaButik();
   if (s === 'strid') vy = 'strid';
 }
+$('#bGuide').onclick = async () => { await visa('borg'); startaGuide(); };
 $('#meny').onclick = (e) => { const b = e.target.closest('button'); if (b) visa(b.dataset.s); };
 $('#bCta').onclick = async () => { const n = nextStory(); await visa('karta'); if (n && n.r < SPELBARA) forberedModal(n.r, n.i); else toast('Fler områden kommer snart!'); };
 function uppdateraVarden() { $$('.vGuld').forEach((e) => { e.textContent = fmt(S.gold); }); $$('.vFjader').forEach((e) => { e.textContent = S.feathers | 0; }); $('#vStj').textContent = totalStars(); }
@@ -294,7 +299,7 @@ function ritaHkort() { const B = BT.B; if (!B) return;
       <div class="bar hp"><i style="width:${100 * hp / u.mhp}%"></i></div><small>${Math.max(0, Math.round(hp))}/${u.mhp}</small><div class="bar mp"><i style="width:${100 * u.mp / Math.max(1, u.mmp)}%"></i></div><div class="bar dw"><i style="width:${u.burst}%"></i></div></div>${st ? `<span class="st">${st}</span>` : ''}</button>`; }).join('');
   $('#hkort').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) vald(B.heroes[+b.dataset.i]); }; }
 function ritaTidslinje(forst) { const B = BT.B; const lista = CB.preview(B, innerWidth < 500 ? 5 : 8, forst);
-  $('#tidslinje').innerHTML = lista.map((u) => (u.side === 'h' ? `<span class="t"><img src="${portratt(u.cls)}" alt=""></span>` : `<span class="t m">${u.mid === 'goblin' ? `<img src="${BILD}p-tornling.jpg" alt="">` : MIKON[u.mid] || '👾'}</span>`)).join('');
+  $('#tidslinje').innerHTML = lista.map((u) => (u.side === 'h' ? `<span class="t"><img src="${portratt(u.cls)}" alt=""></span>` : `<span class="t m"><img src="${mbild(u.mid)}" alt=""></span>`)).join('');
   $('#vaginfo').innerHTML = `<b>Våg ${B.wave + 1}/${B.waves.length}</b><br>Tur ${B.turns}/${B.q.par}`; }
 function hud() { ritaHkort(); if (BT.B) ritaTidslinje(BT.aktor); }
 function stridEtiketter() { const B = BT.B; if (!B) return; const box = $('#fEtiketter'), sett = new Set(), mal = malMonster();
@@ -351,7 +356,7 @@ async function spela() {
   const filer = [...new Set(S.heroes.map((h) => 'h_' + HJ[h.cls])), 'h_tornling'], prog = {};
   await Promise.all(filer.map((f) => laddaModell(f, (n, t) => { prog[f] = t ? n / t : 0.5; $('#laddbar i').style.width = (100 * Object.values(prog).reduce((a, b) => a + b, 0) / filer.length).toFixed(0) + '%'; }).catch(() => null)));
   await synkaBorgHjaltar(); byggKartVarld();
-  if (!S.firstWin && !S.stats.wins) { await visa('borg'); toast('Välkommen till Gryningsborgen! Tryck på Till kartan.'); } else await visa('borg');
+  await visa('borg'); if (!guideKlar()) startaGuide();
 }
 $('#bSpela').onclick = spela;
 $('#bOm').onclick = () => modal('<h2>Börja om?</h2><p class="dim">Provets sparläge raderas. Appen påverkas inte.</p><div class="knapprad"><button class="btn" id="bJa">Börja om</button></div>', (r) => { r.querySelector('#bJa').onclick = () => { nollstall(); location.reload(); }; });
