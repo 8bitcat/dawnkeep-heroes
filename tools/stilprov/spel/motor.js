@@ -69,8 +69,13 @@ async function hamta(fil, pa) {
   for (;;) { const { done, value } = await rd.read(); if (done) break; delar.push(value); n += value.length; pa?.(n, tot); }
   let buf = new Uint8Array(n); let o = 0; for (const d of delar) { buf.set(d, o); o += d.length; }
   if (B64) { const bin = atob(new TextDecoder().decode(buf).trim()); buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i); }
-  return new Promise((ok, fel) => loader.parse(buf.buffer, '', ok, fel));
+  const g = await new Promise((ok, fel) => loader.parse(buf.buffer, '', ok, fel));
+  g.scene.traverse((o) => { if (o.isMesh) o.userData.delad = true; }); // geometrin delas av alla kopior: släpps aldrig
+  return g;
 }
+// släpper det en värld skapat själv (mark, gräs, himmel) när den byts ut; modellernas delade geometri ligger kvar
+export function slappVarld(W) { if (!W) return; W.scene.traverse((o) => { if ((o.isMesh || o.isInstancedMesh) && !o.userData.delad) { o.geometry?.dispose(); const m = o.material; if (m?.map?.isCanvasTexture) m.map.dispose(); } });
+  if (W.scene.background?.isTexture) W.scene.background.dispose(); W.sun?.shadow?.map?.dispose(); }
 export function laddaModell(fil, pa) { return laddar[fil] || (laddar[fil] = hamta(fil, pa)); }
 export const finnsModell = (fil) => !window.MODELL_LISTA || window.MODELL_LISTA.includes(fil);
 

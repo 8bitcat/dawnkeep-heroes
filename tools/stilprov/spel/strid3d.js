@@ -2,7 +2,7 @@
 // spelas händelserna upp med arenans drag (drag.js): varje c.traff(...) i ett drag blir en takt där spelets riktiga
 // skada visas, så att siffrorna alltid är spelets egna. Text i dragen (t.ex. «STYRKA +30%») visas inte; i stället
 // visas den status spelet verkligen lade på.
-import { THREE, V, Figur, Kamera, nyVarld, laddaModell, finnsModell, skarm, vinkel, cam, ren, skelClone } from './motor.js';
+import { THREE, V, Figur, Kamera, nyVarld, slappVarld, laddaModell, finnsModell, skarm, vinkel, cam, ren, skelClone } from './motor.js';
 import { byggSlagfalt } from './natur.js';
 import { FX, ease, rnd } from '../arena/fx.js';
 import { HJALTAR, MONSTER } from '../arena/drag.js';
@@ -16,7 +16,7 @@ export const MON = {
   wolf: { fil: 'h_wolf', ans: 'wolf', ers: { ton: '#b4b0c8', skala: 1.0 } },
   boar: { fil: 'h_boar', ans: 'boar', ers: { ton: '#d09070', skala: 1.75 } },
 };
-export const monInfo = (mid) => MON[mid] || { fil: 'h_tornling', ans: 'tornling', ers: { ton: '#c0a0ff', skala: 1 } };
+export const monInfo = (mid) => MON[mid] || (finnsModell('h_' + mid) ? { fil: 'h_' + mid, ans: mid } : { fil: 'h_tornling', ans: 'tornling', ers: { ton: '#c0a0ff', skala: 1 } });
 // vilket drag i arenan som visar en förmåga
 const DRAG = {
   knight: { provoke: 'trollB', powerslash: 'trollA', shieldwall: 'trollB', cleave: 'slag2' },
@@ -36,14 +36,19 @@ export const valdFig = (u) => figs.get(u);
 
 // ---------- start
 export function init(element) {
-  el = element; W = nyVarld({ skugga: 9 }); byggSlagfalt(W);
-  F = new FX(W.scene, cam, ren); kam = new Kamera();
+  el = element; kam = new Kamera();
   markor = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.55, 40), new THREE.MeshBasicMaterial({ color: '#ffd870', transparent: true, opacity: 0.9, depthWrite: false }));
-  markor.rotation.x = -Math.PI / 2; markor.userData.ingenStil = true; markor.visible = false; W.scene.add(markor);
+  markor.rotation.x = -Math.PI / 2; markor.userData.ingenStil = true; markor.userData.delad = true; markor.visible = false;
+  omrade('ang');
   oversikt(true);
   return W;
 }
 export const varld = () => W;
+// slagfältet byggs om när striden sker i ett annat område (ang, skog, krypta, glod, skymning)
+let omrNu = null;
+export function omrade(omr) { if (omr === omrNu) return; omrNu = omr;
+  for (const [, f] of figs) f.ta_bort(); figs.clear(); slappVarld(W);
+  W = nyVarld({ skugga: 9 }); byggSlagfalt(W, omr); F = new FX(W.scene, cam, ren); W.scene.add(markor); }
 export const satFart = (f) => { fart = f; };
 
 // laddar modellerna en strid behöver. pa(andel)
@@ -69,7 +74,8 @@ const mitten = () => { const f = [...figs.values()].filter((x) => x.u.side === '
 const hmitten = () => V(1.9, 0, 1.05);
 
 // skapar figurerna för en strid (hjältarna) och första vågen. Hjältarna går in från höger, monstren från vänster.
-export async function forbered(B) {
+export async function forbered(B, omr = 'ang') {
+  omrade(omr);
   for (const [, f] of figs) f.ta_bort(); figs.clear(); handlingar = []; later = []; for (const s of siffror) s.el.remove(); siffror = [];
   for (let i = 0; i < B.heroes.length; i++) { const u = B.heroes[i], namn = HJ[u.cls], g = await laddaModell('h_' + namn);
     const f = new Figur(W, g, namn, HJALTAR[namn]); f.u = u; f.vis = u.hp; const [x, z] = HPLATS[i]; f.hem.set(x, 0, z); f.pos.set(x + 5, 0, z); f.ga = { fran: f.pos.clone(), till: f.hem.clone(), t: 0, d: 0.9 + i * 0.12 }; figs.set(u, f); }
