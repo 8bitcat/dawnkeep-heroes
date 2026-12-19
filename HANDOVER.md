@@ -8,6 +8,25 @@
   - 3D-bilderna är uppe för 13 av 15 språk. **Kvar: id och ms.** Kör `node asc/asc-app.mjs bilder --om --mapp skarmbilder-3d --sprak id,ms`. Den delade ASC-nyckeln gav 429 i flera timmar på kvällen 19 dec.
   - Händelsebilderna finns i `app/store/event/dawnkeep3d/`.
   - Inget pågår, och inga bakgrundsjobb finns.
+- **Ny rapport för 2.0 bygge 4 (19 dec kväll):** https://kingensdator.taildec823.ts.net/rapport/heroes-tycoon/. Bygge 5 har samma spel. Ingen spelkod ändrades.
+  - Fem flikar med 55 förslag: 3u1–3u9, 3m1–3m16, 3a1–3a12, 3s1–3s9 och 3p1–3p9.
+  - Källa: `kontrolltorn/app/rapporter/heroes-tycoon/`. Delarna ligger i `del/*.html|json`.
+  - Sätts ihop med `node kontrolltorn/app/rapporter/_verktyg/dawnkeep3d-b4/satt-ihop.mjs` och kollas med `kolla.mjs <ut>`.
+  - Verktygen `ux.mjs`, `spelmoment.mjs`, `film.mjs` och `remsa.py` ligger i samma mapp.
+  - Bygge 3:s rapport ligger i `arkiv-2026-12-19-bygge3/`.
+  - **När Carl väljer förslag i tornet:**
+    - Bygg dem i hans ordning i `tools/stilprov/spel/`, en commit per del.
+    - Kör `framsteg.mjs --rapport heroes-tycoon --klar <id>` och båda proven (INGA FEL).
+    - Bygg nytt TestFlight-bygge med `bygg.sh dawnkeep 2.0 --3d`. 3D-spelet får aldrig gå som självuppdatering.
+  - **Viktigast i rapporten:**
+    - Dagens rad sticker ut på 390-skärmar (3u1).
+    - Auto stannar på i alla strider (3m5, `startaStrid` nollar aldrig `BT.auto`).
+    - Slagnamnen är svenska i alla språk (3a1, `arena/drag.js`).
+    - Kameran tar inte hänsyn till figurens storlek: Skymningskungen syns bara till benen (3a2).
+    - `kop_tryck_*` når inte tornets köptratt (3p1).
+    - Nivåtaket 30 gör Skymningstornets mardröm (35–40) omöjlig (3s7).
+    - 0 hämtningar sedan 18 dec, eftersom produktsidan visar den gamla grafiken.
+  - **Väljer Carl förslag före inskicket:** fråga honom om 2.0 (5) ska skickas in som det är eller vänta på ett bygge med förslagen.
 - **Det enda som väntar är Carls ja till 2.0 (App Store-läget frågar honom).**
 - **Säger Carl ja, skicka in 2.0 (5) så här** (steg 1–4 är redan avbockade 19 dec: VALID, inskickskoll 0 fel, likhetskoll 9 %, inte i NAMNVAL; kolla CHN med `koll`):
   1. Kolla att bygget är VALID.
