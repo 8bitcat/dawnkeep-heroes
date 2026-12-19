@@ -25,7 +25,7 @@ h1,h2,h3{font-family:var(--rub);margin:0;letter-spacing:.02em}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #8a4a10}
 .btn:disabled{filter:grayscale(.8) brightness(.7);cursor:default}
 .btn.sek{background:linear-gradient(180deg,#3a2c52,#2a1f3d);border-color:var(--kant);color:var(--ink);box-shadow:0 3px 0 #120a1c}
-.btn.liten{min-height:38px;padding:6px 12px;font-size:14px}
+.btn.liten{min-height:44px;padding:6px 12px;font-size:14px}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 8px;border-radius:999px;background:#1a1228e6;border:1.5px solid var(--kant);font:800 15px var(--txt)}
 .ikon{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:13px}
 .guld{background:radial-gradient(circle at 35% 30%,#fff0a0,#e8a830 60%,#a06a1c);color:#5a3a0a}
@@ -42,7 +42,7 @@ h1,h2,h3{font-family:var(--rub);margin:0;letter-spacing:.02em}
 /* toppraden */
 .topp{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:calc(10px + var(--st)) 12px 8px;pointer-events:none}
 .topp>*{pointer-events:auto}
-.topp .namn{font:800 18px var(--rub);color:var(--guld);text-shadow:0 2px 4px #000;margin-right:auto}
+.topp .namn{font:800 18px var(--rub);color:var(--guld);text-shadow:0 2px 4px #000;margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* nedre menyn */
 #meny{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px calc(6px + var(--sb));background:linear-gradient(180deg,#1f1730f0,#120d1ff8);border-top:1.5px solid var(--kant)}
 #meny button{min-height:52px;border:0;background:none;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:800 12px var(--txt);color:var(--dim)}
@@ -52,15 +52,19 @@ h1,h2,h3{font-family:var(--rub);margin:0;letter-spacing:.02em}
 .etikett{position:absolute;left:0;top:0;transform:translate(-50%,-100%);white-space:nowrap;text-align:center}
 .bygg{padding:6px 12px;border-radius:12px;background:#1a1228e6;border:1.5px solid var(--kant);font:800 13px var(--txt);min-height:44px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 4px 12px #0008}
 .bygg small{font-weight:600;color:var(--dim);font-size:11px}
-.bygg .ny{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:var(--rod);border:2px solid #fff3dc;font:900 13px/18px var(--txt);color:#fff}
+.bygg .ny{position:absolute;top:-7px;right:-5px;width:22px;height:22px;border-radius:50%;background:var(--rod);border:2px solid #fff3dc;font:900 13px/18px var(--txt);color:#fff}
 #cta{position:absolute;left:12px;right:12px;bottom:calc(76px + var(--sb));display:flex;align-items:center;gap:12px;padding:12px 14px}
 #cta .txt{flex:1;min-width:0}#cta .txt small{display:block;color:var(--dim);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}#cta .txt b{display:block;font:800 17px var(--rub);color:var(--guld);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* kartan */
 #omraden{position:absolute;left:0;right:0;top:calc(56px + var(--st));display:flex;gap:6px;overflow-x:auto;padding:0 12px 6px;scrollbar-width:none}
 #omraden::-webkit-scrollbar{display:none}
-#omraden button{flex:0 0 auto;min-height:40px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--kant);background:#1a1228e6;font:800 13px var(--txt)}
+#omraden button{flex:0 0 auto;min-height:44px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--kant);background:#1a1228e6;font:800 13px var(--txt)}
 #omraden button[aria-pressed=true]{background:linear-gradient(180deg,#5a3a12,#3a2610);border-color:var(--guld);color:var(--guld)}
 #omraden button:disabled{opacity:.55}
+#omraden{-webkit-mask-image:linear-gradient(90deg,#000 85%,#0000);mask-image:linear-gradient(90deg,#000 85%,#0000)}
+#omraden.slut{-webkit-mask-image:none;mask-image:none}
+#omrPil{position:absolute;right:6px;top:calc(60px + var(--st));width:30px;height:36px;display:grid;place-items:center;border-radius:10px;background:#1a1228e6;border:1.5px solid var(--guld);color:var(--guld);font:900 24px/1 var(--txt);pointer-events:none;animation:pil 1.2s ease-in-out infinite}
+@keyframes pil{50%{transform:translateX(4px)}}
 .nod{width:50px;height:50px;border-radius:50%;border:3px solid var(--guld);background:radial-gradient(circle at 40% 30%,#4a3a6a,#1f1730);font:900 20px var(--rub);color:var(--ink);display:grid;place-items:center;box-shadow:0 4px 14px #000a;position:relative;transform:translate(-50%,-115%)}
 .nod.boss{border-color:#ff6a5a;width:58px;height:58px;font-size:22px}
 .nod.last{filter:grayscale(1) brightness(.6)}
@@ -74,11 +78,18 @@ h1,h2,h3{font-family:var(--rub);margin:0;letter-spacing:.02em}
 .hkort{padding:0;overflow:hidden;text-align:left;border:1.5px solid var(--kant);border-radius:14px;background:var(--panel);position:relative;min-height:44px}
 .hkort img{display:block;width:100%;aspect-ratio:5/4;object-fit:cover;object-position:50% 20%;background:#2a1f3d}
 .hkort .i{padding:8px 10px}.hkort b{font:800 16px var(--rub);color:var(--guld)}.hkort small{display:block;color:var(--dim);font-size:12px}
-.hkort .grp{position:absolute;top:6px;left:6px;padding:2px 8px;border-radius:8px;background:var(--knapp);color:#2a1406;font:900 11px var(--txt)}
-.hkort .up{position:absolute;top:6px;right:6px;padding:2px 8px;border-radius:8px;background:var(--gron);color:#0a2a10;font:900 11px var(--txt)}
+.hkort .mrk{position:absolute;top:6px;left:6px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.hkort .grp{padding:2px 8px;border-radius:8px;background:var(--knapp);color:#2a1406;font:900 11px var(--txt)}
+.hkort .up{padding:2px 8px;border-radius:8px;background:var(--gron);color:#0a2a10;font:900 11px var(--txt)}
 /* modaler */
 #modal{position:fixed;inset:0;background:#0a0614b0;display:flex;align-items:flex-end;justify-content:center;padding:12px 10px calc(10px + var(--sb));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-#modal .ruta{width:min(520px,100%);max-height:calc(100% - 20px - var(--st));overflow-y:auto;padding:18px 16px 16px;position:relative;animation:upp .22s ease-out}
+#modal .ruta{width:min(520px,100%);max-height:calc(100% - 20px - var(--st));display:flex;flex-direction:column;overflow:hidden;padding:0;position:relative;animation:upp .22s ease-out}
+#modal .inne{overflow-y:auto;min-height:0;flex:1;padding:18px 16px 16px;-webkit-overflow-scrolling:touch}
+#modal .fot{padding:10px 16px 14px;border-top:1px solid #ffffff14;background:#1f1730}#modal .fot .knapprad{margin-top:0}
+#modal .stang{z-index:3}
+details.fall summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;font:800 15px var(--rub);color:var(--guld)}details.fall summary::-webkit-details-marker{display:none}
+details.fall summary::after{content:'▾';margin-left:auto;color:var(--dim)}details.fall[open] summary::after{content:'▴'}
+.rad.tryck{cursor:pointer}.rad.tryck::after{content:'›';font:900 22px var(--txt);color:var(--dim);padding:0 4px}
 @keyframes upp{from{transform:translateY(30px);opacity:0}}
 #modal .stang{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--kant);background:#1a1228;font:900 20px var(--txt)}
 .rad{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff14}
@@ -202,7 +213,7 @@ h1,h2,h3{font-family:var(--rub);margin:0;letter-spacing:.02em}
 <!-- kartan -->
 <div id="karta" class="lager" hidden>
   <div class="topp"><span class="namn" id="kartNamn">Gröndalsängarna</span><span class="pill"><i class="ikon guld">●</i><span class="vGuld">0</span></span><span class="pill">★ <span id="vStj">0</span></span></div>
-  <div id="omraden"></div>
+  <div id="omraden"></div><div id="omrPil" hidden aria-hidden="true">›</div>
   <div id="kartEtiketter"></div>
   <div id="kartinfo" class="panel dim" data-en="Tap a quest. Drag sideways to see the whole area.">Tryck på ett uppdrag. Dra åt sidan för att se hela området.</div>
 </div>
