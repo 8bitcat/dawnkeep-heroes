@@ -1,4 +1,4 @@
-# Överlämning – Dawnkeep Heroes (heroes-tycoon), 19 dec 2026 sen kväll
+# Överlämning – Dawnkeep Heroes (heroes-tycoon), 19 dec 2026 sen kväll (fönstret stängs, inget pågår)
 
 ## När du väcks
 - **Läget 19 dec kväll:**
@@ -20,8 +20,9 @@
   8. Kolla `asc-testflight.mjs --bundle io.eightbitcat.dawnkeep` och säg version, bygge och inskicks-id till App Store-läget.
 - **Bevis:**
   - BESLUT.md 2026-12-19 (alla delarna).
-  - Commits 6284eab … 598dc40.
-  - `bygg-2.0.log`: bygge 4 VALID 11:59, IN_BETA_TESTING, Carl INSTALLED.
+  - Commits 6284eab … 3a1691c.
+  - `bygg-2.0.log`: bygge 5 VALID 19 dec kväll (job-000321), IN_BETA_TESTING, Carl INSTALLED.
+  - Nyckeln svarade fortfarande 429 vid sista försöket (sent 19 dec). Prova `node asc/asc-app.mjs inskick` först – svarar den, kör id/ms-bilderna och `version`.
   - Proven `prov.mjs` och `_omrade-prov --alla`: INGA FEL.
 - **Öppen fråga:** ingen, utom Carls omdöme om 2.0.
 
