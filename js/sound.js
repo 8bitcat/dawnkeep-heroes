@@ -1,6 +1,8 @@
 // Ljudet. Filerna i audio/sfx och audio/music kommer ur 8bitcats ljudbibliotek (bara CC0, tools/ljud.py, audio/CREDITS.md).
 // Saknas en fil spelas en enkel syntton i stället, så att varje tryck alltid hörs. Musik och ljud slås av var för sig.
 const KEY = 'dawnkeep.ljud';
+// 3D-spelet i källkoden ligger tre mappar ner och sätter window.LJUD_BAS = '../../../' (appen och webben: tomt)
+const BAS = (typeof window !== 'undefined' && window.LJUD_BAS) || '';
 const S = (() => { try { return { music: true, sfx: true, amb: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { music: true, sfx: true, amb: true }; } })();
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ok */ } };
 export const soundOn = () => S.sfx, musicOn = () => S.music, ambOn = () => S.amb;
@@ -35,7 +37,7 @@ async function loadBuf(path) {
     return b;
   } catch { missing.add(path); return null; }
 }
-export function preload() { if (!ctxOk()) return; for (const n of SFX) loadBuf(`audio/sfx/${n}.m4a`); }
+export function preload() { if (!ctxOk()) return; for (const n of SFX) loadBuf(`${BAS}audio/sfx/${n}.m4a`); }
 
 // reservljud: korta synttoner. [vågform, frekvenser, längd per ton, styrka]
 const SYN = {
@@ -64,8 +66,8 @@ function synth(name, vol) {
 }
 export function play(name, vol = 1, rate = 1) {
   if (!S.sfx || !ctxOk()) return;
-  const b = bufs.get(`audio/sfx/${name}.m4a`);
-  if (!b) { loadBuf(`audio/sfx/${name}.m4a`); synth(name, vol); return; }
+  const b = bufs.get(`${BAS}audio/sfx/${name}.m4a`);
+  if (!b) { loadBuf(`${BAS}audio/sfx/${name}.m4a`); synth(name, vol); return; }
   const src = ac.createBufferSource(), g = ac.createGain();
   src.buffer = b; src.playbackRate.value = rate; g.gain.value = vol;
   src.connect(g); g.connect(master); src.start();
@@ -90,8 +92,8 @@ async function setLoop(kind, name, path, alt) {
   const on = kind === 'music' ? S.music : S.sfx;
   g.gain.setTargetAtTime(on ? L.vol : 0, ac.currentTime + (kind === 'glide' ? 0.02 : 0.6), kind === 'glide' ? 0.08 : 0.5);
 }
-export const music = (name) => setLoop('music', name, `audio/music/${name}.m4a`);
-export const ambience = (name) => setLoop('amb', name, `audio/sfx/${name}.m4a`);
+export const music = (name) => setLoop('music', name, `${BAS}audio/music/${name}.m4a`);
+export const ambience = (name) => setLoop('amb', name, `${BAS}audio/sfx/${name}.m4a`);
 export function setMusic(on) { S.music = !!on; persist(); if (ac) musicGain.gain.setTargetAtTime(on && loops.music.src ? loops.music.vol : 0, ac.currentTime, 0.2); }
 export function setSfx(on) { S.sfx = !!on; persist(); if (ac) { ambGain.gain.setTargetAtTime(on && loops.amb.src ? loops.amb.vol : 0, ac.currentTime, 0.2); glideGain.gain.setTargetAtTime(on && loops.glide.src ? loops.glide.vol : 0, ac.currentTime, 0.1); } }
 

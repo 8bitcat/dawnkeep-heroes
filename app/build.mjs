@@ -17,6 +17,7 @@ if (D3) {
   const { execFileSync } = await import('child_process');
   execFileSync(process.execPath, [path.join(ROOT, 'tools', 'stilprov', 'spel', 'bygg.mjs'), WWW, '--app'], { stdio: 'inherit' });
   fs.cpSync(path.join(ROOT, 'assets', 'ui'), path.join(WWW, 'assets', 'ui'), { recursive: true });
+  fs.cpSync(path.join(ROOT, 'audio'), path.join(WWW, 'audio'), { recursive: true, filter: (src) => !/README\.md$|CREDITS\.md$/.test(src) });   // ljud och musik (rapporten 2s1)
 } else
 for (const f of ['index.html', 'js', 'img', 'audio', 'assets']) {
   if (!fs.existsSync(path.join(ROOT, f))) { if (f === 'audio' || f === 'img') continue; throw new Error(`saknas i spelet: ${f}`); }

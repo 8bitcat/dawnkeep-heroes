@@ -11,7 +11,7 @@ import { byggKarta, NATUR_PROPS } from './natur.js';
 import * as S3 from './strid3d.js';
 import { startaGuide, stegGuide, guideKlar, visaTips } from './guide.js';
 import { L, T, fmt, oversattSidan, LANG, LANGS, setLang, langName } from './text.js';
-import { musicOn, soundOn, setMusic, setSfx } from '../../../js/sound.js';
+import { musicOn, soundOn, setMusic, setSfx, play, music, unlock } from '../../../js/sound.js';
 import { notisOn, setNotis, canAsk, askOnce, declineAsk } from '../../../js/notify.js';
 import { happyMoment } from '../../../js/rate.js';
 import { WEB, APP_STORE_ID, STATS_APP } from '../../../js/config.js';
@@ -130,7 +130,7 @@ function ritaOmraden() {
   $('#omraden').onclick = async (e) => { const b = e.target.closest('button'); if (!b) return; const r = +b.dataset.r;
     if (r >= SPELBARA) return toast(T('This area is coming soon.', 'Det här området kommer snart.'));
     if (!regionOpen(r)) return toast(T('Defeat the boss in {0} first.', 'Besegra bossen i {0} först.', L(REGIONS[r - 1].name)));
-    if (r === KARTA.r) return; KARTA.r = r; byggKartVarld(r); ritaOmraden(); $('#kartNamn').textContent = L(REGIONS[r].name); await synkaKarta(); kartKamera(true); }; }
+    if (r === KARTA.r) return; KARTA.r = r; musik(); byggKartVarld(r); ritaOmraden(); $('#kartNamn').textContent = L(REGIONS[r].name); await synkaKarta(); kartKamera(true); }; }
 
 // ---------- skärmbyten
 const SKARMAR = ['titel', 'borg', 'karta', 'hjaltar', 'butik', 'strid'];
@@ -146,7 +146,14 @@ async function visa(s) {
   if (s === 'butik') { ritaButik(); st8('butik_oppnad'); }
   if (s === 'karta') st8('karta_oppnad');
   if (s === 'strid') vy = 'strid';
+  musik();
 }
+// musiken: borgen, områdets slinga på kartan och strid eller boss i striden (samma slingor som 1.0)
+const OMR_MUSIK = ['meadow', 'forest', 'crypt', 'ember', 'dusk'];
+const musik = () => music(vy === 'strid' ? (BT.q?.boss ? 'boss' : 'battle') : vy === 'karta' ? OMR_MUSIK[Math.min(4, KARTA.r)] : 'keep');
+{ const forsta = () => { unlock(); musik(); removeEventListener('pointerdown', forsta); }; addEventListener('pointerdown', forsta); }
+// ett kort ljud för varje tryck på en knapp
+document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.disabled && !b.closest('#handling') && !b.dataset.kop) play('tap'); }, true);
 // ---------- inställningarna (rapporten 19 dec, 2u2): samma val som i 1.0
 const VER3D = '2.0';
 const oppnaLank = (u) => { try { const B = window.Capacitor?.Plugins?.Browser; if (B?.open) B.open({ url: u }); else window.open(u, '_blank'); } catch { location.href = u; } };
@@ -183,8 +190,8 @@ function uppdateraVarden() { $$('.vGuld').forEach((e) => { e.textContent = fmt(S
 
 // ---------- modaler
 // rutan: krysset och foten (knapparna) sitter fast, innehållet rullar (rapporten 2u7)
-function modal(html, setup, fot = '') { const m = $('#modal'), r = m.querySelector('.ruta'); r.innerHTML = `<button class="stang" aria-label="${T('Close', 'Stäng')}">✕</button><div class="inne">${html}</div>${fot ? `<div class="fot">${fot}</div>` : ''}`; m.hidden = false; r.querySelector('.stang').onclick = stangModal; m.onclick = (e) => { if (e.target === m) stangModal(); }; setup?.(r); r.querySelector('.inne').scrollTop = 0; }
-function stangModal() { $('#modal').hidden = true; }
+function modal(html, setup, fot = '') { if ($('#modal').hidden) play('oppna'); const m = $('#modal'), r = m.querySelector('.ruta'); r.innerHTML = `<button class="stang" aria-label="${T('Close', 'Stäng')}">✕</button><div class="inne">${html}</div>${fot ? `<div class="fot">${fot}</div>` : ''}`; m.hidden = false; r.querySelector('.stang').onclick = stangModal; m.onclick = (e) => { if (e.target === m) stangModal(); }; setup?.(r); r.querySelector('.inne').scrollTop = 0; }
+function stangModal() { if (!$('#modal').hidden) play('stang'); $('#modal').hidden = true; }
 
 // ---------- smedjan som i 1.0.1 (rapporten 2u6): det bästa först, vad som ändras och för vem, dubbletter ihop, det onyttiga
 // nedtonat och «Köp det bästa åt alla»
@@ -214,12 +221,12 @@ function byggnadModal(k) {
   if (k === 'yard') extra = `<div class="rad"><div class="f"><b>${T('{0} XP an hour', '{0} erfarenhet i timmen', BUILDINGS.yard.xp[niva - 1])}</b><small>${T('for heroes below your strongest hero', 'till hjältar under din starkaste hjälte')}</small></div></div>`;
   if (k === 'forge') extra = smedjan();
   modal(`<h2>${L(B.n)}</h2><p class="dim" style="margin:4px 0 8px">${T('Level {0}', 'Nivå {0}', niva)} · ${L(B.d)}</p>${extra}`, (r) => {
-    r.querySelector('#bUpp').onclick = () => { if (upgrade(k)) { st8('bygg_' + k + '_' + bLvl(k)); toast(T('{0} is now level {1}!', '{0} är nu nivå {1}!', L(B.n), bLvl(k))); uppdateraVarden(); byggnadModal(k); } };
+    r.querySelector('#bUpp').onclick = () => { if (upgrade(k)) { play('levelup'); st8('bygg_' + k + '_' + bLvl(k)); toast(T('{0} is now level {1}!', '{0} är nu nivå {1}!', L(B.n), bLvl(k))); uppdateraVarden(); byggnadModal(k); } };
     const db = r.querySelector('#bDubbel'); if (db) db.onclick = async () => { db.disabled = true; const x = await buy('treasury'); if (x === 'ok') { toast(T('Thank you! {0} is yours.', 'Tack! {0} är ditt.', pnamn('treasury'))); efterKop(); } else if (x === 'pending') toast(T('Waiting for approval.', 'Köpet väntar på godkännande.')); else if (x === 'error') toast(T('The purchase did not go through.', 'Köpet gick inte igenom. Försök igen.')); byggnadModal(k); };
-    const h = r.querySelector('#bHamta'); if (h) h.onclick = () => { const g = collectTreasury(); st8('skattkammare_tomd'); toast(T('+{0} gold', '+{0} guld', fmt(g))); uppdateraVarden(); byggnadModal(k); };
+    const h = r.querySelector('#bHamta'); if (h) h.onclick = () => { const g = collectTreasury(); play('coins'); st8('skattkammare_tomd'); toast(T('+{0} gold', '+{0} guld', fmt(g))); uppdateraVarden(); byggnadModal(k); };
     // köpet tas på direkt av den som får mest nytta (som i 1.0.1, rapporten 2m5)
     r.querySelectorAll('[data-kop]').forEach((b) => { b.onclick = () => { const id = b.dataset.kop, bu = bestUser(id); if (!buyItem(id)) return; st8('smedja_kop');
-      if (bu && equip(bu.h, id)) toast(T('{0} put on {1}.', '{0} tog på {1}.', bu.h.name, foremalNamn(id))); else toast(T('In the bag.', 'I packningen.')); persist(); uppdateraVarden(); byggnadModal(k); }; });
+      if (bu && equip(bu.h, id)) { play('equip'); } if (bu && bu.h.gear[itemInfo(id).slot] === id) toast(T('{0} put on {1}.', '{0} tog på {1}.', bu.h.name, foremalNamn(id))); else toast(T('In the bag.', 'I packningen.')); persist(); uppdateraVarden(); byggnadModal(k); }; });
     const alla = r.querySelector('#bAlla'); if (alla) alla.onclick = () => { let n = 0; for (const x of smedjePlan().list) { if (S.gold < itemPrice(x.id)) break; if (buyItem(x.id) && equip(x.h, x.id)) n++; }
       persist(); if (n) st8('smedja_alla'); if (n) toast(T('{0} heroes got new gear.', '{0} hjältar fick ny utrustning.', n)); uppdateraVarden(); byggnadModal(k); };
   }, `<div class="knapprad"><button class="btn" id="bUpp" ${kost != null && S.gold >= kost ? '' : 'disabled'}>${kost == null ? T('Highest level!', 'Högsta nivån') : T('Upgrade to level {0} · {1} gold', 'Bygg ut till nivå {0} · {1} guld', niva + 1, fmt(kost))}</button></div>`);
@@ -331,7 +338,7 @@ const BT = { B: null, q: null, auto: false, fart: 1, val: null, mal: null, ladda
 async function startaStrid(q) {
   const party = S.party.map(heroById).filter(Boolean).slice(0, 3).map((h) => ({ h, s: stats(h) }));
   const B = CB.newBattle(q, party, { pot: potions(), eth: ethers(), fea: S.feathers | 0 }, { scale: q.scale || 1 });
-  Object.assign(BT, { B, q, val: null, mal: null }); st8('strid_start');
+  Object.assign(BT, { B, q, val: null, mal: null }); st8('strid_start'); play('battle_start');
   laddarVisa(T('Loading the battle …', 'Laddar striden …'), 0);
   await S3.laddaFor(B, (a) => laddarVisa(T('Loading the battle …', 'Laddar striden …'), a));
   await S3.forbered(B, omrNyckel(q.r || 0)); laddarVisa(null);
@@ -389,7 +396,7 @@ function stridKlick(e) { const r = $('#scen').getBoundingClientRect(), u = S3.fi
 
 function visaHandling(b) { const u = BT.val?.u; $('#handling').hidden = !b; $('#vantar').hidden = b;
   if (!b) { $('#vantar').textContent = BT.aktor ? (BT.aktor.side === 'h' ? T('{0} acts…', '{0} agerar …', BT.aktor.name) : T('{0} attacks …', '{0} anfaller …', L(BT.aktor.name))) : '…'; stangArk(); return; }
-  document.documentElement.style.setProperty('--hj', HJALTAR[HJ[u.cls]].glod);
+  document.documentElement.style.setProperty('--hj', HJALTAR[HJ[u.cls]].glod); if (BT.B.turns <= 2) play('your_turn');
   const redo = u.burst >= CB.BURST_MAX, bs = $('#bSuper'); bs.disabled = !redo; bs.classList.toggle('redo', redo); bs.style.setProperty('--p', redo ? 0 : u.burst / 100);
   if (redo) visaTips('superslag');
   bs.querySelector('small').textContent = redo ? T('Hold to charge', 'Håll in för att ladda') : T('Meter {0} %', 'Mätaren {0} %', Math.round(u.burst));
@@ -448,11 +455,11 @@ async function avsluta() {
   if (B.weakHits) bumpDaily('weak4', B.weakHits);
   S.feathers = Math.max(0, (S.feathers | 0) - B.usedFea); B.usedFea = 0; B.items.fea = S.feathers; persist();
   if (B.over === 'win') {
-    S3.banner(T('Victory!', 'Seger!'), L(BT.q.n), '#ffd060'); await S3.seger(B);
+    play('victory'); S3.banner(T('Victory!', 'Seger!'), L(BT.q.n), '#ffd060'); await S3.seger(B);
     const forsta = !S.firstWin, stars = CB.starsFor(B), r = winRewards({ q: BT.q, kills: B.kills, stars, turns: B.turns, stolen: B.stolen, party }); bumpStreak(); markDay();
     if (forsta) st8('forsta_vinst'); st8('strid_vunnen'); st8(`uppdrag_${(BT.q.r | 0) + 1}_${(BT.q.i | 0) + 1}`); if (BT.q.boss && r.first) st8('boss_' + ((BT.q.r | 0) + 1)); if (stars === 3) st8('tre_stjarnor'); if (r.newHero) st8('ny_hjalte');
     BT.efter = { stars, r, q: BT.q }; segerModal(stars, r, B);
-  } else { st8('strid_forlorad'); S3.banner(T('Defeated…', 'Besegrade …'), T('The party fell', 'Hjältarna föll'), '#ff8a7a'); await S3.nederlag(); nederlagModal(); }
+  } else { play('defeat'); st8('strid_forlorad'); S3.banner(T('Defeated…', 'Besegrade …'), T('The party fell', 'Hjältarna föll'), '#ff8a7a'); await S3.nederlag(); nederlagModal(); }
 }
 function segerModal(stars, r, B) {
   const q = BT.q, ny = r.newHero ? heroById(r.newHero) : null;
