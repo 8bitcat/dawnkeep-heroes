@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Bygger en iOS-app hemma utan Mac – hela kedjan från spelkoden till ett VALID bygge i TestFlight.
 # Körs i WSL Ubuntu, från repot:
-#   bash ios-linux/bygg.sh [dawnkeep] [version] [--utan-uppladdning] [--bygge <nr>] [--hoppa-over-windows]
+#   bash ios-linux/bygg.sh [dawnkeep] [version] [--utan-uppladdning] [--bygge <nr>] [--hoppa-over-windows] [--3d]
+#   --3d: 3D-spelet (tools/stilprov/spel) i stället för spelet i js/ (app/build.mjs --3d)
 #   t.ex.  bash ios-linux/bygg.sh                                   Dawnkeep Heroes, version ur app/package.json, laddas upp
 #          bash ios-linux/bygg.sh dawnkeep 1.0 --utan-uppladdning stannar vid den signerade ipa:n
 #   Utan version: app/package.json appVersion. --bygge tvingar byggnumret,
@@ -37,12 +38,13 @@ HAR=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HAR/.." && pwd)
 anv() { sed -n '3,8p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 
-VARIANT='' VERSION='' UPPLADDNING=1 NR='' WINDOWS=1
+VARIANT='' VERSION='' UPPLADDNING=1 NR='' WINDOWS=1 D3=''
 while [ $# -gt 0 ]; do
   case "$1" in
     --utan-uppladdning) UPPLADDNING=0 ;;
     --bygge) NR=${2:?--bygge kräver ett nummer}; shift ;;
     --hoppa-over-windows) WINDOWS=0 ;;
+    --3d) D3=' --3d' ;;
     -h|--help) anv ;;
     -*) echo "okänd flagga $1"; anv ;;
     *) if [ -z "$VARIANT" ]; then VARIANT=$1; elif [ -z "$VERSION" ]; then VERSION=$1; else echo "för många argument: $1"; anv; fi ;;
@@ -87,7 +89,7 @@ echo "Bygger $NAMN ($BUNDLE, app $APPID) version $VERSION$([ $UPPLADDNING = 1 ] 
 if [ $WINDOWS = 1 ]; then
   steg "1/8 Windows: npm ci, build.mjs, cap sync ios"
   APPW=$(wslpath -w "$REPO/app")
-  (cd /mnt/c && cmd.exe /c "pushd $APPW && npm ci && node build.mjs && npx cap sync ios") \
+  (cd /mnt/c && cmd.exe /c "pushd $APPW && npm ci && node build.mjs$D3 && npx cap sync ios") \
     || stopp "Windows-stegen misslyckades (se utskriften ovan)"
 else
   steg "1/8 Windows-stegen hoppas över (--hoppa-over-windows)"

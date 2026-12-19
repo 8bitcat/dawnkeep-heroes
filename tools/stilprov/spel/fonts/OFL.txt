@@ -1,0 +1,3 @@
+Cinzel (c) The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel) and Nunito (c) The Nunito Project Authors (https://github.com/googlefonts/nunito).
+Both are licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+Downloaded from Google Fonts 2026-12-19 for offline use in the app.

@@ -2,7 +2,8 @@
 // Spelets regler är de riktiga: uppdragen, monstren, värdena, turordningen och belöningarna kommer från js/data.js,
 // js/combat.js och js/state.js. Här finns bara skärmarna och 3D-visningen. Provet sparar under egna nycklar.
 import './lagring.js';
-import { nollstall } from './lagring.js';
+import { nollstall, iAppen } from './lagring.js';
+import { buy, restore, startShop, canBuy, priceText, hasProduct } from '../../../js/shop.js';
 import { THREE, V, Figur, Kamera, nyVarld, slappVarld, laddaModell, laddaProps, finnsModell, rendera, storlek, ren, cam, skarm, vinkel, TEST } from './motor.js';
 import { byggBorg, BORG_PROPS } from './borg.js';
 import { byggKarta, NATUR_PROPS } from './natur.js';
@@ -14,7 +15,7 @@ import * as CB from '../../../js/combat.js';
 import {
   S, persist, ensureStart, heroById, stats, power, skillsOf, xpNeed, potions, ethers, winRewards, loseRewards, bumpDaily, bumpStreak,
   questOpen, starsOf, totalStars, nextStory, storyQuest, questsDone, regionOpen, bLvl, upCost, upgrade, treasuryAmount, treasuryRate, treasuryCap, treasuryFull,
-  collectTreasury, applyYard, forgeList, buyItem, itemPrice, itemName, bestUser, upgradeReady, autoEquip, PRODUCTS, ORDER, HOUR,
+  collectTreasury, applyYard, forgeList, buyItem, itemPrice, itemName, bestUser, upgradeReady, autoEquip, PRODUCTS, ORDER, HOUR, kop,
 } from '../../../js/state.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -191,7 +192,14 @@ function hjalteModal(h) {
 }
 // ---------- butiken
 const PNAMN = { crown: ['Kungapaketet', 'Allt i spelet, Aurelia och gryningsrustning åt alla'], treasury: ['Dubbel skattkammare', 'Dubbelt guld från alla strider och skattkammaren'], sunlancer: ['Aurelia, sollansiären', 'En ny hjälte som hoppar från himlen'], starter: ['Startpaketet', '1 500 guld, 5 fjädrar och bättre vapen'], feathers: ['5 gryningsfjädrar', 'Väcker hela gruppen när striden är förlorad'] };
-function ritaButik() { $('#butikLista').innerHTML = ORDER.map((k) => `<div class="rad"><span class="mport" style="border-color:var(--kant)">${{ crown: '👑', treasury: '💰', sunlancer: '☀', starter: '🎁', feathers: '✦' }[k]}</span><div class="f"><b>${PNAMN[k][0]}</b><small>${PNAMN[k][1]}</small></div><button class="btn liten" disabled>${PRODUCTS[k].usd}</button></div>`).join(''); }
+function ritaButik() { const kan = canBuy();
+  $('#butikLista').innerHTML = ORDER.filter(hasProduct).map((k) => { const agd = PRODUCTS[k].once && kop.own[k];
+    return `<div class="rad"><span class="mport" style="border-color:var(--kant)">${{ crown: '👑', treasury: '💰', sunlancer: '☀', starter: '🎁', feathers: '✦' }[k]}</span><div class="f"><b>${PNAMN[k][0]}</b><small>${PNAMN[k][1]}</small></div><button class="btn liten" data-kop="${k}" ${agd || !kan ? 'disabled' : ''}>${agd ? 'Köpt' : priceText(k)}</button></div>`; }).join('')
+    + `<div class="knapprad"><button class="btn sek liten" id="bAterstall" ${kan ? '' : 'disabled'}>Återställ köp</button></div>${kan ? '' : '<p class="dim" style="font-size:12.5px">Köp fungerar i appen.</p>'}`;
+  $$('#butikLista [data-kop]').forEach((b) => { b.onclick = async () => { b.disabled = true; const r = await buy(b.dataset.kop);
+    if (r === 'ok') { toast(`Tack! ${PNAMN[b.dataset.kop][0]} är ditt.`); efterKop(); } else if (r === 'pending') toast('Köpet väntar på godkännande.'); else if (r === 'error') toast('Köpet gick inte igenom. Försök igen.'); ritaButik(); }; });
+  $('#bAterstall').onclick = async () => { const n = await restore(); toast(n === 'error' ? 'Det gick inte att nå App Store.' : n > 0 ? `${n} köp återställda.` : 'Inga köp att återställa.'); if (n > 0) efterKop(); ritaButik(); }; }
+function efterKop() { uppdateraVarden(); synkaBorgHjaltar(); if (!$('#hjaltar').hidden) ritaHjaltar(); }
 
 // ---------- striden
 const BT = { B: null, q: null, auto: false, fart: 1, val: null, mal: null, laddar: false, prompt: null };
@@ -347,7 +355,10 @@ async function spela() {
 }
 $('#bSpela').onclick = spela;
 $('#bOm').onclick = () => modal('<h2>Börja om?</h2><p class="dim">Provets sparläge raderas. Appen påverkas inte.</p><div class="knapprad"><button class="btn" id="bJa">Börja om</button></div>', (r) => { r.querySelector('#bJa').onclick = () => { nollstall(); location.reload(); }; });
-if (S.heroes.length) { $('#bOm').hidden = false; $('#bSpela').textContent = 'Fortsätt'; }
+if (S.heroes.length) { $('#bOm').hidden = iAppen; $('#bSpela').textContent = 'Fortsätt'; }
+if (iAppen) { $('#titelText').textContent = 'Försvara Gryningsborgen med dina hjältar.';
+  try { window.Capacitor?.Plugins?.CapacitorUpdater?.notifyAppReady?.(); } catch { /* ok */ } // annars rullar självuppdateringen tillbaka
+  startShop((k) => { if (k) toast(`Tack! ${PNAMN[k][0]} är ditt.`); efterKop(); if (!$('#butik').hidden) ritaButik(); }); }
 
 laddarVisa('Laddar världen …', 0);
 await laddaProps([...BORG_PROPS, ...NATUR_PROPS], (a) => laddarVisa('Laddar världen …', a));
