@@ -40,3 +40,5 @@
   - 2s7–2s9 (7f1a325): Brann (klassen Bastion, läggs till vid start i brann.js så att 1.0:s data inte ändras) efter sista spelbara bossen, mardrömsläget (nivå +10, dubbelt guld), vinterhändelsen 19 dec–2 jan (snö, Frostvarg, vinterjakt med en gryningsfjäder).
   - Rekommenderade val jag tog: Brann blir en belöning och inte ett nytt köp (ett nytt köp vore en prisfråga). Vinterhändelsen börjar 19 dec så att den syns i TestFlight direkt. Mardröm låses upp med tre stjärnor på alla uppdrag i området.
   - 2.0 laddas upp till TestFlight men skickas inte in förrän Carl har spelat och sagt ja (överlämningen och minnet). Därför väntar 2p7 (produktsidan) och 2p8 (In-App Event), som görs i App Store Connect vid inskicket.
+
+- 2026-12-19 em: 2p7-bilderna klara i app/store/skarmbilder-3d/ (15 språk × iPhone 6,9 + iPad, 12 st per språk, INGA FEL). Laddningens bleknande «NIVÅ 2» döljs i superslagsbilden. Laddas upp först vid inskicket.
