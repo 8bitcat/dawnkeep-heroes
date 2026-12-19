@@ -1,9 +1,28 @@
-# Överlämning – Dawnkeep Heroes (heroes-tycoon), 19 dec 2026 eftermiddag
+# Överlämning – Dawnkeep Heroes (heroes-tycoon), 19 dec 2026 kväll (fönstret stängs, inget pågår)
+
+## När du väcks
+- **Inget pågår:** inga bakgrundsjobb, inga köjobb och ingen vakt.
+- **Det enda som väntar är Carls ja till 2.0 bygge 4 i TestFlight.**
+- **Säger Carl ja, skicka in 2.0 (4) så här:**
+  1. Kolla att bygget är VALID.
+  2. Kolla appen mot APPLE-FEL.md och de tio grundreglerna (likhetskollen ≤30 %).
+  3. `grep -i heroes-tycoon /d/GamesProjects/NAMNVAL.md`
+  4. CHN ska vara avstängt och släppet ska stå på AFTER_APPROVAL.
+  5. Ladda upp skärmbilderna från `app/store/skarmbilder-3d/<språk>/` (iphone69-1…6, ipad-1…6, klara på 15 språk, git ignorerar mappen). Gör dem om med `node tools/stilprov/spel/storebilder3d.mjs` om mappen saknas.
+  6. Händelsen 2p8: sätt `publish`/`start`/`slut` på `dawnkeep3d` i `asc/asc-event.mjs` (start när 2.0 är ute, högst 31 dagar). Ta fram bilderna med `tools/event-bilder.mjs` och kör `node asc/asc-event.mjs skapa dawnkeep3d`.
+  7. Bocka av: `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport heroes-tycoon --klar 2p7`, sedan samma med `--klar 2p8`.
+  8. Kolla `asc-testflight.mjs --bundle io.eightbitcat.dawnkeep` och säg version, bygge och inskicks-id till App Store-läget.
+- **Bevis:**
+  - BESLUT.md 2026-12-19 (alla delarna).
+  - Commits 6284eab … 598dc40.
+  - `bygg-2.0.log`: bygge 4 VALID 11:59, IN_BETA_TESTING, Carl INSTALLED.
+  - Proven `prov.mjs` och `_omrade-prov --alla`: INGA FEL.
+- **Öppen fråga:** ingen, utom Carls omdöme om 2.0.
 
 ## Läget nu
 - **App Store: 1.0 (bygge 2) är ute, med självuppdatering 1.0.1** (e3976a0) och alla fem köpen. Nästa självuppdatering av den gamla grafiken: `node tools/slapp.mjs 1.0.2 "…"`.
 - **TestFlight: 2.0 = hela spelet i 3D-animestil.** **Bygge 2.0 (4)** (19 dec eftermiddag, logg `bygg-2.0.log`) har alla 43 förslagen ur 2.0-rapporten (Carl valde alla i tornet): se BESLUT.md 2026-12-19 och commits 6284eab … 7b9deed. Bygge 2.0 (3) var det första 3D-bygget. Inte inskickat till App Review – Carl spelar först.
-- **Rapporten 2.0:** https://kingensdator.taildec823.ts.net/rapport/heroes-tycoon/ – 41/43 bockade. Kvar: **2p7** (produktsidan i 3D: bilderna görs med `node tools/stilprov/spel/storebilder3d.mjs` → `app/store/skarmbilder-3d/`, laddas upp när 2.0 skickas in) och **2p8** (In-App Event «Dawnkeep i 3D» i `asc/asc-event.mjs`, skickas när 2.0 skickas in).
+- **Rapporten 2.0:** https://kingensdator.taildec823.ts.net/rapport/heroes-tycoon/ – 41/43 bockade. Kvar: **2p7** (produktsidan i 3D: bilderna är KLARA i `app/store/skarmbilder-3d/`, 15 språk × iPhone 6,9 + iPad, laddas upp när 2.0 skickas in) och **2p8** (In-App Event «Dawnkeep i 3D» i `asc/asc-event.mjs`, skickas när 2.0 skickas in).
 - **Nytt i 3D-spelet (alla i `tools/stilprov/spel/`):** dagens gåva/uppgifter/jakter (raden ovanför Nästa uppdrag), fliken Vänner (1.0:s server, `js/vanner.js`), träningsarenan (Övningsgården), repliker när man trycker på en hjälte, Brann (klassen Bastion i `brann.js`, belöning efter sista spelbara bossen), mardröm (☠-knappen i uppdragsrutan när området har tre stjärnor överallt), vintern 19 dec–2 jan (`VINTER` i spel.js: snö, Frostvarg, vinterjakt). Texterna på 15 språk: `sprak/omgang1.json`, `omgang2.json`, `lagg-in.mjs`. Snabbprov med egna steg: `EXTRA=<skript> node tools/prov3d.mjs <ut> sv lang [--app]`.
 - Kolla läget: `node asc/asc-app.mjs inskick`. Pusha med `bash tools/push.sh origin master` (vanlig `git push` ger 403).
 - **Inget arbete pågår** när bygge 2.0 (4) är VALID och Carls TestFlight-inbjudan är kollad. 2.0 ska inte skickas in förrän Carl sagt ja.
@@ -22,7 +41,7 @@
 - **Artefakten** https://claude.ai/artifact/RETvA9NS65RZDffRYMM7qs är kvar på provet från 18 dec (base64-modellerna blir nu för stora för en artefakt).
 
 ## Väntar
-0. **Carls omdöme om 2.0 i TestFlight.** Säger han ja: skicka in 2.0 till App Review (iPad-bilder behövs om UIDeviceFamily behåller iPad, se varningen i bygg-2.0.log), med nya skärmbilder och texter i 3D-stilen.
+0. **Carls omdöme om 2.0 (4) i TestFlight.** Säger han ja: följ «När du väcks» överst. iPad-bilderna finns redan.
 
 ## Klart
 - **Rapportval:** 7 av 44 är klara (u1, m4, a3, u3, m14, m15, u4). u5 är markerad som pågående (`--nu`).
