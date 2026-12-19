@@ -35,7 +35,7 @@ await pg.goto(`http://127.0.0.1:${PORT}${url}`);
 await pg.waitForFunction(() => window.klar === true, null, { timeout: 120000 });
 await v(800); await bild('titel');
 await klick('#bSpela'); await pg.waitForFunction(() => !document.querySelector('#borg').hidden, null, { timeout: 120000 }); await v(1500); await bild('borg');
-if (process.env.EXTRA) { const f = await import(path.resolve(process.env.EXTRA)); await f.default({ pg, v, bild, klick, fel }); }
+if (process.env.EXTRA) { const { pathToFileURL } = await import('node:url'); const f = await import(pathToFileURL(path.resolve(process.env.EXTRA)).href); await f.default({ pg, v, bild, klick, fel }); }
 for (const k of ['treasury', 'forge']) { await klick(`#borgEtiketter [data-k="${k}"]`); await v(500); await bild('bygg-' + k); await pg.evaluate(() => { document.querySelector('#modal').hidden = true; }); }
 await klick('#meny [data-s="hjaltar"]'); await v(600); await bild('hjaltar');
 await klick('#hjalteLista [data-h]'); await v(600); await bild('hjalte'); await pg.evaluate(() => { document.querySelector('#modal').hidden = true; });

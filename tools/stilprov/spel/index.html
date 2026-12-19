@@ -166,7 +166,16 @@ h1,h2,h3{font-family:var(--rub);margin:0;letter-spacing:.02em}
 #guide .bubbla{position:fixed;left:50%;transform:translateX(-50%);width:min(340px,88vw);pointer-events:auto;padding:12px 14px 10px;border-color:var(--guld)}
 #guide .bubbla p{margin:0 0 8px;font-size:15px;line-height:1.35}
 #guide .rad2{display:flex;justify-content:space-between;gap:8px}
-#bGuide{min-width:44px;min-height:36px;font:800 16px var(--txt);color:var(--guld);cursor:pointer}
+.pill.rund{width:44px;height:44px;min-width:44px;padding:0;justify-content:center;font:800 21px var(--txt);color:var(--guld);cursor:pointer}
+/* inställningarna */
+.instrad{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 4px;border:0;border-bottom:1px solid #ffffff14;background:none;color:var(--ink);font:800 15px var(--txt);text-align:left;cursor:pointer}
+.instrad .ik{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#2a1f3d;border:1.5px solid var(--kant);font-size:17px}
+.instrad .v{margin-left:auto;color:var(--guld);font-size:14px}
+.vaxel{width:46px;height:28px;border-radius:14px;background:#3a2c52;border:1.5px solid var(--kant);position:relative;margin-left:auto}
+.vaxel::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--dim);transition:left .15s}
+.vaxel.pa{background:#8a5a14;border-color:var(--guld)}.vaxel.pa::after{left:21px;background:var(--guld)}
+.sprakval{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sprakval .btn{min-height:46px;font-size:15px}
 </style>
 </head>
 <body>
@@ -185,7 +194,7 @@ h1,h2,h3{font-family:var(--rub);margin:0;letter-spacing:.02em}
 
 <!-- borgen -->
 <div id="borg" class="lager" hidden>
-  <div class="topp"><span class="namn" data-en="Dawnkeep">Gryningsborgen</span><span class="pill"><i class="ikon guld">●</i><span class="vGuld">0</span></span><span class="pill"><i class="ikon fjader">✦</i><span class="vFjader">0</span></span><button class="pill" id="bGuide" aria-label="Guide" data-en-aria="Guide">?</button></div>
+  <div class="topp"><span class="namn" data-en="Dawnkeep">Gryningsborgen</span><span class="pill"><i class="ikon guld">●</i><span class="vGuld">0</span></span><span class="pill"><i class="ikon fjader">✦</i><span class="vFjader">0</span></span><button class="pill rund" id="bInst" aria-label="Inställningar" data-en-aria="Settings">⚙</button></div>
   <div id="borgEtiketter"></div>
   <div id="cta" class="panel"><div class="txt"><small data-en="Next quest">Nästa uppdrag</small><b id="ctaNamn">…</b></div><button class="btn" id="bCta" data-en="To the map">Till kartan</button></div>
 </div>

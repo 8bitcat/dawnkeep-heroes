@@ -9,7 +9,10 @@ import { byggBorg, BORG_PROPS } from './borg.js';
 import { byggKarta, NATUR_PROPS } from './natur.js';
 import * as S3 from './strid3d.js';
 import { startaGuide, stegGuide, guideKlar } from './guide.js';
-import { L, T, fmt, oversattSidan } from './text.js';
+import { L, T, fmt, oversattSidan, LANG, LANGS, setLang, langName } from './text.js';
+import { musicOn, soundOn, setMusic, setSfx } from '../../../js/sound.js';
+import { notisOn, setNotis } from '../../../js/notify.js';
+import { WEB, APP_STORE_ID } from '../../../js/config.js';
 import { HJ, monInfo } from './strid3d.js';
 import { HJALTAR } from '../arena/drag.js';
 import { SKILLS, BURSTS, CLASSES, MONSTERS, REGIONS, BUILDINGS, B_ORDER, ELEM, TIERS, itemInfo } from '../../../js/data.js';
@@ -135,7 +138,35 @@ async function visa(s) {
   if (s === 'butik') ritaButik();
   if (s === 'strid') vy = 'strid';
 }
-$('#bGuide').onclick = async () => { await visa('borg'); startaGuide(); };
+// ---------- inställningarna (rapporten 19 dec, 2u2): samma val som i 1.0
+const VER3D = '2.0';
+const oppnaLank = (u) => { try { const B = window.Capacitor?.Plugins?.Browser; if (B?.open) B.open({ url: u }); else window.open(u, '_blank'); } catch { location.href = u; } };
+function instModal() {
+  const vx = (pa) => `<span class="vaxel ${pa ? 'pa' : ''}" aria-hidden="true"></span>`;
+  const rad = (id, ik, text, hoger = '') => `<button class="instrad" id="${id}"><span class="ik">${ik}</span>${text}${hoger}</button>`;
+  modal(`<h2>${T('Settings', 'Inställningar')}</h2>
+    ${rad('iMusik', '♫', T('Music', 'Musik'), vx(musicOn()))}${rad('iLjud', '🔊', T('Sounds', 'Ljud'), vx(soundOn()))}${rad('iNotis', '🔔', T('Notifications', 'Notiser'), vx(notisOn()))}
+    ${rad('iSprak', '🌐', T('Language', 'Språk'), `<span class="v">${langName(LANG)}</span>`)}${rad('iGuide', '▶', T('Play the guide again', 'Spela guiden igen'))}
+    ${rad('iAterstall', '↺', T('Restore purchases', 'Återställ köp'))}${rad('iBetyg', '♥', T('Rate Dawnkeep Heroes', 'Betygsätt Dawnkeep Heroes'))}
+    ${rad('iIntegritet', '🔒', T('Privacy', 'Integritet'))}${rad('iHjalp', '?', T('Support', 'Hjälp'))}
+    <p class="dim mitt" style="font-size:12px;margin:10px 0 0">Dawnkeep Heroes ${VER3D}</p>`, (r) => {
+    r.querySelector('#iMusik').onclick = () => { setMusic(!musicOn()); instModal(); };
+    r.querySelector('#iLjud').onclick = () => { setSfx(!soundOn()); instModal(); };
+    r.querySelector('#iNotis').onclick = () => { setNotis(!notisOn()); setTimeout(instModal, 300); };
+    r.querySelector('#iSprak').onclick = sprakModal;
+    r.querySelector('#iGuide').onclick = async () => { stangModal(); await visa('borg'); startaGuide(); };
+    r.querySelector('#iAterstall').onclick = async () => { const n = await restore(); toast(n === 'error' ? T('Could not reach the App Store.', 'Det gick inte att nå App Store.') : n > 0 ? T('Purchases restored.', '{0} köp återställda.', n) : T('No purchases to restore.', 'Inga köp att återställa.')); if (n > 0) efterKop(); };
+    r.querySelector('#iBetyg').onclick = () => oppnaLank(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`);
+    r.querySelector('#iIntegritet').onclick = () => oppnaLank(WEB + 'privacy.html');
+    r.querySelector('#iHjalp').onclick = () => oppnaLank(WEB + 'support.html');
+  });
+}
+function sprakModal() {
+  modal(`<h2>${T('Language', 'Språk')}</h2><div class="sprakval">${LANGS.map(([id, namn]) => `<button class="btn ${id === LANG ? '' : 'sek'}" data-l="${id}">${namn}</button>`).join('')}</div>`, (r) => {
+    r.querySelector('.sprakval').onclick = (e) => { const b = e.target.closest('[data-l]'); if (!b) return; if (b.dataset.l === LANG) instModal(); else setLang(b.dataset.l); };
+  });
+}
+$('#bInst').onclick = instModal;
 $('#meny').onclick = (e) => { const b = e.target.closest('button'); if (b) visa(b.dataset.s); };
 $('#bCta').onclick = async () => { const n = nextStory(); await visa('karta'); if (n && n.r < SPELBARA) forberedModal(n.r, n.i); else toast(T('More areas coming soon!', 'Fler områden kommer snart!')); };
 function uppdateraVarden() { $$('.vGuld').forEach((e) => { e.textContent = fmt(S.gold); }); $$('.vFjader').forEach((e) => { e.textContent = S.feathers | 0; }); $('#vStj').textContent = totalStars(); }
