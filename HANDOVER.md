@@ -6,6 +6,7 @@
   - Bygge 5 = bygge 4 + «Fler spel från 8bitcat» i inställningarna. Det är VALID, och Carl har det INSTALLED.
   - Texterna (What's New + 3D-beskrivningen) på 15 språk ligger i `app/appstore*.md`. De är **inte uppladdade än**: kör `node asc/asc-app.mjs version`.
   - 3D-bilderna är uppe för 13 av 15 språk. **Kvar: id och ms.** Kör `node asc/asc-app.mjs bilder --om --mapp skarmbilder-3d --sprak id,ms`. Den delade ASC-nyckeln gav 429 i flera timmar på kvällen 19 dec.
+  - **UPPDATERAT 20 dec natt:** båda punkterna ovan är gjorda. Texterna på 15 språk och 3D-bilderna på alla 15 språk är uppe, och 2.0 är klar att skicka in med `node asc/asc-app.mjs skicka`. Det görs först när Carl har spelat och sagt ja (App Store-läget stoppade inskicket 20 dec). 2p7 och 2p8 står som `--vantar` i tornet.
   - Händelsebilderna finns i `app/store/event/dawnkeep3d/`.
   - Inget pågår, och inga bakgrundsjobb finns.
 - **Ny rapport för 2.0 bygge 4 (19 dec kväll):** https://kingensdator.taildec823.ts.net/rapport/heroes-tycoon/. Bygge 5 har samma spel. Ingen spelkod ändrades.
