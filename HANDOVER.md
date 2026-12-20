@@ -1,4 +1,10 @@
-# Överlämning – Dawnkeep Heroes (heroes-tycoon), 19 dec 2026 sen kväll (fönstret stängs, inget pågår)
+# Överlämning – Dawnkeep Heroes (heroes-tycoon), 20 dec 2026 kl. 16 (fönstret stängs, inget pågår)
+
+## Läget 20 dec 16:00 (tornets stängningsväckning)
+- Kollat med `node asc/asc-app.mjs inskick`: inget nytt inskick, senaste är 1.0 (a458431b…, COMPLETE). 2.0 står kvar i PREPARE_FOR_SUBMISSION med bygge 5, alla texter och bilder på 15 språk.
+- **Det enda som väntar är Carls ja till 2.0 efter att han spelat.** Tornets startsignal räknas inte som jaet (App Store-läget 20 dec). Säger han ja: följ stegen 4–8 nedan (`node asc/asc-app.mjs skicka`, sedan händelsen 2p8 och bocka av 2p7/2p8).
+- Väljer Carl förslag ur rapporten för bygge 4 (3u/3m/3a/3s/3p) först: bygg dem, nytt bygge med `bygg.sh dawnkeep 2.0 --3d`, och fråga om 2.0 ska skickas in med det nya bygget.
+- Inga bakgrundsjobb, ingen vakt, inget i byggkön eller på grafikkortet.
 
 ## När du väcks
 - **Läget 19 dec kväll:**
