@@ -1,6 +1,6 @@
 # Överlämning – Dawnkeep Heroes (heroes-tycoon), 22 dec 2026 kl. 12:30
 
-## Omritningen (22 dec): klar, till TestFlight som 2.0 (7)
+## Omritningen (22 dec): klar, 2.0 (7) är VALID och IN_BETA_TESTING i TestFlight
 - All grafik är omritad i spelets 3D-stil: världen, hjältarna, monstren, ikonerna, menyerna, titeln och porträtten. Grenen `omritning` är sammanslagen i master.
 - Före och efter: https://kingensdator.taildec823.ts.net/rapport/heroes-tycoon-omritning/ (görs med `tools/omritning.mjs` och `tools/omr-sida.py`).
 - Prov: alla 30 uppdrag, `prov.mjs`, `prov3d.mjs --app` och texten på 14 språk i 375×667 (`tools/omr-sprak.mjs`) gav INGA FEL. Likhetskollen: högst 9 %.
