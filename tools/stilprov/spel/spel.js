@@ -9,7 +9,7 @@ import { vanner } from '../../../js/vanner.js';
 import { shareGame, moreGames, loadMore, openStore } from '../../../js/flerspel.js';
 import { nollstall, iAppen } from './lagring.js';
 import { buy, restore, startShop, canBuy, priceText, hasProduct } from '../../../js/shop.js';
-import { THREE, V, Figur, Kamera, nyVarld, slappVarld, laddaModell, laddaProps, finnsModell, rendera, storlek, ren, cam, skarm, vinkel, TEST } from './motor.js';
+import { THREE, V, Figur, Kamera, nyVarld, slappVarld, laddaModell, laddaProps, prop, finnsModell, rendera, storlek, ren, cam, skarm, vinkel, TEST } from './motor.js';
 import { byggBorg, BORG_PROPS } from './borg.js';
 import { byggKarta, NATUR_PROPS } from './natur.js';
 import * as S3 from './strid3d.js';
@@ -60,7 +60,7 @@ addEventListener('resize', storleksandring);
 function loop(t) { const dt = Math.min((t - last) / 1000, 0.05); last = t; steg(dt); requestAnimationFrame(loop); }
 function steg(dt) {
   stegGuide();
-  if (vy === 'strid') { S3.steg(dt); rendera(S3.varld().scene); stridEtiketter(); return; }
+  if (vy === 'strid') { S3.steg(dt); snoSteg(S3.varld(), dt); rendera(S3.varld().scene); stridEtiketter(); return; }
   if (vy === 'karta') { stegKarta(dt); rendera(KARTA.W.scene); return; }
   stegBorg(dt); rendera(BORG.W.scene);
 }
@@ -148,7 +148,7 @@ function borgEtiketter() { const box = $('#borgEtiketter'), scen = $('#scen'), l
 
 // ---------- kartan
 function byggKartVarld(r = KARTA.r) { if (KARTA.byggd === r && KARTA.W) return; for (const f of KARTA.figs) f.ta_bort(); KARTA.figs = []; slappVarld(KARTA.W);
-  KARTA.W = nyVarld({ skugga: 10 }); KARTA.data = byggKarta(KARTA.W, omrNyckel(r)); KARTA.byggd = r; KARTA.r = r; if (vinterAktiv()) lagSno(KARTA.W, [-12, 12, -8, 10]); }
+  KARTA.W = nyVarld({ skugga: 10 }); KARTA.data = byggKarta(KARTA.W, omrNyckel(r)); KARTA.byggd = r; KARTA.r = r; if (vinterAktiv() && omrNyckel(r) !== 'glod') lagSno(KARTA.W, [-12, 12, -8, 10]); }
 // senaste området som är öppet och spelbart (dit nästa uppdrag leder)
 const aktuelltOmrade = () => { const n = nextStory(); if (n && n.r < SPELBARA) return n.r; let r = 0; while (r + 1 < SPELBARA && regionOpen(r + 1)) r++; return r; };
 async function synkaKarta() {
@@ -173,7 +173,7 @@ let kartT = 0;
 function stegKarta(dt) { kartT += dt; snoSteg(KARTA.W, dt); for (const f of KARTA.figs) { if (f.gang) { const G = f.gang; G.t += dt; const a = Math.min(1, Math.max(0, G.t / G.d)); f.pos.lerpVectors(G.fran, G.till, a); f.pos.y = 0.22 + Math.abs(Math.sin(a * Math.PI * 7)) * 0.08 * (a < 1 ? 1 : 0); if (a >= 1) { f.gang = null; f.rot = 0.5; } } f.update(dt); } if (KARTA.W.kvarn) KARTA.W.kvarn.rotation.z += dt * 0.6;
   KARTA.data.ringar.forEach((r, i) => { r.scale.setScalar(i === Math.min(questsDone(KARTA.r), 5) ? 1 + Math.sin(kartT * 4) * 0.08 : 1); });
   { const g = KARTA.figs.find((f) => f.gang); if (g) KARTA.pan = Math.max(-4.5, Math.min(4.5, g.pos.x)); }   // kameran följer gruppen när den går (2a7)
-  kartKamera(false); KARTA.kam.steg(dt, kartT); kartEtiketter(); }
+  if (!(KARTA.hall > kartT)) kartKamera(false); KARTA.kam.steg(dt, kartT); kartEtiketter(); }
 function kartEtiketter() { const box = $('#kartEtiketter'), scen = $('#scen'), N = KARTA.data.noder;
   N.forEach((p, i) => { let e = box.querySelector(`[data-i="${i}"]`);
     if (!e) { e = document.createElement('button'); e.className = 'etikett nod'; e.dataset.i = i; e.onclick = () => { if (questOpen(KARTA.r, i)) { KARTA.pan = Math.max(-4, Math.min(4, KARTA.data.noder[i].x)); forberedModal(KARTA.r, i); } else { const j = REGIONS[KARTA.r].quests.findIndex((_, k) => starsOf(KARTA.r, k) === 0); toast(j >= 0 && j < i ? T('Win quest {0} first.', 'Klara uppdrag {0} först.', j + 1) : T('Win the area before first.', 'Klara området innan först.')); } }; box.append(e); }
@@ -206,13 +206,15 @@ let forraSkarm = 'titel';
 function tona(pa) { const t = $('#tona'); t.style.transition = pa ? 'opacity .09s' : 'opacity .24s'; t.style.opacity = pa ? 0.55 : 0; }
 async function visa(s) {
   const byte = s !== forraSkarm && forraSkarm !== 'titel'; forraSkarm = s; if (byte) { tona(true); await new Promise((ok) => setTimeout(ok, 90)); }
-  for (const k of SKARMAR) $('#' + k).hidden = k !== s;
-  $('#meny').hidden = !['borg', 'karta', 'hjaltar', 'butik', 'vanner'].includes(s);
-  $$('#meny button').forEach((b) => b.setAttribute('aria-current', b.dataset.s === s));
+  // lagren och menyn byts först när den nya scenen är byggd, så att ingen bildruta visar fel knappar (4a11)
+  const bytLager = () => { for (const k of SKARMAR) $('#' + k).hidden = k !== s; $('#meny').hidden = !['borg', 'karta', 'hjaltar', 'butik', 'vanner'].includes(s); $$('#meny button').forEach((b) => b.setAttribute('aria-current', b.dataset.s === s)); };
+  if (s !== 'karta') bytLager();
   stangModal.sedan = null; stangModal(); uppdateraVarden();
   if (s === 'borg' || s === 'hjaltar' || s === 'butik' || s === 'vanner') { if (vy !== 'borg') { vy = 'borg'; borgKamera(true); } }
   if (s === 'borg') { applyYard(); if (S.firstWin) setTimeout(borgTips, 600); if ((S.stats.wins | 0) >= 2 && tipsSett('borgen')) setTimeout(() => { if (!$('#borg').hidden) visaTips('trana'); }, 900); const m = nastaMal(); $('#ctaNamn').textContent = m.namn; $('#bCta').textContent = m.typ === 'jakt' ? T('Bounties', 'Jakter') : T('To the map', 'Till kartan'); }
-  if (s === 'karta') { if (vy !== 'karta' && !visa.behall) KARTA.r = vy === 'strid' && BT.q?.kind === 'mardrom' ? BT.q.r : aktuelltOmrade(); visa.behall = false; byggKartVarld(KARTA.r); ritaOmraden(); $('#kartNamn').textContent = L(REGIONS[KARTA.r].name); await synkaKarta(); vy = 'karta'; kartKamera(true); }
+  if (s === 'karta') { if (vy !== 'karta' && !visa.behall) KARTA.r = vy === 'strid' && BT.q?.kind === 'mardrom' ? BT.q.r : aktuelltOmrade(); visa.behall = false; byggKartVarld(KARTA.r); ritaOmraden(); $('#kartNamn').textContent = L(REGIONS[KARTA.r].name); await synkaKarta(); vy = 'karta'; kartKamera(true); bytLager();
+    // Glödtopparna: kameran börjar uppe vid vulkanen och glider ner till kartan, så att områdets kännetecken syns (4a10)
+    if (omrNyckel(KARTA.r) === 'glod' && !visa.vulkan) { visa.vulkan = true; KARTA.kam.satt(V(KARTA.pan * 0.85, 9.5, 13), V(1.5, 4.5, -17), 50, 3, true); KARTA.hall = kartT + 1.4; } }
   if (s === 'hjaltar') { ritaHjaltar(); st8('hjaltar_oppnad'); }
   if (s === 'butik') { ritaButik(); st8('butik_oppnad'); st8('butik_oppnad:' + (visa.fran || 'meny')); } visa.fran = null;
   if (s === 'vanner') { ritaVanner(true); st8('vanner_oppnad'); }
@@ -313,10 +315,23 @@ function vinterJakt() { if (!vinterAktiv() || !S.firstWin) return null; const r 
   MONSTERS.frostwolf = { ...bas, n: ['Frost Wolf', 'Frostvarg'], art: 'wolf', hp: Math.round(bas.hp * 1.8), atk: Math.round(bas.atk * 1.15), gold: bas.gold * 2, xp: Math.round(bas.xp * 1.5), weak: ['fire'], res: ['frost'], boss: false };
   return { kind: 'vinter', r, lvl, main: 'frostwolf', client: 0, waves: [[pool[0], pool[1]], [pool[0], 'frostwolf', pool[1]]], par: 14, gold: Math.round(goldT(lvl) * 1.6), done: S.vinter === today(), n: ['Winter hunt', 'Vinterjakt'] }; }
 const SNO = new Map();
+// runda flingor i stället för fyrkanter (4a8)
+let flingT = null; const flingTex = () => { if (flingT) return flingT; const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 15); g.addColorStop(0, '#fff'); g.addColorStop(0.55, '#ffffffd0'); g.addColorStop(1, '#ffffff00'); x.fillStyle = g; x.beginPath(); x.arc(16, 16, 15, 0, 7); x.fill(); flingT = new THREE.CanvasTexture(c); return flingT; };
 function lagSno(W, [x0, x1, z0, z1], h = 12, n = 700, size = 0.09) { const g = new THREE.BufferGeometry(), p = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { p[i * 3] = x0 + Math.random() * (x1 - x0); p[i * 3 + 1] = Math.random() * h; p[i * 3 + 2] = z0 + Math.random() * (z1 - z0); }
-  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size, transparent: true, opacity: 0.9, depthWrite: false }));
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size: size * 1.15, map: flingTex(), alphaTest: 0.1, transparent: true, opacity: 0.95, depthWrite: false }));
   W.scene.add(m); SNO.set(W, { m, h, t: 0 }); }
+// stämningen i striden: snö under vinterjakten (4a8) och mardrömmens mörka, röda ljus (4a9)
+function stridStamning(q) { const W = S3.varld(); if (!W?.hemi) return; const sc = W.scene;
+  if (!W.ursprung) W.ursprung = { hemi: W.hemi.intensity, sun: W.sun.intensity, rim: W.rim.intensity, sunF: W.sun.color.clone(), hemiF: W.hemi.color.clone(), fog: sc.fog ? [sc.fog.color.clone(), sc.fog.near, sc.fog.far] : null, bg: sc.background };
+  const o = W.ursprung, mard = q.kind === 'mardrom';
+  W.hemi.intensity = o.hemi * (mard ? 0.6 : 1); W.sun.intensity = o.sun * (mard ? 0.6 : 1); W.rim.intensity = o.rim * (mard ? 1.6 : 1);
+  W.sun.color.copy(mard ? new THREE.Color('#ffb0a4') : o.sunF); W.hemi.color.copy(mard ? new THREE.Color('#b88a98') : o.hemiF); W.rim.color.set(mard ? '#ff3a4a' : '#a8c8ff');
+  sc.fog = mard ? new THREE.Fog('#3a0812', 9, 34) : o.fog ? new THREE.Fog(...o.fog) : null; sc.background = mard ? new THREE.Color('#2a0610') : o.bg;
+  // träningsarenan står på borgens övningsgård: gården, tunnor och höbalar runt slagfältet (4a12)
+  if (q.kind === 'ovning' && !W.gard) { W.gard = new THREE.Group(); for (const [n, x, z, r, sk] of [['m_borg_yard', 0.6, -6.5, 0, 1.25], ['m_borg_hobal', -5.2, -2.6, 0.4, 1], ['m_borg_tunna', 5.6, -2.2, 0, 1], ['m_borg_tunna', 6.2, -1.2, 0.6, 1], ['m_borg_hobal', -6, 1.6, -0.3, 1], ['m_borg_stand', -3.6, -5.2, 0.3, 1]]) { const o = prop(n); if (!o) continue; o.position.set(x, 0, z); o.rotation.y = r; o.scale.multiplyScalar(sk); W.gard.add(o); } sc.add(W.gard); }
+  if (W.gard) W.gard.visible = q.kind === 'ovning';
+  if (q.kind === 'vinter' && !SNO.get(W)) lagSno(W, [-12, 12, -10, 10], 12, 650, 0.15); if (SNO.get(W)) SNO.get(W).m.visible = q.kind === 'vinter'; }
 function snoSteg(W, dt) { const o = SNO.get(W); if (!o) return; o.t += dt; const a = o.m.geometry.attributes.position, p = a.array;
   for (let i = 0; i < p.length; i += 3) { p[i + 1] -= dt * (0.7 + (i % 7) * 0.08); p[i] += Math.sin(o.t * 0.8 + i) * dt * 0.15; if (p[i + 1] < 0) p[i + 1] = o.h; } a.needsUpdate = true; }
 const MARD_NIVA = 10, mardOppen = (r) => REGIONS[r].quests.every((_, j) => starsOf(r, j) >= 3), mardVunnen = (r, i) => !!S.mard?.[r]?.[i];
@@ -342,7 +357,9 @@ function gavaModal(res) { const sn = streakNow(), dag = res ? (S.gift.i - 1) % 7
   const msg = sn >= 2 ? T('{0} days in a row: +{1}% gold on the gift!', '{0} dagar i rad: +{1} % guld på gåvan!', sn, Math.min(100, sn * 10)) : T('A new card every day. Miss a day and you just continue where you were.', 'Ett nytt kort varje dag. Missar du en dag fortsätter du bara där du var.');
   const fick = res ? [res.gold ? `+${fmt(res.gold + res.bonus)} ${T('gold', 'guld')}` : '', res.feather ? T('+{0} Dawn Feather', '+{0} gryningsfjäder', res.feather) : '', ...(res.items || []).map(foremalNamn)].filter(Boolean).join(' · ') : '';
   modal(`<h2 class="mitt" style="color:var(--guld)">🎁 ${T('Daily gift', 'Dagens gåva')}</h2><div class="gkortrad">${kort}</div><p class="mitt dim" style="font-size:13.5px">${msg}</p>${fick ? `<p class="mitt" style="color:#8ee08a;font-weight:800;font-size:16px">${fick}</p>` : ''}`,
-    (r) => { const b = r.querySelector('#bOppna'); if (b) b.onclick = () => { const x = takeGift(); if (!x) return stangModal(); play('coins'); st8('gava'); st8('gava_dag' + ((S.gift.i - 1) % 7 + 1)); uppdateraVarden(); gavaModal(x); }; const t = r.querySelector('#bTack'); if (t) t.onclick = stangModal; },
+    (r) => { const b = r.querySelector('#bOppna'); if (b) b.onclick = () => { const fore = S.gold, x = takeGift(); if (!x) return stangModal(); b.disabled = true; play('oppna'); st8('gava'); st8('gava_dag' + ((S.gift.i - 1) % 7 + 1));
+      // kortet vänds, kistan skakar och guldet flyger till räknaren (rapporten 4a7)
+      const k = r.querySelector('.gkort.idag'); k?.classList.add('vand'); setTimeout(() => { play('coins'); gavaModal(x); const ny = $('#modal .gkort.idag'); if (ny) { ny.classList.add('fick'); if (x.gold) guldFlyg(ny, fore); else uppdateraVarden(); } else uppdateraVarden(); }, 650); }; const t = r.querySelector('#bTack'); if (t) t.onclick = stangModal; },
     `<div class="knapprad">${res ? `<button class="btn" id="bTack">${T('Thank you!', 'Tack!')}</button>` : giftReady() ? `<button class="btn" id="bOppna">🎁 ${T('Open the gift', 'Öppna gåvan')}</button>` : `<button class="btn" disabled>${T('Come back tomorrow', 'Kom tillbaka i morgon')}</button>`}</div>`);
   st8('ruta_gift'); }
 function uppgiftModal() { const list = dailyList(), d = S.daily;
@@ -559,7 +576,9 @@ const BT = { B: null, q: null, auto: false, fart: 1, val: null, mal: null, ladda
 // träningsarenan (rapporten 2s5): tre träningsmonster med mycket hälsa, full mätare och full energi varje tur
 // lan: Aurelia lånas för en strid i arenan när hon inte är köpt (rapporten 4p5)
 const kanLanaAurelia = () => !heroOfClass('sunlancer') && hasProduct('sunlancer');
-function traning(lan) { lan = lan === true && kanLanaAurelia(); st8(lan ? 'prova_aurelia' : 'ovning_start'); startaStrid({ kind: 'ovning', lan, n: ['Training arena', 'Träningsarenan'], r: 0, lvl: 1, par: 99, waves: [['glob', 'goblin', 'wolf']] }); }
+function traning(lan) { lan = lan === true && kanLanaAurelia(); st8(lan ? 'prova_aurelia' : 'ovning_start'); startaStrid({ kind: 'ovning', lan, n: ['Training arena', 'Träningsarenan'], r: 0, lvl: 1, par: 99, waves: [['halmdocka', 'halmdocka', 'halmdocka']] }); }
+// halmdockorna i träningsarenan: ofarliga mål med törnlingens rörelser i halmens färg (4a12)
+MONSTERS.halmdocka = { ...MONSTERS.goblin, n: ['Training Thornling', 'Övningstörnling'], art: 'goblin', weak: ['fire'], res: [], xp: 0, gold: 0 };
 async function startaStrid(q) {
   let grp = S.party.map(heroById).filter(Boolean).slice(0, 3);
   if (q.lan) grp = [...grp.slice(0, 2), { id: -7, cls: 'sunlancer', name: 'Aurelia', lvl: Math.max(1, topLevel()), xp: 0, gear: { w: CLASSES.sunlancer.wpn + '3', a: CLASSES.sunlancer.arm + '3', c: '' }, skin: 0, hair: 0, seenLvl: 1, isNew: false }];
@@ -571,7 +590,7 @@ async function startaStrid(q) {
   if (!(q.kind === 'story' && starsOf(q.r, q.i) > 0)) BT.auto = false; $('#bAuto').setAttribute('aria-pressed', BT.auto); if (!B.ovning) st8('strid_start'); play('battle_start');
   laddarVisa(T('Loading the battle …', 'Laddar striden …'), 0);
   await S3.laddaFor(B, (a) => laddarVisa(T('Loading the battle …', 'Laddar striden …'), a));
-  await S3.forbered(B, omrNyckel(q.r || 0)); laddarVisa(null);
+  B.mard = q.kind === 'mardrom'; await S3.forbered(B, omrNyckel(q.r || 0)); stridStamning(q); laddarVisa(null);
   await visa('strid'); ritaHkort(); ritaTidslinje(null); hud();
   S3.banner(qNamn(q), T('Wave {0} of {1}', 'Våg {0} av {1}', 1, B.waves.length), '#ffd060');
   await S3.vanta(1.5);
@@ -674,7 +693,7 @@ function hud() { ritaHkort(); if (BT.B) ritaTidslinje(BT.aktor); }
 function stridEtiketter() { const B = BT.B; if (!B) return; const box = $('#fEtiketter'), sett = new Set(), mal = malMonster(), lagda = [], bredd = $('#scen').clientWidth;
   for (const u of B.foes) { const id = u.id; sett.add(id); let e = box.querySelector(`[data-id="${id}"]`);
     if (!e) { e = document.createElement('button'); e.className = 'fetikett'; e.dataset.id = id; e.onclick = () => vald(u); box.append(e); e._u = u; }
-    const p = S3.skarmPos(u, u.boss ? 1.4 : 1), hp = S3.visHp(u); if (!p || hp <= 0 || S3.rorSig(u)) { e.hidden = true; continue; } e.hidden = false;
+    const p = S3.skarmPos(u, u.boss ? 1.4 : 1), hp = S3.visHp(u); if (!p || hp <= 0 || S3.rorSig(u) || p[0] < -10 || p[0] > bredd + 10 || p[1] < 30) { e.hidden = true; continue; } e.hidden = false; // utanför bilden: ingen skylt vid kanten (4a3)
     const html = `${L(u.name)}<div class="bar"><i style="width:${100 * hp / u.mhp}%"></i></div>${u.weak.length ? `<div class="tg">${T('WEAK', 'SVAG')}: ${u.weak.map(elNamn).join(', ')}</div>` : ''}`;
     if (e.dataset.h !== html) { e.innerHTML = html; e.dataset.h = html; }
     e.classList.toggle('vald', u === mal && !!BT.val);

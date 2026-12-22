@@ -22,9 +22,10 @@ export const HJ = { knight: 'rowan', cleric: 'mira', mage: 'pell', rogue: 'kit',
 export const MON = {
   glob: { fil: 'h_glob', ans: 'glob', ers: { ton: '#8ad0ff', skala: 0.72 } },
   goblin: { fil: 'h_tornling', ans: 'tornling' },
+  halmdocka: { fil: 'h_tornling', ans: 'tornling' },   // träningsarenans övningstörnling (4a12)
   wolf: { fil: 'h_wolf', ans: 'wolf', ers: { ton: '#b4b0c8', skala: 1.0 } },
   boar: { fil: 'h_boar', ans: 'boar', ers: { ton: '#d09070', skala: 1.75 } },
-  frostwolf: { fil: 'h_wolf', ans: 'wolf', ton: '#cfe6ff', ers: { ton: '#cfe6ff', skala: 1.1 } },
+  frostwolf: { fil: 'h_wolf', ans: 'wolf', ton: '#9ccaff', ers: { ton: '#9ccaff', skala: 1.1 } },
 };
 export const monInfo = (mid) => MON[mid] || (finnsModell('h_' + mid) ? { fil: 'h_' + mid, ans: mid } : { fil: 'h_tornling', ans: 'tornling', ers: { ton: '#c0a0ff', skala: 1 } });
 // vilket drag i arenan som visar en förmåga
@@ -88,7 +89,7 @@ const hmitten = () => V(1.9, 0, 1.05);
 // skapar figurerna för en strid (hjältarna) och första vågen. Hjältarna går in från höger, monstren från vänster.
 export async function forbered(B, omr = 'ang') {
   omrade(omr);
-  for (const [, f] of figs) f.ta_bort(); figs.clear(); handlingar = []; later = []; for (const s of siffror) s.el.remove(); siffror = [];
+  for (const [, f] of figs) { f.mardAura?.stopp(); f.ta_bort(); } figs.clear(); handlingar = []; later = []; for (const s of siffror) s.el.remove(); siffror = [];
   for (let i = 0; i < B.heroes.length; i++) { const u = B.heroes[i], namn = HJ[u.cls], g = await laddaModell('h_' + namn);
     const f = new Figur(W, g, namn, HJALTAR[namn]); f.u = u; f.vis = u.hp; const [x, z] = HPLATS[i]; f.hem.set(x, 0, z); f.pos.set(x + 5, 0, z); f.ga = { fran: f.pos.clone(), till: f.hem.clone(), t: 0, d: 0.9 + i * 0.12 }; figs.set(u, f); }
   await nyaMonster(B, true);
@@ -98,7 +99,8 @@ async function nyaMonster(B, intro) {
   const pl = fplatser(B.foes), ord = [...B.foes].sort((a, b) => (b.boss ? 1 : 0) - (a.boss ? 1 : 0));
   for (let i = 0; i < ord.length; i++) { const u = ord[i], m = await monsterGltf(u.mid);
     const def = m.ans === 'tornling' ? MONSTER.h_tornling : { vapen: [], glod: '#ff8a5a', hp: 1 };
-    const f = new Figur(W, m.g, m.ans, def, { skala: m.skala, ton: m.ton, monster: true }); f.u = u; f.vis = u.hp; const [x, z] = pl[i] || pl[pl.length - 1];
+    // mardröm: monstren rödtonade med röd glöd (4a9)
+    const f = new Figur(W, m.g, m.ans, def, { skala: m.skala, ton: B.mard ? '#ff9a9a' : m.ton, monster: true }); f.u = u; if (B.mard) f.mardAura = F.aura(() => f.pos, { farg: '#ff2a3a', farg2: '#ff6a5a', niva: () => 0.2, liv: 600 }); f.vis = u.hp; const [x, z] = pl[i] || pl[pl.length - 1];
     f.hem.set(x, 0, z); f.pos.set(x - 5.5, 0, z); f.ga = { fran: f.pos.clone(), till: f.hem.clone(), t: 0, d: 0.8 + i * 0.15 }; figs.set(u, f);
     if (!intro) F.burst(f.hem.clone().setY(0.4), 16, { typ: 'rok', farg: '#c8b890', farg2: '#6a5a40', s: [0.4, 1.0], fart: 1.2, livP: 0.8, a: 0.6 }); }
 }
@@ -108,12 +110,14 @@ export async function nyVag(B) { play('wave'); if (!harBoss(B)) banner(T('Wave {
 function oversikt(direkt = false) { sagLage = 'oversikt'; const st = cam.aspect < 0.9;
   if (st) kam.satt(V(0.8, 6.4, 16.8), V(0.3, 1.5, 1.1), 55, 2.5, direkt); else kam.satt(V(0.9, 3.2, 10.8), V(0.2, 1.0, 1.0), 40, 2.5, direkt); }
 // närbilden tar med både den som gör något och målet (rapporten 2a4): avståndet räknas så att båda ryms i bildens bredd
-function narbild(a, b, k = 3.5, extra = 0) { sagLage = 'nar'; const st = cam.aspect < 0.9, m = a.clone().lerp(b, 0.5), d = a.distanceTo(b);
+// figurens storlek: 1 för en hjälte, större för stora bossar, så att kameran backar och hela figuren syns (rapporten 4a2)
+const figHojd = (f) => { try { return Math.max(1, Math.min(3.2, f.hojd() / 2.1)); } catch { return 1; } };
+function narbild(a, b, k = 3.5, extra = 0, hojd = 1) { sagLage = 'nar'; const st = cam.aspect < 0.9, m = a.clone().lerp(b, 0.5), d = a.distanceTo(b);
   const fov = (st ? 44 : 40) * Math.PI / 180, hfov = 2 * Math.atan(Math.tan(fov / 2) * cam.aspect), behov = (d / 2 + 1.3) / Math.tan(hfov / 2);
-  const z = Math.max((st ? 8.4 : 5.0) + d * (st ? 0.9 : 0.55) - extra, behov);
-  const pos = m.clone().add(V(st ? 1.8 : 0.6, 1.8 + extra * 0.4 + Math.max(0, z - 9) * 0.12, z)); kam.satt(pos, m.clone().add(V(0, 0.95, 0)), st ? 44 : 40, k); }
-function egenbild(f, k = 3) { sagLage = 'nar'; const st = cam.aspect < 0.9, p = f.pos.clone(), dir = f.u.side === 'h' ? -1 : 1;
-  kam.satt(p.clone().add(V(dir * 2.2, 1.4, st ? 5.4 : 3.4)), p.clone().add(V(0, 1.0, 0)), 40, k); }
+  const z = Math.max(((st ? 8.4 : 5.0) + d * (st ? 0.9 : 0.55) - extra) * (0.35 + 0.65 * hojd), behov);
+  const pos = m.clone().add(V(st ? 1.8 : 0.6, 1.8 * hojd + extra * 0.4 + Math.max(0, z - 9) * 0.12, z)); kam.satt(pos, m.clone().add(V(0, 0.95 * hojd, 0)), st ? 44 : 40, k); }
+function egenbild(f, k = 3) { sagLage = 'nar'; const st = cam.aspect < 0.9, p = f.pos.clone(), dir = f.u.side === 'h' ? -1 : 1, h = figHojd(f);
+  kam.satt(p.clone().add(V(dir * 2.2 * h, 1.4 * h, (st ? 5.4 : 3.4) * h)), p.clone().add(V(0, 1.0 * h, 0)), 40, k); }
 export { bossEntre };
 export function seVal(u) { const f = figs.get(u); if (!f) return; markera(u); oversikt(); }
 export function markera(u) { const f = u && figs.get(u); markor.visible = !!f; if (f) { markor.userData.f = f; markor.material.color.set(f.def.glod || '#ffd870'); } }
@@ -145,7 +149,10 @@ function plan(d) { if (planCache.has(d)) return planCache.get(d);
   for (const k of Object.keys(d.fx || {}).map(Number).sort((a, b) => a - b)) { try { d.fx[k](c); } catch { /* bara räkning */ } }
   const p = { n, lak, forsta: Math.min(...Object.keys(d.fx || { 10: 0 }).map(Number).filter((k) => k >= 6).concat([12])) }; planCache.set(d, p); return p; }
 
-function siffra(text, typ, pos, farg) { const e = document.createElement('div'); e.className = 'tal ' + typ; e.textContent = text; if (farg) e.style.color = farg; el.tal.append(e); siffror.push({ el: e, pos: pos.clone(), t: 0, typ }); }
+// texter över samma figur läggs på olika höjd i stället för ovanpå varandra (rapporten 4a6, 4a3)
+function siffra(text, typ, pos, farg) { const e = document.createElement('div'); e.className = 'tal ' + typ; e.textContent = text; if (farg) e.style.color = farg; el.tal.append(e);
+  const p = pos.clone(), n = siffror.filter((s) => s.t < 0.7 && Math.hypot(s.pos.x - p.x, s.pos.z - p.z) < 0.6).length; p.y += n * 0.42;
+  siffror.push({ el: e, pos: p, t: 0, typ, w: 0 }); }
 function text(f, t, farg) { siffra(t, 'text', f.punkt('huvud').add(V(0, 0.3 + rnd() * 0.1, 0)), farg); }
 export function banner(t, sub, f) { const b = el.banner; b.querySelector('b').textContent = t; b.querySelector('small').textContent = sub || ''; b.style.setProperty('--f', f || '#ffd060'); b.classList.remove('syns'); void b.offsetWidth; b.classList.add('syns'); }
 
@@ -160,7 +167,9 @@ function visaTraff({ e, extra }, aktor) {
   if (ko) fall(f); else if (!f.handling) { if (f.u.guard) { F.kupol(() => f.punkt('mark'), { farg: '#9ad8ff', r: 0.8, liv: 0.5 }); f.uttryck('ont', 0.4); } else f.spela('hit'); }
   el.hud?.();
 }
-function fall(f) { play(f.u.side === 'm' ? 'ko' : 'ko_hero'); if (f.u.side === 'm') { f.dod = true; f.spela(f.har('dod') ? 'dod' : 'hit'); f.dodT = 0; f.uttryck('dod', 99); }
+function fall(f) { play(f.u.side === 'm' ? 'ko' : 'ko_hero'); if (f.u.side === 'm') { f.dod = true; f.mardAura?.stopp(); f.mardAura = null; f.spela(f.har('dod') ? 'dod' : 'hit'); f.dodT = 0; f.uttryck('dod', 99);
+    // bossen faller i slowmotion med kameran på sig, en vit blixt och skakning (rapporten 4a4)
+    if (f.u.boss) { F.slow(1.6, 0.28); F.blixt.farg = '#fff4d0'; F.blixt.a = 0.55; F.skaka(0.5); egenbild(f, 1.4); F.ring(f.punkt('mark'), { farg: '#ffd060', r1: 3.6, liv: 1.2 }); F.burst(f.punkt('brost'), 40, { typ: 'stjarna', farg: '#fff', farg2: '#ffb040', s: [0.16, 0.03], fart: 2.4, upp: 1.2, livP: 1.2 }); banner(T('Boss defeated!', 'Bossen besegrad!'), Lt(f.u.name), '#ffd060'); } }
   else { f.spela('hit'); f.fallMal = 1; f.uttryck('ont', 99); f.ko = true; text(f, T('DOWN', 'FÄLLD'), '#ff8a7a'); } }
 function resa(f) { play('revive'); f.fallMal = 0; f.ko = false; f.tillf = null; f.idle(); F.pelare(f.punkt('mark'), { farg: '#ffe8a0', r: 0.5, h: 4, liv: 0.9 }); F.ring(f.punkt('mark'), { farg: '#ffe070', r1: 2, liv: 0.6 }); text(f, T('Revived!', 'UPPSTÅNDEN').toUpperCase(), '#ffe08a'); }
 function visaOvrig(e) {
@@ -248,7 +257,7 @@ export async function spelaHjalte(u, act, ev, o = {}) {
   else if (act.id === 'attack') { fig.kombo = !fig.kombo; dn = fig.kombo ? 'slag1' : 'slag2'; const sv = H.drag[dn].namn; namnText = T(SLAG_EN[sv] || sv, sv); }
   else { dn = DRAG[u.cls]?.[act.id] || 'trollA'; namnText = Lt(SKILLS[act.id].n); if (dn === 'super') niva = 1; }
   const d = H.drag[dn]; const sk = act.kind === 'burst' ? BURSTS[u.cls] : SKILLS[act.id]; traffLjud = fxLjud(sk.fx, sk.el); if (act.kind === 'burst') play('burst');
-  if (dn === 'super' || act.kind === 'burst') { egenbild(fig, 4); later.push({ t: tid + 0.3, fn: () => narbild(fig.pos, mal.pos, 3, 0.6) }); } else narbild(fig.pos, mal.pos, 3.2);
+  if (dn === 'super' || act.kind === 'burst') { egenbild(fig, 4); later.push({ t: tid + 0.3, fn: () => narbild(fig.pos, mal.pos, 3, 0.6, Math.max(figHojd(fig), figHojd(mal))) }); } else narbild(fig.pos, mal.pos, 3.2, 0, Math.max(figHojd(fig), figHojd(mal)));
   await spelaUpp(fig, mal, d, ev, { k, niva, klipp: dn, random: sk.tgt === 'random', banderoll: [namnText, act.kind === 'burst' ? `${T('Dawnburst', 'Superslag').toUpperCase()} · ${T('level {0}', 'nivå {0}', niva)}` : H.namn, H.glod] });
   oversikt();
 }
@@ -263,7 +272,7 @@ export async function spelaMonster(u, ev) {
   const use = ev.find((e) => e.t === 'use'), id = use?.id || 'hit', sk = MSKILLS[id] || MSKILLS.hit; traffLjud = fxLjud(sk.fx, sk.el);
   const traffMal = ev.find((e) => e.t === 'hit')?.tgt; const mal = figs.get(traffMal) || [...figs.values()].find((x) => x.u.side === 'h' && !x.ko) || fig;
   const d = monsterDrag(fig, sk, id);
-  if (d.narstrid || sk.tgt === 'hero') narbild(fig.pos, mal.pos, 3.2); else { sagLage = 'oversikt'; oversikt(); }
+  if (d.narstrid || sk.tgt === 'hero') narbild(fig.pos, mal.pos, 3.2, 0, Math.max(figHojd(fig), figHojd(mal))); else { sagLage = 'oversikt'; oversikt(); }
   await spelaUpp(fig, mal, d, ev, { klipp: 'attack', banderoll: [Lt(sk.n), Lt(u.name), u.boss ? '#ff6a5a' : '#c8ff90'] });
   if (u.charge) { F.aura(() => fig.pos, { farg: '#a050ff', niva: () => 2, liv: 1.2 }); }
   oversikt();
@@ -311,11 +320,12 @@ export async function nederlag() { markera(null); const hj = [...figs.values()].
   await vanta(1.8); }
 // nivå upp: en ljuspelare och «NIVÅ 2!» över hjälten innan segerrutan (rapporten 2a9). lista = [{ u, niva }]
 export async function nivaUpp(lista) { if (!lista.length) return; play('levelup');
-  lista.forEach(({ u, niva }, i) => later.push({ t: tid + i * 0.35, fn: () => { const f = figs.get(u); if (!f) return;
+  // en hjälte i taget, med namnet, så att texterna inte ligger över varandra (rapporten 4m11)
+  lista.forEach(({ u, niva }, i) => later.push({ t: tid + i * 0.95, fn: () => { const f = figs.get(u); if (!f) return; if (i) play('levelup');
     F.pelare(f.punkt('mark'), { farg: '#fff0a0', r: 0.55, h: 5, liv: 1.2 }); F.ring(f.punkt('mark'), { farg: '#ffe070', r1: 2.2, liv: 0.8 });
     F.burst(f.punkt('brost'), 18, { typ: 'stjarna', farg: '#fff', farg2: '#ffd040', s: [0.12, 0.03], fart: 1.6, upp: 1.4, livP: 0.9 });
-    siffra(T('LEVEL {0}!', 'NIVÅ {0}!', niva), 'niva', f.punkt('huvud').add(V(0, 0.45, 0)), '#fff4c0'); } }));
-  await vanta(1.2 + lista.length * 0.35); }
+    siffra(`${u.name}: ${T('LEVEL {0}!', 'NIVÅ {0}!', niva)}`, 'niva', f.punkt('huvud').add(V(0, 0.45, 0)), '#fff4c0'); } }));
+  await vanta(1.4 + lista.length * 0.95); }
 // bossen kommer: kameran mot bossen, namnet i helbild och marken skakar (rapporten 2a10)
 async function bossEntre(B) { const u = B.foes.find((x) => x.boss), f = u && figs.get(u); if (!f) return false;
   await vanta(0.9); egenbild(f, 2.2); F.skaka(0.5); play('charge');
@@ -323,7 +333,7 @@ async function bossEntre(B) { const u = B.foes.find((x) => x.boss), f = u && fig
   await vanta(2.2); oversikt(); return true; }
 export const harBoss = (B) => B.foes.some((x) => x.boss);
 export function aterupplivaAlla(B) { for (const u of B.heroes) { const f = figs.get(u); if (f) { f.vis = u.hp; resa(f); } } oversikt(); }
-export function rensa() { for (const [, f] of figs) f.ta_bort(); figs.clear(); markera(null); for (const s of siffror) s.el.remove(); siffror = []; handlingar = []; later = []; }
+export function rensa() { for (const [, f] of figs) { f.mardAura?.stopp(); f.ta_bort(); } figs.clear(); markera(null); for (const s of siffror) s.el.remove(); siffror = []; handlingar = []; later = []; }
 
 // ---------- etiketter och val av mål
 // monstret anfaller eller går in: då göms skylten (rapporten 2a6)
@@ -362,8 +372,9 @@ export function steg(dtReal) {
   el.flash.style.background = F.blixt.farg; el.flash.style.opacity = F.blixt.a.toFixed(3);
 }
 function stegSiffror(dt) { const Wd = el.scen.clientWidth, Hd = el.scen.clientHeight;
-  for (let i = siffror.length - 1; i >= 0; i--) { const s = siffror[i]; s.t += dt; const liv = s.typ === 'text' ? 1.4 : 1.1; if (s.t > liv) { s.el.remove(); siffror.splice(i, 1); continue; }
+  for (let i = siffror.length - 1; i >= 0; i--) { const s = siffror[i]; s.t += dt; const liv = s.typ === 'niva' ? 1.7 : s.typ === 'text' ? 1.4 : 1.1; if (s.t > liv) { s.el.remove(); siffror.splice(i, 1); continue; }
     const p = s.pos.clone().add(V(0, s.t * 0.5, 0)).project(cam); const sc = s.t < 0.1 ? 0.4 + s.t / 0.1 : s.t < 0.22 ? 1.4 - (s.t - 0.1) / 0.12 * 0.4 : 1;
-    const sx = Math.max(40, Math.min(Wd - 40, (p.x + 1) / 2 * Wd)), sy = Math.max(80, Math.min(Hd - 230, (1 - p.y) / 2 * Hd));   // 40 punkter innanför kanten (2a4)
+    if (!s.w) s.w = s.el.offsetWidth || 60; const hw = s.w / 2 + 40;   // hela texten minst 40 punkter innanför kanten (2a4, 4a6)
+    const sx = Math.max(hw, Math.min(Wd - hw, (p.x + 1) / 2 * Wd)), sy = Math.max(80, Math.min(Hd - 230, (1 - p.y) / 2 * Hd));
     s.el.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-50%) scale(${(sc * (s.typ === 'krit' ? 1.35 : 1)).toFixed(3)})`; s.el.style.opacity = s.t > liv - 0.3 ? (liv - s.t) / 0.3 : 1; } }
 export const fxResize = (h) => F?.resize(h);
