@@ -18,7 +18,7 @@ const BAS = window.MODELLER || '../modeller/', ANS = window.ANSIKTEN || '../../b
 // ---------- renderaren
 export const ren = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: TEST, powerPreference: 'high-performance' });
 ren.setPixelRatio(Math.min(devicePixelRatio, 1.75)); ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap;
-ren.toneMapping = THREE.NeutralToneMapping; ren.toneMappingExposure = 1.0;
+ren.toneMapping = THREE.NoToneMapping; ren.toneMappingExposure = 1.0;
 export const cam = new THREE.PerspectiveCamera(42, 1, 0.1, 300);
 const pass = new RenderPass(new THREE.Scene(), cam), comp = new EffectComposer(ren, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); comp.addPass(pass);
 const linjer = new LinjePass(pass.scene, cam); comp.addPass(linjer);
@@ -44,14 +44,14 @@ const LOVMAT = /^(lov|lov_ljus|lov_mork|barr|barr_ljus)$/, HUD = /^(hud|ansikte|
 export function styla(root, { linje = 0.007, ton = null, figur = false } = {}) {
   const add = [], tonF = ton ? new THREE.Color(ton) : null;
   root.traverse((o) => { if (!o.isMesh || o.userData.ingenStil || o.userData.kontur || o.userData.stylad) return; o.userData.stylad = true; const s = o.material, bak = o.userData.ingenLinje, lov = LOVMAT.test(s.name), lyser = s.emissive && s.emissive.getHex() !== 0;
-    o.castShadow = !bak; o.receiveShadow = true; if (!bak && !lov) o.layers.enable(1);
+    o.castShadow = !bak; o.receiveShadow = true; if (lov) o.layers.enable(2); else if (!bak) o.layers.enable(1);
     const metal = s.metalness > 0.5, face = s.name === 'ansikte', har = figur && /^har/.test(s.name), c = s.color.clone(); if (tonF && !face) c.multiply(tonF);
     // helsvarta ytor (underdräkt, mörk metall) lyfts till en mörk ton med färg, så att formerna syns
-    if (!face && !lyser) { const h = {}; c.getHSL(h); if (h.l < 0.07) { c.lerp(new THREE.Color(figur ? '#3a3a5c' : '#4a3a4c'), 0.55 * (1 - h.l / 0.07) + 0.12); } }
+    if (!face && !lyser) { const h = {}; c.getHSL(h); if (h.l < 0.07) { c.lerp(new THREE.Color(figur ? '#4c4a7a' : '#5a4658'), 0.50 * (1 - h.l / 0.07) + 0.12); } }
     const m = malad({ color: c, emissive: s.emissive, emissiveIntensity: s.emissiveIntensity || 1, map: s.map || null, transparent: s.transparent, opacity: s.opacity, side: s.side }, lov ? 'lov' : HUD.test(s.name) && figur ? 'hud' : har ? 'har' : metal ? 'metall' : figur ? 'figur' : 'sak');
     if (face) { m.emissive = new THREE.Color('#ffffff'); m.emissiveIntensity = 0.10; m.emissiveMap = s.map; (root.userData.ansikten ||= []).push(m); }
     m.name = s.name; o.material = m; if (linje && !bak && !lov && (!lyser || face)) add.push(o); });
-  for (const o of add) { const l = o.clone(false); l.material = konturMat((/^har/.test(o.material.name) ? 0.6 : 1) * linje * (figur ? 1.25 : 1) / Math.max(o.scale.x, 0.3), o.material.name === 'ansikte' ? new THREE.Color('#c88a6a') : o.material.color); l.castShadow = false; l.receiveShadow = false; l.layers.disable(1); l.userData.kontur = true;
+  for (const o of add) { const l = o.clone(false); l.material = konturMat((/^har/.test(o.material.name) ? 0.6 : 1) * linje * (figur ? 1.25 : 1) / Math.max(o.scale.x, 0.3), o.material.name === 'ansikte' ? new THREE.Color('#c88a6a') : o.material.color); l.castShadow = false; l.receiveShadow = false; l.layers.disable(1); l.layers.disable(2); l.userData.kontur = true;
     if (o.isSkinnedMesh) { o.parent.add(l); l.position.copy(o.position); l.quaternion.copy(o.quaternion); l.scale.copy(o.scale); } else { o.add(l); l.position.set(0, 0, 0); l.rotation.set(0, 0, 0); l.scale.set(1, 1, 1); } }
 }
 

@@ -15,20 +15,20 @@ export const NATUR_PROPS = Object.keys(FOT).map((n) => 'm_n_' + n);
 
 // ---------- områdenas färger, ljus och omfärgning av modellerna (materialnamn → färg eller {c, e, k})
 const PAL = {
-  ang: { sky: OMR.ang.sky, moln: 20, molnF: '#ffffffd0', mark: OMR.ang.mark, stig: '#d8c08a', dimma: '#c8d8ec', kart: [18, 44], strid: [24, 70],
-    gras: OMR.ang.grasF, grasH: 0.34, kulle: ['#6aa84a', '#5e9a42'], vatten: '#4aa0e0', ljus: null, nod: {}, f: {} },
+  ang: { sky: OMR.ang.sky, moln: 20, molnF: '#ffffffd0', mark: OMR.ang.mark, stig: '#dcc99c', dimma: '#c8d8ec', kart: [18, 44], strid: [24, 70],
+    gras: OMR.ang.grasF, grasH: 0.34, kulle: ['#6aa84a', '#5e9a42'], vatten: '#4aa0e0', ljus: null, nod: {}, f: { lov_mork: '#1f6344', lov: '#3f9a46', lov_ljus: '#8bcf52', barr: '#1f6450', barr_ljus: '#3a8c5c' } },
   skog: { sky: [[0, '#1c3a3a'], [0.55, '#4e7a62'], [1, '#b8d0a0']], moln: 8, molnF: '#ffffff40', mark: ['#3e6a36', ['#2a4a2aaa', '#6a5a3aaa'], ['#3a6a34', '#2e5a2c', '#4a7a3a']],
-    stig: '#8a6a4a', dimma: '#5a7a62', kart: [14, 36], strid: [16, 52], gras: OMR.skog.grasF, grasH: 0.3, kulle: ['#2e5a34', '#284e2e'], vatten: '#3a8a8a',
+    stig: '#b0946a', dimma: '#5a7a62', kart: [14, 36], strid: [16, 52], gras: OMR.skog.grasF, grasH: 0.3, kulle: ['#2e5a34', '#284e2e'], vatten: '#3a8a8a',
     ljus: { sol: '#ffe8b0', solI: 1.7, hs: '#d0e8c0', hm: '#2a3a24', hI: 0.85, rim: '#b0f0c0' },
     nod: { nodsten: '#c8bca0', nodsten_mork: '#94886e' },
-    f: { lov_ljus: '#5a8a44', lov: '#3e6a38', lov_mork: '#24482a', mossa: '#4e7a3a', ormbunke: '#3e7a3a', ormbunke_ljus: '#5a9a48', sten: '#8e8a7e', klippa: '#7e7a70', barr_ljus: '#34784a', barr: '#245a38' } },
+    f: { lov_ljus: '#8cc04e', lov: '#4f9446', lov_mork: '#2a6446', mossa: '#6a9a48', ormbunke: '#3e7a3a', ormbunke_ljus: '#5a9a48', sten: '#8e8a7e', klippa: '#7e7a70', barr_ljus: '#4a9660', barr: '#2c6a50' } },
   krypta: { sky: [[0, '#120c22'], [0.55, '#33285a'], [1, '#76609a']], moln: 10, molnF: '#d8c8ff30', mark: ['#4a4a5c', ['#2a2a3caa', '#5e5a6eaa'], ['#4e5a50', '#3e4a42', '#5e6a5e']],
     stig: '#6e6880', dimma: '#3a3058', kart: [13, 34], strid: [15, 50], gras: ['#4a5a4c', '#3a4a40', '#5a6a58', '#2e3a32'], grasH: 0.26, kulle: ['#3a3a4e', '#2e2e42'], vatten: '#4a3a8a',
     ljus: { sol: '#b8b0ff', solI: 1.35, hs: '#8a80c8', hm: '#241e3a', hI: 0.95, rim: '#c080ff', rimI: 1.7 },
     nod: { nodsten: '#aaa2ba', nodsten_mork: '#7a7290' },
     f: { lov_ljus: '#5a6a4a', lov: '#44523c', lov_mork: '#2e3a2c', mossa: '#4e6a4a', sten: '#8a84a0', klippa: '#6e6884', bark: '#4a3e44', barr_ljus: '#2e4a3e', barr: '#22382e', hangmossa: '#6a7a5a' } },
   glod: { sky: [[0, '#1e0808'], [0.5, '#6a1e14'], [0.85, '#d0602a'], [1, '#f0a050']], moln: 12, molnF: '#40202060', mark: ['#3a2c2a', ['#1e1414aa', '#5a3628aa'], ['#4a3430', '#2e2220', '#5a4038']],
-    stig: '#7a5a4a', dimma: '#5a2a1e', kart: [14, 38], strid: [20, 100], gras: ['#4a3a2a', '#3a2c20', '#5a4630', '#2a1e16'], grasH: 0.2, kulle: ['#3a2826', '#2e201e'], vatten: '#ff7020',
+    stig: '#8c7470', dimma: '#5a2a1e', kart: [14, 38], strid: [20, 100], gras: ['#4a3a2a', '#3a2c20', '#5a4630', '#2a1e16'], grasH: 0.2, kulle: ['#3a2826', '#2e201e'], vatten: '#ff7020',
     ljus: { sol: '#ffb070', solI: 1.7, hs: '#ffa070', hm: '#3a1a10', hI: 0.9, rim: '#ff6a30', rimI: 1.7 },
     nod: { nodsten: '#7a6a64', nodsten_mork: '#4e4240', banner: '#e06a20' },
     f: { sten: '#4e403e', mossa: '#2e2422', klippa: '#4a3c3a', dodbark: '#2e2426', hangmossa: '#3a2a22', lov_ljus: '#5a4a3a', lov: '#3a2e26', lov_mork: '#2a201c' } },
@@ -45,7 +45,7 @@ const STIL = {
   ang: { sol: ['#fff0cc', 2.4], skugga: '#7f8fd0', ljus: '#fff1cf', rim: '#fffbe6', m: ['#62a53e', '#93c850', '#3f8440'], him: { topp: '#2f7fd6', mitt: '#74bdf0', botten: '#d8f0ee', moln: '#fffdf4', molnSkugga: '#a9c6ec', antal: 10, berg: [[0.26, '#9cc0dc', 1], [0.17, '#7fb0b4', 0.7], [0.09, '#74aa78', 0.3]], sno: '#ffffff', sol: [0.40, 0.18, 34, '#fff0b0'] }, dimma: '#cfe9ea' },
   skog: { sol: ['#ffeeb0', 2.2], skugga: '#5a86a0', ljus: '#fff3b8', rim: '#e8ffc8', m: ['#4c8840', '#7cb04a', '#2f6640'], him: { topp: '#2c7a86', mitt: '#6fb8a0', botten: '#d6ecb4', moln: '#f4ffd8', molnSkugga: '#98cbaa', antal: 6, berg: [[0.30, '#8cc0a0', 0.5], [0.22, '#5e9c80', 0.4], [0.13, '#417c62', 0.6]], sol: [0.42, 0.42, 40, '#fff6b0'] }, dimma: '#b4d8a4' },
   krypta: { sol: ['#cfd4ff', 2.2], skugga: '#5a5fb4', ljus: '#dfe6ff', rim: '#c8d8ff', m: ['#5f7474', '#7f948a', '#4a5670'], him: { topp: '#1c1a4c', mitt: '#4a4694', botten: '#a49ad6', moln: '#8f8ad0', molnSkugga: '#5a549e', antal: 7, berg: [[0.24, '#6660aa', 1], [0.15, '#4c4788', 0.8]], mane: [0.42, 0.30, 52, '#d0d0ff'], stjarnor: 260 }, dimma: '#8d86c4' },
-  glod: { sol: ['#ffd8a0', 2.3], skugga: '#8a5a78', ljus: '#ffe0b0', rim: '#ffb070', m: ['#6e5450', '#8c6a58', '#533f48'], him: { topp: '#4a1c3a', mitt: '#b8443a', botten: '#ffb45e', moln: '#d86a4a', molnSkugga: '#7a3044', antal: 9, berg: [[0.22, '#9a4644', 1.2], [0.13, '#6c3240', 1]], strimmor: '#ffce7a', sol: [0.60, 0.80, 44, '#ffd070'] }, dimma: '#d98052' },
+  glod: { sol: ['#ffd8a0', 2.3], skugga: '#8a5a78', ljus: '#ffe6c8', rim: '#ffb070', m: ['#5e4c56', '#7c6460', '#443846'], him: { topp: '#4a1c3a', mitt: '#b8443a', botten: '#ffb45e', moln: '#d86a4a', molnSkugga: '#7a3044', antal: 9, berg: [[0.22, '#9a4644', 1.2], [0.13, '#6c3240', 1]], strimmor: '#ffce7a', sol: [0.60, 0.80, 44, '#ffd070'] }, dimma: '#d98052' },
   skymning: { sol: ['#ffd2c8', 2.2], skugga: '#7a5cb8', ljus: '#ffe2d8', rim: '#ffb8e8', m: ['#6f6490', '#94809e', '#544a7c'], him: { topp: '#2a1a5c', mitt: '#9a4a9c', botten: '#ffab92', moln: '#f08aa8', molnSkugga: '#8a4a98', antal: 9, berg: [[0.24, '#a05c9c', 1.2], [0.15, '#6c4488', 1]], stjarnor: 150, mane: [0.58, 0.24, 46, '#ffd0e8'], strimmor: '#ffc4a8' }, dimma: '#c684a4' },
 };
 function ljus(W, O, omr) { const L = STIL[omr]; W.sun.color.set(L.sol[0]); W.sun.intensity = L.sol[1]; W.hemi.color.set('#ffffff'); W.hemi.groundColor.set(L.m[0]); W.hemi.intensity = 0.9;
@@ -134,7 +134,7 @@ const KART_OMR = {
     S.stro(['blommor'], 28, [-9, 9, -3.5, 5.5], { s: [0.45, 0.7], glapp: 0.6, villkor: (x, z) => !nara(x, z, 0.6) });
     S.stro(['sten1', 'sten2'], 12, [-9, 9, -3, 5], { s: [0.35, 0.5] });
     S.stro(['lov1', 'lov2', 'buske1'], 8, [-11, 11, 4.6, 7.5], { s: [0.4, 0.5] });
-    S.lagg('klippa1', -8.5, -12.5, { s: 0.75, fjarr: true }); S.lagg('klippa2', 7.2, -13, { s: 0.8, fjarr: true }); S.lagg('klippa1', 13, -9, { s: 0.6, fjarr: true }); S.lagg('klippa2', -13.5, -8, { s: 0.6, fjarr: true });
+   
     kullar(S, [[-6, -17, 9, 2.6, 4], [5, -18, 10, 3.2, 4], [-16, -12, 7, 2.4, 5], [16, -13, 7, 2.6, 5]], S.O.kulle);
   },
   skog(S, kurva) {
@@ -149,7 +149,7 @@ const KART_OMR = {
     S.stro(['buske1', 'gran3', 'sten2', 'sten1'], 16, [-9, 9, -2, 4.4], { s: [0.35, 0.5] });
     S.stro(['gran3', 'buske1', 'tornsnar'], 10, [-11, 11, 4.6, 7.5], { s: [0.4, 0.5] });
     S.stro(['gran1', 'gran2'], 8, [-12, -7.2, -2, 4.5], { s: [0.45, 0.6] }); S.stro(['gran1', 'gran2'], 8, [7.2, 12, -2, 4.5], { s: [0.45, 0.6] });
-    S.lagg('klippa2', -9, -12, { s: 0.7, fjarr: true }); S.lagg('klippa1', 8, -13, { s: 0.7, fjarr: true });
+   
     kullar(S, [[-6, -17, 10, 3, 4], [6, -18, 10, 3.4, 4]], S.O.kulle);
   },
   krypta(S, kurva) {
@@ -162,7 +162,7 @@ const KART_OMR = {
     S.stro(['tornsnar', 'rotbage', 'sten1'], 12, [-9, 9, -3, 4.5], { s: [0.35, 0.45] });
     S.stro(['dodtrad1', 'dodtrad2', 'gran2', 'gran1'], 28, [-13, 13, -13, -5], { s: [0.5, 0.75], glapp: 0.7, fjarr: true });
     S.stro(['grav1', 'grav2', 'sten1'], 8, [-11, 11, 4.6, 7.5], { s: [0.4, 0.5] });
-    S.lagg('klippa1', -8, -12, { s: 0.75, fjarr: true }); S.lagg('klippa2', 7, -13, { s: 0.8, fjarr: true });
+   
     kullar(S, [[-6, -17, 10, 3, 4], [6, -18, 10, 3.4, 4]], S.O.kulle);
   },
   glod(S, kurva) {
@@ -229,7 +229,7 @@ const STRID_OMR = {
     S.stro(['buske1', 'buske2'], 14, [-16, 16, -12, 2], { s: [0.8, 1.1] });
     S.stro(['blommor'], 40, [-16, 16, -14, 8], { s: [0.8, 1.2], glapp: 0.6 });
     S.stro(['sten1', 'sten2'], 10, [-16, 16, -12, 6], { s: [0.6, 0.9] });
-    S.lagg('klippa1', -26, -44, { s: 2.4, fjarr: true }); S.lagg('klippa2', 24, -48, { s: 2.8, fjarr: true }); S.lagg('klippa1', 2, -58, { s: 3.0, fjarr: true });
+   
     kullar(S, [[-22, -46, 26, 6, 10], [22, -52, 30, 8, 10], [0, -62, 34, 7, 10]], S.O.kulle);
   },
   skog(S) {
@@ -253,7 +253,7 @@ const STRID_OMR = {
     S.stro(['dodtrad1', 'dodtrad2'], 10, [-22, 22, -20, -3], { s: [1.0, 1.4] });
     S.stro(['tornsnar', 'rotbage', 'sten1', 'sten2'], 12, [-16, 16, -14, 4], { s: [0.8, 1.1] });
     S.stro(['dodtrad1', 'dodtrad2', 'gran1', 'gran2', 'kolonn_bruten'], 24, [-40, 40, -40, -18], { s: [1.2, 1.8], glapp: 0.7, fjarr: true });
-    S.lagg('klippa1', -26, -44, { s: 2.4, fjarr: true }); S.lagg('klippa2', 24, -48, { s: 2.8, fjarr: true });
+   
     kullar(S, [[-22, -46, 26, 6, 10], [22, -52, 30, 8, 10], [0, -60, 30, 6, 10]], S.O.kulle);
   },
   glod(S) {
@@ -275,7 +275,7 @@ const STRID_OMR = {
     S.stro(['dodtrad1', 'dodtrad2'], 10, [-20, 20, -18, -3], { s: [1.0, 1.4] });
     S.stro(['grav1', 'grav3', 'kolonn_bruten', 'sten1', 'sten2'], 18, [-16, 16, -14, 4], { s: [0.8, 1.1] });
     S.stro(['dodtrad1', 'dodtrad2', 'kristall', 'klippa2', 'kolonn', 'ruin'], 24, [-40, 40, -40, -18], { s: [1.2, 1.8], glapp: 0.7, fjarr: true });
-    S.lagg('klippa1', -28, -46, { s: 2.4, fjarr: true }); S.lagg('klippa2', 26, -48, { s: 2.8, fjarr: true });
+   
     kullar(S, [[-22, -50, 26, 6, 10], [22, -54, 30, 8, 10]], S.O.kulle);
   },
 };

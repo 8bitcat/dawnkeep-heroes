@@ -10,6 +10,7 @@ export class LinjePass extends Pass {
     this.rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
     this.rt.depthTexture = new THREE.DepthTexture(1, 1);
     this.nmat = new THREE.MeshNormalMaterial();
+    this.dmat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }); // löven (lager 2) skymmer linjerna men får inga egna
     this.quad = new FullScreenQuad(new THREE.ShaderMaterial({
       uniforms: { tCol: { value: null }, tNor: { value: null }, tDep: { value: null }, px: { value: new THREE.Vector2() }, cn: { value: 0.1 }, cf: { value: 100 },
         styrka: { value: styrka }, veck: { value: veck } },
@@ -19,7 +20,7 @@ export class LinjePass extends Pass {
         void main(){
           vec4 c = texture2D(tCol, vUv);
           float d0 = texture2D(tDep, vUv).r;
-          vec3 n = texture2D(tNor, vUv).rgb * 2.0 - 1.0; float d = lin(d0);
+          vec4 n4 = texture2D(tNor, vUv); if (n4.a < 0.5 && d0 < 0.9999) { gl_FragColor = c; return; } vec3 n = n4.rgb * 2.0 - 1.0; float d = lin(d0);
           float e = 0.0, nara = (1.0 - smoothstep(7.0, 20.0, d) * 0.72) * 0.85, bort = 1.0 - smoothstep(26.0, 60.0, d) * 0.85;
           vec2 o[4]; o[0] = vec2(px.x, 0.0); o[1] = vec2(-px.x, 0.0); o[2] = vec2(0.0, px.y); o[3] = vec2(0.0, -px.y);
           for (int i = 0; i < 4; i++) {
@@ -38,7 +39,8 @@ export class LinjePass extends Pass {
     const s = this.scene, bg = s.background, fog = s.fog, mask = this.cam.layers.mask;
     s.background = null; s.fog = null; s.overrideMaterial = this.nmat; this.cam.layers.set(1);
     const cc = ren.getClearColor(new THREE.Color()), ca = ren.getClearAlpha();
-    ren.setClearColor(0x8080ff, 1); ren.setRenderTarget(this.rt); ren.clear(); ren.render(s, this.cam);
+    ren.setClearColor(0x8080ff, 0); ren.setRenderTarget(this.rt); ren.clear(); const ac = ren.autoClear, sm = ren.shadowMap.autoUpdate; ren.autoClear = false; ren.shadowMap.autoUpdate = false;
+    this.cam.layers.set(2); s.overrideMaterial = this.dmat; ren.render(s, this.cam); this.cam.layers.set(1); s.overrideMaterial = this.nmat; ren.render(s, this.cam); ren.autoClear = ac; ren.shadowMap.autoUpdate = sm;
     s.background = bg; s.fog = fog; s.overrideMaterial = null; this.cam.layers.mask = mask; ren.setClearColor(cc, ca);
     const u = this.quad.material.uniforms;
     u.tCol.value = readBuffer.texture; u.tNor.value = this.rt.texture; u.tDep.value = this.rt.depthTexture; u.cn.value = this.cam.near; u.cf.value = this.cam.far;

@@ -80,7 +80,7 @@ h1,h2,h3{font-family:var(--rub);margin:0;letter-spacing:.02em}
 #omraden.slut{-webkit-mask-image:none;mask-image:none}
 #omrPil{position:absolute;right:6px;top:calc(60px + var(--st));width:30px;height:36px;display:grid;place-items:center;border-radius:10px;background:#1a1228e6;border:1.5px solid var(--guld);color:var(--guld);font:900 24px/1 var(--txt);pointer-events:none;animation:pil 1.2s ease-in-out infinite}
 @keyframes pil{50%{transform:translateX(4px)}}
-.nod{width:50px;height:50px;border-radius:50%;border:3px solid var(--guld);background:radial-gradient(circle at 40% 30%,#4a3a6a,#1f1730);font:900 20px var(--rub);color:var(--ink);display:grid;place-items:center;box-shadow:0 4px 14px #000a;position:relative;transform:translate(-50%,-115%)}
+.nod{width:50px;height:50px;border-radius:50%;border:3px solid var(--guld);background:radial-gradient(circle at 40% 30%,#4a3a6a,#1f1730);font:900 20px var(--rub);color:var(--ink);display:grid;place-items:center;box-shadow:0 4px 14px #000a;transform:translate(-50%,24%)}
 .nod.boss{border-color:#ff6a5a;width:58px;height:58px;font-size:22px}
 .nod.last{filter:grayscale(1) brightness(.6)}
 .nod.nasta{animation:puls 1.2s ease-in-out infinite}
@@ -146,7 +146,7 @@ details.fall summary::after{content:'▾';margin-left:auto;color:var(--dim)}deta
 #vaginfo b{font:800 14px var(--rub);color:var(--guld)}
 .sknapp{min-width:44px;min-height:44px;border-radius:12px;border:1.5px solid var(--kant);background:#1a1228e6;font:900 13px var(--txt)}
 .sknapp[aria-pressed=true]{border-color:var(--guld);color:var(--guld);background:#3a2610e6}
-.fetikett{position:absolute;left:0;top:0;transform:translate(-50%,-100%);width:96px;padding:4px 6px 6px;border-radius:10px;background:#1a1228d8;border:1.5px solid #8a3a3a;text-align:center;font:800 11px var(--txt);min-height:44px}
+.fetikett{position:absolute;left:0;top:0;transform:translate(-50%,-100%);min-width:96px;width:max-content;max-width:150px;padding:4px 6px 6px;border-radius:10px;background:#1a1228d8;border:1.5px solid #8a3a3a;text-align:center;font:800 11px var(--txt);min-height:44px}
 .fetikett .bar{height:6px;margin-top:3px}.fetikett .bar i{background:linear-gradient(90deg,#d84a3a,#ff9a6a)}
 .fetikett .tg{font-size:9.5px;color:#ffd860}
 .fetikett.vald{border-color:#ffd040;box-shadow:0 0 0 2px #ffd04066,0 0 16px #ffd04088}

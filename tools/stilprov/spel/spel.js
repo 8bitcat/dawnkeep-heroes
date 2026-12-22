@@ -9,7 +9,8 @@ import { vanner } from '../../../js/vanner.js';
 import { shareGame, moreGames, loadMore, openStore } from '../../../js/flerspel.js';
 import { nollstall, iAppen } from './lagring.js';
 import { buy, restore, startShop, canBuy, priceText, hasProduct } from '../../../js/shop.js';
-import { THREE, V, Figur, Kamera, nyVarld, slappVarld, laddaModell, laddaProps, prop, finnsModell, rendera, storlek, ren, cam, skarm, vinkel, TEST } from './motor.js';
+import { THREE, V, Figur, Kamera, nyVarld, slappVarld, laddaModell, laddaProps, prop, finnsModell, rendera, storlek, styla, ren, cam, skarm, vinkel, TEST } from './motor.js';
+import { malad } from './stil.js';
 import { byggBorg, BORG_PROPS } from './borg.js';
 import { byggKarta, NATUR_PROPS } from './natur.js';
 import * as S3 from './strid3d.js';
@@ -71,34 +72,32 @@ function byggBorgVarld() { BORG.W = nyVarld({ skugga: 14 }); BORG.ank = byggBorg
 // som damm virvlar kring och som sedan försvinner
 const BFARG = { treasury: '#f0c45a', forge: '#e8602a', chapel: '#7ab0ff', yard: '#6ac85a' };
 BORG.flaggor = {}; BORG.anim = [];
+const BROT = { treasury: [-4.3, -3.6, 0.35], forge: [4.3, -3.6, -0.35], chapel: [-4.7, 0.9, 0.55], yard: [4.6, 1.1, -0.5] };   // samma plats och vridning som i borg.js
+// en fana: svalstjärt i byggnadens färg med guldkant och en sol (hängande) eller en vimpel (på stång)
+function fana(farg, w, h, liggande) { const g = new THREE.Group(), form = (q) => { const s = new THREE.Shape(), a = w * q / 2, b = h * q / 2; if (liggande) { s.moveTo(-w / 2, b); s.lineTo(a, b * 0.55); s.lineTo(a * 0.55, 0); s.lineTo(a, -b * 0.55); s.lineTo(-w / 2, -b); } else { s.moveTo(-a, h / 2); s.lineTo(a, h / 2); s.lineTo(a, -b); s.lineTo(0, -b + w * 0.42 * q); s.lineTo(-a, -b); } s.closePath(); return new THREE.ShapeGeometry(s); };
+  const kant = new THREE.Mesh(form(1), new THREE.MeshStandardMaterial({ color: '#f0bc48', side: THREE.DoubleSide })); g.add(kant); for (const z of [0.012, -0.012]) { const d = new THREE.Mesh(form(0.84), new THREE.MeshStandardMaterial({ color: farg, side: THREE.DoubleSide })); d.position.z = z; g.add(d); }
+  if (!liggande) { const sol = new THREE.Mesh(new THREE.CircleGeometry(w * 0.2, 14), new THREE.MeshStandardMaterial({ color: '#ffe9a8', side: THREE.DoubleSide })); sol.position.set(0, h * 0.1, 0.022); g.add(sol); } return g; }
 function nivaFlaggor(k) { const W = BORG.W, gamla = BORG.flaggor[k]; if (gamla) W.scene.remove(gamla);
-  const b = BORG.ank.bygg[k]; if (!b) return; const box = new THREE.Box3().setFromObject(b), n = Math.max(0, bLvl(k) - 1), g = new THREE.Group();
-  const duk = new THREE.MeshStandardMaterial({ color: BFARG[k], roughness: 0.6, side: THREE.DoubleSide, emissive: BFARG[k], emissiveIntensity: 0.3 }), kant = new THREE.MeshStandardMaterial({ color: '#4a2a18', roughness: 0.8 });
-  const inre = box.min.x > 0 ? box.min.x : box.max.x, ut = box.min.x > 0 ? 1 : -1;   // sidan mot gårdens mitt, och riktningen utåt
-  if (k === 'treasury' || k === 'forge') {
-    // hängande fanor på framsidan, högt upp där kapellet och övningsgården inte skymmer
-    const h = box.max.y - box.min.y;
-    for (let i = 0; i < n; i++) { const x = inre + ut * (0.55 + i * 0.62), y = box.min.y + h * 0.76;
-      const f = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.95), duk); f.position.set(x, y, box.max.z + 0.12); f.userData.vaj = i; g.add(f);
-      const st = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.06, 0.06), kant); st.position.set(x, y + 0.5, box.max.z + 0.12); g.add(st);
-      if (i === n - 1 && n >= 5) { const kr = new THREE.Mesh(new THREE.OctahedronGeometry(0.13), new THREE.MeshStandardMaterial({ color: '#ffd860', emissive: '#ffb020', emissiveIntensity: 0.8 })); kr.position.set(x, y + 0.72, box.max.z + 0.12); g.add(kr); } }
-  } else {
-    // vimplar på stänger framför byggnaden
-    for (let i = 0; i < n; i++) { const x = inre + ut * (0.35 + i * 0.75), z = box.max.z + 0.35;
-      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 2.1, 6), kant); st.position.set(x, 1.05, z); g.add(st);
-      const f = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.4), duk); f.position.set(x - ut * 0.31, 1.82, z); f.userData.vaj = i; g.add(f);
-      if (i === n - 1 && n >= 5) { const kr = new THREE.Mesh(new THREE.OctahedronGeometry(0.13), new THREE.MeshStandardMaterial({ color: '#ffd860', emissive: '#ffb020', emissiveIntensity: 0.8 })); kr.position.set(x, 2.25, z); g.add(kr); } }
-  }
-  W.scene.add(g); BORG.flaggor[k] = g; return g; }
+  const b = BORG.ank.bygg[k]; if (!b) return; const [bx, bz, rot] = BROT[k], n = Math.max(0, bLvl(k) - 1), g = new THREE.Group(), inv = new THREE.Matrix4().makeRotationY(-rot).multiply(new THREE.Matrix4().makeTranslation(-bx, 0, -bz)), box = new THREE.Box3(), v = V(), delar = [];
+  b.traverse((o) => { if (!o.isMesh || o.userData.kontur) return; const p = o.geometry.attributes.position, st = Math.max(1, Math.floor(p.count / 400)); for (let i = 0; i < p.count; i += st) box.expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(inv)); });
+  g.position.set(bx, 0, bz); g.rotation.y = rot; const tra = () => new THREE.MeshStandardMaterial({ color: '#7a4a28' }), hang = k === 'treasury' || k === 'forge', bred = Math.min(3.4, (box.max.x - box.min.x) * 0.9), steg = n > 1 ? Math.min(0.7, bred / n) : 0;
+  if (hang && n) { // en stång med hängande fanor på två stolpar framför byggnaden
+    const z = box.max.z + 0.18, y = 2.15, l = Math.max(0.9, steg * (n - 1) + 0.8); const st = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, l + 0.3, 8), tra()); st.rotation.z = Math.PI / 2; st.position.set(0, y, z); g.add(st);
+    for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.065, y + 0.12, 8), tra()); m.position.set(s * l / 2, (y + 0.12) / 2, z); g.add(m); const kn = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), new THREE.MeshStandardMaterial({ color: '#f0bc48' })); kn.position.set(s * l / 2, y + 0.17, z); g.add(kn); }
+    for (let i = 0; i < n; i++) { const f = fana(BFARG[k], Math.min(0.46, (steg || 0.46) * 0.86), 0.82, false); f.position.set((i - (n - 1) / 2) * steg, y - 0.45, z + 0.05); f.userData.vaj = i; g.add(f); delar.push(f.position); }
+  } else for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * steg, z = box.max.z + 0.3, st = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 1.7, 8), tra()); st.position.set(x, 0.85, z); g.add(st);
+    const f = fana(BFARG[k], 0.5, 0.32, true); f.position.set(x + 0.28, 1.5, z); f.userData.vaj = i; g.add(f); delar.push(V(x, 1.45, z)); }
+  if (n >= 5) { const p = delar[n - 1], kr = new THREE.Mesh(new THREE.OctahedronGeometry(0.13), new THREE.MeshStandardMaterial({ color: '#ffd860', emissive: '#ffb020', emissiveIntensity: 0.8 })); kr.position.set(p.x, p.y + 0.75, p.z); g.add(kr); }
+  styla(g, { linje: 0.014 }); W.scene.add(g); BORG.flaggor[k] = g; return g; }
 function byggUtEffekt(k) { const W = BORG.W, b = BORG.ank.bygg[k]; if (!b) return; const box = new THREE.Box3().setFromObject(b), c = box.getCenter(V(0, 0, 0)), sz = box.getSize(V(0, 0, 0));
   // byggnadsställning av trä runt byggnaden: stolpar i hörnen och plankor i tre höjder
-  const stalln = new THREE.Group(), tra = new THREE.MeshStandardMaterial({ color: '#b07a40', roughness: 0.9, transparent: true }), h = sz.y * 0.85;
+  const stalln = new THREE.Group(), tra = malad({ color: '#b07a40', transparent: true }), h = sz.y * 0.85;
   const x0 = box.min.x - 0.15, x1 = box.max.x + 0.15, z0 = box.min.z - 0.15, z1 = box.max.z + 0.15;
   for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.12, h, 0.12), tra); m.position.set(x, h / 2, z); stalln.add(m); }
   for (const y of [h * 0.3, h * 0.6, h * 0.92]) { for (const z of [z0, z1]) { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.1, 0.22), tra); m.position.set((x0 + x1) / 2, y, z); stalln.add(m); }
     for (const x of [x0, x1]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.1, z1 - z0), tra); m.position.set(x, y, (z0 + z1) / 2); stalln.add(m); } }
   W.scene.add(stalln);
-  const damm = []; for (let i = 0; i < 34; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.28 + Math.random() * 0.3, 7, 5), new THREE.MeshBasicMaterial({ color: '#eadcbc', transparent: true, opacity: 0.9 }));
+  const damm = []; for (let i = 0; i < 34; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.28 + Math.random() * 0.3, 7, 5), malad({ color: '#f2e2c4', transparent: true, opacity: 0.9 }, 'figur'));
     const v = Math.random() * Math.PI * 2; m.position.set(c.x + Math.cos(v) * sz.x * 0.55, 0.15 + Math.random() * 0.8, c.z + Math.sin(v) * sz.z * 0.55); m.userData.v = V(Math.cos(v) * 1.2, 0.5 + Math.random() * 0.9, Math.sin(v) * 1.2); W.scene.add(m); damm.push(m); }
   const g = nivaFlaggor(k); if (g) g.scale.setScalar(0.01);
   BORG.anim.push({ t: 0, steg(dt) { this.t += dt; const a = this.t;

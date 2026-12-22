@@ -41,7 +41,7 @@ const LJUS = (sort) => {
   ${metall ? `float ny = normal.y + normal.x * -0.25; float h1 = smoothstep(0.30, 0.36, ny) * (1.0 - smoothstep(0.66, 0.72, ny)), h2 = smoothstep(-0.05, -0.10, ny) * (1.0 - smoothstep(-0.30, -0.42, ny));
   fa = mix(fa, fa * 0.62, h2 * 0.8); fa += (bas * 0.55 + 0.10) * h1 * (0.35 + 0.65 * s1);` : ''}
   ${sort === 'sak' ? 'float fot = 1.0 - smoothstep(0.0, 0.85, vVarld.y); fa = mix(fa, fa * 0.72 + markFarg(vVarld.xz) * uSkugga * 0.22, fot * 0.55);' : ''}
-  ${mark ? '' : `vec3 vd = normalize(vViewPosition); float fr = 1.0 - clamp(dot(normal, vd), 0.0, 1.0); fa += uRim * (0.25 + bas) * smoothstep(${lov ? '0.90, 0.99' : '0.70, 0.80'}, fr) * smoothstep(0.0, 0.5, dot(normal, normalize(vec3(0.35, 0.8, -0.25)))) * ${metall ? '0.34' : hud ? '0.10' : lov ? '0.05' : '0.20'};`}
+  ${mark ? '' : `vec3 vd = normalize(vViewPosition); float fr = 1.0 - clamp(dot(normal, vd), 0.0, 1.0); fa += uRim * (0.25 + bas) * smoothstep(${lov ? '0.90, 0.99' : '0.70, 0.80'}, fr) * smoothstep(0.0, 0.5, dot(normal, normalize(vec3(0.35, 0.8, -0.25)))) * ${metall ? '0.38' : hud ? '0.10' : lov ? '0.05' : sort === 'figur' ? '0.42' : '0.18'};`}
   fa += dir / max(lj, 0.02) * clamp(lj - 1.12, 0.0, 2.5) * 0.45;
   outgoingLight = fa + totalEmissiveRadiance; }
 #include <opaque_fragment>`; };
@@ -91,9 +91,12 @@ export function malaHimmel(W, { topp, mitt, botten, moln = null, molnSkugga = nu
   berg.forEach(([hojd, f, tagg = 1], li) => { const N = 128, p = []; const f1 = 2 + li, f2 = 5 + li * 2, a0 = r() * 6, a1 = r() * 6, a2 = r() * 6;
     for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2; const j = i === N ? p[0][2] : r(); p.push([i / N * B, horis - H * hojd * (0.50 + 0.26 * Math.sin(a * f1 + a0) + 0.16 * Math.sin(a * f2 + a1) + 0.10 * Math.sin(a * 13 + a2) * tagg) - j * H * 0.022 * tagg, j]); }
     p[N][1] = p[0][1]; const gg = g.createLinearGradient(0, horis - H * hojd, 0, horis + 10); gg.addColorStop(0, f); gg.addColorStop(1, mix2(f, botten, 0.55)); g.fillStyle = gg; g.beginPath(); g.moveTo(0, H); for (const [x, y] of p) g.lineTo(x, y); g.lineTo(B, H); g.fill();
-    // ljusa sidor mot vänster, och snö på topparna
-    for (let i = 1; i < N; i++) { const [x, y] = p[i]; if (y < p[i - 1][1] && y < p[i + 1][1]) { const d = (horis - y) * (0.35 + p[i][2] * 0.3), w = B / N; g.fillStyle = mix2(f, '#fff0d8', 0.22); g.globalAlpha = 0.7; g.beginPath(); g.moveTo(x, y); g.lineTo(p[i - 1][0], p[i - 1][1]); g.lineTo(x - w * 0.9, y + d); g.lineTo(x - w * 0.15, y + d * 0.55); g.fill(); g.globalAlpha = 1;
-      if (sno && horis - y > H * hojd * 0.62) { const q = d * 0.34; g.fillStyle = sno; g.beginPath(); g.moveTo(x, y - 1); g.lineTo(x + w * 0.55, y + q * 0.9); g.lineTo(x + w * 0.2, y + q * 0.6); g.lineTo(x, y + q * 1.25); g.lineTo(x - w * 0.25, y + q * 0.65); g.lineTo(x - w * 0.6, y + q); g.fill(); } } } });
+    // ljusa sidor mot vänster och snö på topparna, målade inom bergets form
+    g.save(); g.beginPath(); g.moveTo(0, H); for (const [x, y] of p) g.lineTo(x, y); g.lineTo(B, H); g.clip(); let sist = -99;
+    for (let i = 2; i < N - 1; i++) { const [x, y] = p[i]; if (!(y < p[i - 1][1] && y < p[i + 1][1]) || i - sist < 4) continue; sist = i; const d = horis - y, w = d * 0.62;
+      g.fillStyle = mix2(f, '#fff0d8', 0.20); g.globalAlpha = 0.75; g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x - w, y + d); g.lineTo(x - w * 0.55, y + d); g.lineTo(x - w * 0.22, y + d * 0.52); g.lineTo(x - w * 0.26, y + d * 0.34); g.lineTo(x + w * 0.05, y + d * 0.16); g.fill(); g.globalAlpha = 1;
+      if (sno && d > H * hojd * 0.55) { const q = d * 0.20; g.fillStyle = sno; g.beginPath(); g.moveTo(x - q * 1.6, y - q); g.lineTo(x + q * 1.6, y - q); g.lineTo(x + q * 1.5, y + q * 1.1); g.lineTo(x + q * 0.75, y + q * 0.7); g.lineTo(x + q * 0.35, y + q * 1.5); g.lineTo(x - q * 0.2, y + q * 0.8); g.lineTo(x - q * 0.8, y + q * 1.6); g.lineTo(x - q * 1.5, y + q * 0.9); g.fill(); } }
+    g.restore(); });
   const hz = g.createLinearGradient(0, horis - 60, 0, horis + 20); hz.addColorStop(0, botten + '00'); hz.addColorStop(1, botten); g.fillStyle = hz; g.fillRect(0, horis - 60, B, 80); g.fillStyle = botten; g.fillRect(0, horis + 19, B, H);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4;
   // kupolen: v = 0,20 av bilden ligger vid horisonten, toppen 62 grader upp
@@ -163,7 +166,7 @@ export function vaxLov(g, namn) { const kallor = []; g.scene.traverse((o) => { i
   const tri = [], A = V(), B = V(), Cc = V(), box = new THREE.Box3(); let tot = 0;
   for (const o of kallor) { const p = o.geometry.attributes.position, nn = o.geometry.attributes.normal, ix = o.geometry.index, n = ix ? ix.count : p.count, nm = new THREE.Matrix3().getNormalMatrix(o.matrixWorld);
     for (let i = 0; i < n; i += 3) { const id = [0, 1, 2].map((k) => (ix ? ix.getX(i + k) : i + k)), v = id.map((k) => V().fromBufferAttribute(p, k).applyMatrix4(o.matrixWorld)), no = id.map((k) => V().fromBufferAttribute(nn, k).applyMatrix3(nm).normalize()); A.subVectors(v[1], v[0]); B.subVectors(v[2], v[0]); const yta = Cc.crossVectors(A, B).length() / 2; if (yta < 1e-6) continue; tot += yta; tri.push({ v, no, t: tot }); v.forEach((q) => box.expandByPoint(q)); } }
-  const stl = barr ? 0.34 : buske ? 0.17 : 0.27, n = Math.min(barr ? 900 : 1700, Math.round(tot / (stl * stl) * (barr ? 1.0 : 1.55))), ut = [[], [], []], un = [[], [], []], h = Math.max(0.01, box.max.y - box.min.y);
+  const stl = barr ? 0.34 : buske ? 0.17 : /jatte/.test(namn) ? 0.40 : 0.27, n = Math.min(barr ? 900 : /jatte/.test(namn) ? 3600 : 1700, Math.round(tot / (stl * stl) * (barr ? 1.0 : 1.55))), ut = [[], [], []], un = [[], [], []], h = Math.max(0.01, box.max.y - box.min.y);
   for (let i = 0; i < n; i++) { const m = r() * tot; let lo = 0, hi = tri.length - 1; while (lo < hi) { const k = (lo + hi) >> 1; if (tri[k].t < m) lo = k + 1; else hi = k; } const T = tri[lo]; let a = r(), b = r(); if (a + b > 1) { a = 1 - a; b = 1 - b; }
     const p = T.v[0].clone().multiplyScalar(1 - a - b).addScaledVector(T.v[1], a).addScaledVector(T.v[2], b), N = T.no[0].clone().multiplyScalar(1 - a - b).addScaledVector(T.no[1], a).addScaledVector(T.no[2], b).normalize(); if (N.y < -0.55 && r() < 0.6) continue;
     const s = stl * (0.65 + r() * 0.7); p.addScaledVector(N, (r() - 0.2) * s * 0.55); let u, w;

@@ -7,7 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const DELAR = ['port', 'mur', 'mur_b', 'mur_c', 'torn', 'torn_bla', 'treasury', 'forge', 'chapel', 'yard', 'brunn',
   'tunna', 'lada', 'hobal', 'vagn', 'stand', 'lykta', 'fana', 'fana_bla', 'blomlada', 'gang', 'kant'];
-const TRAD = ['m_n_lov1', 'm_n_lov2', 'm_n_lov3', 'm_n_gran1', 'm_n_buske1'];
+const TRAD = ['m_n_lov1', 'm_n_lov2', 'm_n_lov3', 'm_n_gran1', 'm_n_buske1', 'm_n_gran2'];
 export const BORG_PROPS = [...DELAR.map((n) => 'm_borg_' + n), ...TRAD];
 const TEST = new URLSearchParams(location.search).get('test') === '1';
 
@@ -59,7 +59,7 @@ export function byggBorg(W) { seed(11); const P = W.props;
   // gryningen: varm sol från vänster, rosa horisont och blåvioletta skuggor
   W.sun.color.set('#ffe9c0'); W.sun.intensity = 2.4; satStil(W.scene, W.sun, { skugga: '#8a86cc', ljus: '#ffeccb', rim: '#fff0d0', mark: '#5fa03e', mark2: '#8fc452', mark3: '#3f8444' }); stilFro(41);
   malaHimmel(W, { topp: '#3a78d0', mitt: '#8cc0ee', botten: '#ffe2c4', moln: '#fff8ea', molnSkugga: '#c0b6e0', antal: 11, berg: [[0.30, '#a9b8dc', 1], [0.20, '#90acc0', 0.8], [0.11, '#7fae88', 0.4]], sno: '#fff6ee', sol: [0.36, 0.46, 36, '#ffe0a0'] });
-  W.scene.fog = new THREE.Fog('#e6dcd8', 34, 110);
+  W.scene.fog = new THREE.Fog('#e2e0e0', 30, 92);
   const RUT = [-14, -14, 14, 18]; malaMark(W, { stig: '#d6bc8c', mask: stigMask(RUT, [[[0, 6], [0, 18]]], 2.1, [[0, 0, 7.1]]), rut: RUT });
   gardsplan(W);
 
@@ -105,6 +105,11 @@ export function byggBorg(W) { seed(11); const P = W.props;
     if (!tradH(TRAD[i % 3], x, z, 3.6 * s)) trad(P, x, z, s); });
   for (const [x, z] of [[-9.6, 5.2], [9.8, 5.6], [-10.5, -1], [10.4, -0.5], [-3.2, 8.5], [3.4, 8.8]]) tradH('m_n_buske1', x, z, 0.9 + r() * 0.4);
   for (const [x, z] of [[-17, -14], [17, -15], [-19, -4]]) tradH('m_n_gran1', x, z, 6 + r() * 2);
+  // skogen bakom borgen och kullar i morgondis, så att horisonten inte är tom
+  { const S = new THREE.Group(), klar = []; for (let i = 0, t = 0; i < 44 && t < 600; t++) { const x = (r() - 0.5) * 72, z = -15 - r() * 26; if (Math.abs(x) < 9 && z > -17) continue; if (klar.some(([a, b]) => Math.hypot(a - x, b - z) < 2.6)) continue; klar.push([x, z]); i++;
+      const o = prop(r() < 0.72 ? (r() < 0.5 ? 'm_n_gran1' : 'm_n_gran2') : 'm_n_lov' + (1 + (r() * 3 | 0)), { stil: false }); if (!o) continue; const b = new THREE.Box3().setFromObject(o); o.scale.setScalar((5.5 + r() * 4) / Math.max(0.5, b.max.y - b.min.y)); o.position.set(x, 0, z); o.rotation.y = r() * 6.3; S.add(o); }
+    P.add(slaIhop(S, 0)); }
+  for (const [x, z, sx, sy, sz, f] of [[-34, -52, 26, 9, 12, '#7fb08c'], [30, -56, 30, 11, 12, '#86b498'], [0, -64, 34, 8, 12, '#94b8a4']]) { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 14, 0, 6.2832, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: f })); m.position.set(x, -0.1, z); m.scale.set(sx, sy, sz); m.userData.ingenLinje = true; P.add(m); }
   malaGras(W, 6500, [-16, 16, -13, 14], (x, z) => Math.hypot(x, z) < 6.85 || (Math.abs(x) < 8.6 && z < 3.4 && z > -7.6) || (Math.abs(x) < 1.05 && z > 6), 0.30);
   styla(P, { linje: 0.02 });
 
