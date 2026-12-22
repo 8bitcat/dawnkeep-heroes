@@ -208,7 +208,7 @@ details.fall summary::after{content:'\e02d';margin-left:auto;color:var(--dim)}de
 .pill.rund{width:44px;height:44px;min-width:44px;padding:0;justify-content:center;font:800 21px var(--txt);color:var(--guld);cursor:pointer}
 #tona{position:fixed;inset:0;background:#0a0614;opacity:0;pointer-events:none;z-index:80}
 .mynt{position:fixed;left:0;top:0;z-index:95;pointer-events:none;color:#ffd040;font:900 18px var(--txt);text-shadow:0 0 6px #ffb000,0 1px 0 #8a5a00}
-.segerguld{position:absolute;top:12px;left:12px}
+.segerguld{display:flex;width:max-content;margin:0 auto 6px}
 /* butiken */
 .kronkort{position:relative;padding:0;overflow:hidden;margin-bottom:12px;border-color:var(--guld)}
 .kronkort img{display:block;width:100%;height:190px;object-fit:cover;object-position:50% 6%}
@@ -287,7 +287,7 @@ details.fall summary::after{transform:rotate(90deg);font-size:18px}details.fall[
 .hk{background:linear-gradient(180deg,#46367ef2,#271c4ef2);border:2px solid #5a4896;box-shadow:0 0 0 1.5px var(--mork)}.hk.aktiv{box-shadow:0 0 0 1.5px var(--mork),0 0 0 4px color-mix(in srgb,var(--hj) 45%,transparent)}
 .hk .bar{height:7px;border-width:1px}.hk .dw::before{font-size:13px;left:-15px;top:-6px}.hk .st{font-size:15px;letter-spacing:-2px;top:-9px}
 #handling button{border:2px solid var(--mork);background:linear-gradient(180deg,#7a62c4 0,#5f49a4 50%,#523d92 52%,#48357f 100%);box-shadow:inset 0 2px 0 #b6a2f0,inset 0 0 0 1px #ffffff14,0 3px 0 #120a26;gap:1px;text-shadow:0 1px 2px #20143a}
-#handling button span{font-size:27px}
+@media (max-width:759px){#handling{grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.15fr) repeat(2,minmax(0,1fr))}}#handling button{min-width:0;padding:4px 1px;font-size:clamp(10.5px,3.1vw,13px);letter-spacing:-.01em;overflow-wrap:anywhere;hyphens:auto}#handling button span{font-size:27px}
 #bSlag{background:linear-gradient(180deg,#ffe08a 0,#ffc24a 12%,#f7a534 52%,#ea8a24 54%,#e27c1e 100%)!important;border-color:#8a4312!important;color:#3a1708!important;box-shadow:inset 0 2px 0 #fff3c4,0 3px 0 #7a3a10!important;text-shadow:0 1px 0 #ffe9a088!important}
 #vantar{background:#ffffff10}
 .instrad .ik{border:0;background:none;font-size:29px}
@@ -296,6 +296,8 @@ details.fall summary::after{transform:rotate(90deg);font-size:18px}details.fall[
 .mynt{font-size:26px;text-shadow:none}
 .tal{-webkit-text-stroke:6px var(--mork);paint-order:stroke fill;text-shadow:0 3px 0 var(--mork);font-size:32px}.tal.krit{font-size:42px}.tal.text{font-size:17px;-webkit-text-stroke-width:4px}
 #banner b{-webkit-text-stroke:8px var(--mork);paint-order:stroke fill;text-shadow:0 4px 0 var(--mork),0 0 22px var(--f)}#banner small{-webkit-text-stroke:4px var(--mork);paint-order:stroke fill;font-size:14px}
+#tal{z-index:1}#modal,#laddar,#toast{z-index:3}#banner{z-index:2}
+#vanLista .btn{position:static;transform:none;margin-top:8px}
 #prat.vink{font-size:34px;padding:0;background:none;box-shadow:none;line-height:1}#prat.vink::after{display:none}
 </style>
 </head>
