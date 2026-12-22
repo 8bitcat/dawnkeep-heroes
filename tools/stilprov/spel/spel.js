@@ -123,8 +123,10 @@ function borgKlick(e) { const r = $('#scen').getBoundingClientRect(), x = e.clie
   if (!bast || !bast.h) return; const f = bast, rep = REPLIK[f.h.cls] || REPLIK.knight, rad = rep[(Math.random() * rep.length) | 0];
   f.rot = Math.atan2(cam.position.x - f.pos.x, cam.position.z - f.pos.z); f.spela(f.har('seger') ? 'seger' : 'idle'); f.uttryck('glad', 2);
   clearTimeout(f.tillbaka); f.tillbaka = setTimeout(() => f.idle(), 2200); play('tap');
-  const p = $('#prat'); p.innerHTML = `<b>${f.h.name}</b>${L(rad)}`; p.hidden = false; PRAT.f = f; PRAT.t = 2.6; st8('hjalte_tryckt'); }
-function pratSteg(dt) { if (!PRAT.f) return; PRAT.t -= dt; const p = $('#prat'); if (PRAT.t <= 0 || $('#borg').hidden) { p.hidden = true; PRAT.f = null; return; }
+  const p = $('#prat'); p.classList.remove('vink'); p.innerHTML = `<b>${f.h.name}</b>${L(rad)}`; p.hidden = false; PRAT.f = f; PRAT.t = 2.6; st8('hjalte_tryckt'); if (!S.pratTryckt) { S.pratTryckt = 1; persist(); } }
+// 💬 över en hjälte var 20:e sekund tills spelaren har tryckt på en hjälte en gång (4u7)
+function pratSteg(dt) { if (!PRAT.f) { if (S.pratTryckt || !S.firstWin || guidePagar() || !$('#modal').hidden || $('#borg').hidden) return; PRAT.v = (PRAT.v ?? 14) + dt;
+    if (PRAT.v > 20) { PRAT.v = 0; const fl = BORG.figs.filter((f) => f.h); if (!fl.length) return; const p = $('#prat'); p.classList.add('vink'); p.innerHTML = '💬'; p.hidden = false; PRAT.f = fl[(Math.random() * fl.length) | 0]; PRAT.t = 3; } return; } PRAT.t -= dt; const p = $('#prat'); if (PRAT.t <= 0 || $('#borg').hidden) { p.hidden = true; PRAT.f = null; return; }
   const [x, y] = skarm(PRAT.f.pos.clone().setY(2.1), $('#scen')); p.style.transform = `translate(${Math.max(90, Math.min(innerWidth - 90, x)) - p.offsetWidth / 2}px,${y - p.offsetHeight}px)`; }
 function borgKamera(direkt) { const st = innerWidth / innerHeight < 0.9; if (st) BORG.kam.satt(V(0, 15.5, 21.5), V(0, 0.2, -1.6), 56, 2, direkt); else BORG.kam.satt(V(0, 7.4, 11.0), V(0, 1.0, -1.9), 44, 2, direkt); }
 let borgT = 0;
@@ -256,12 +258,22 @@ function instModal() {
   });
 }
 // «Fler spel från 8bitcat» som i 1.0 (grundreglerna): listan från App Store via flerspel8, appens egna ikoner utan nät
-function flerModal() {
-  st8('flerspel'); loadMore();
-  const lista = moreGames();
-  modal(`<h2 style="padding-right:56px">${T('More games from 8bitcat', 'Fler spel från 8bitcat')}</h2><div class="flerlista">${lista.map((g, i) => `<button class="instrad fler" data-g="${i}"><img src="${g.ikon}" data-res="img/more/${g.id}.jpg" alt="" onerror="if(this.dataset.res&&!this.src.endsWith(this.dataset.res)){this.src=this.dataset.res}else{this.style.visibility='hidden'}"><span>${g.namn}</span><span class="v">›</span></button>`).join('')}</div>`, (r) => {
-    r.querySelector('.flerlista').onclick = (e) => { const b = e.target.closest('[data-g]'); if (b) openStore(lista[+b.dataset.g]); };
+// Fler spel: fyra som liknar Dawnkeep och fyra mest spelade först, små ikoner (100 px) och «Visa alla» (4u10)
+const LIKNAR = /hero|guild|lantern|bramble|knight|dungeon|tavern|quest|keep|castle|dragon|rpg/i, MEST = [/jupiter incident lite/i, /pixelcity/i, /santa/i, /smartphone|mobilfabriken/i, /saturn/i];
+const mestPlats = (g) => { const i = MEST.findIndex((m) => m.test(g.namn)); return i < 0 ? 99 : i; };
+const litenIkon = (u) => String(u || '').replace(/\/\d+x\d+(bb|-\d+)?\.(jpg|png|webp)$/i, '/100x100bb.jpg');
+function flerModal(alla) { alla = alla === true;
+  if (!alla) st8('flerspel'); loadMore();
+  const lista = moreGames(), lik = [...lista.filter((g) => LIKNAR.test(g.namn)), ...lista.filter((g) => !LIKNAR.test(g.namn) && /role|adventure/i.test(g.genre || ''))].slice(0, 4), mest = lista.filter((g) => mestPlats(g) < 99 && !lik.includes(g)).sort((a, b) => mestPlats(a) - mestPlats(b)).slice(0, 4);
+  const rad = (g) => `<button class="instrad fler" data-g="${lista.indexOf(g)}"><img src="${litenIkon(g.ikon)}" data-res="img/more/${g.id}.jpg" alt="" loading="lazy" onerror="if(this.dataset.res&&!this.src.endsWith(this.dataset.res)){this.src=this.dataset.res}else{this.style.visibility='hidden'}"><span>${g.namn}</span><span class="v">›</span></button>`;
+  const grupp = (rub, l) => (l.length ? `<h3 class="flerrub">${rub}</h3>${l.map(rad).join('')}` : '');
+  const html = alla || (!lik.length && !mest.length) ? lista.map(rad).join('')
+    : grupp(T('Like Dawnkeep', 'Liknar Dawnkeep'), lik) + grupp(T('Most played', 'Mest spelade'), mest) + `<button class="btn sek bred" id="bFlerAlla" style="margin-top:10px">${T('Show all {0} games', 'Visa alla {0} spel', lista.length)}</button>`;
+  modal(`<h2>${T('More games from 8bitcat', 'Fler spel från 8bitcat')}</h2><div class="flerlista">${html}</div>`, (r) => {
+    r.querySelector('.flerlista').onclick = (e) => { if (e.target.closest('#bFlerAlla')) { st8('flerspel_alla'); return flerModal(true); } const b = e.target.closest('[data-g]'); if (b) openStore(lista[+b.dataset.g]); };
   });
+  // listan från servern kommer efter en stund: rita om om rutan fortfarande är öppen
+  if (!flerModal.vantat) { flerModal.vantat = true; setTimeout(() => { flerModal.vantat = false; if (!$('#modal').hidden && $('.flerlista') && moreGames() !== lista) flerModal(alla); }, 1500); }
 }
 function sprakModal() {
   modal(`<h2>${T('Language', 'Språk')}</h2><div class="sprakval">${LANGS.map(([id, namn]) => `<button class="btn ${id === LANG ? '' : 'sek'}" data-l="${id}">${namn}</button>`).join('')}</div>`, (r) => {
@@ -352,15 +364,25 @@ function jaktModal() { const list = bounties(), vj = vinterJakt();
 // Brann ansluter efter bossen i det sista spelbara området (rapporten 2s7). Den som redan vunnit den får honom när spelet startar.
 const sistaBoss = () => { const r = SPELBARA - 1, i = REGIONS[r].quests.findIndex((q) => q.boss); return i >= 0 ? [r, i] : null; };
 function brannBelöning(r) { const sb = sistaBoss(); if (!sb || heroOfClass('bastion') || !BT.q.boss || BT.q.r !== sb[0]) return; const h = addHero('bastion', Math.max(1, topLevel() - 1)); if (!r.newHero) r.newHero = h.id; else r.brann = h.id; st8('ny_hjalte_brann'); }
-function brannVidStart() { const sb = sistaBoss(); if (!sb || heroOfClass('bastion') || !(starsOf(sb[0], sb[1]) > 0)) return; addHero('bastion', Math.max(1, topLevel() - 1)); setTimeout(() => toast(T('Brann the Bastion has joined your keep!', 'Brann, bastionen, har kommit till din borg!')), 2500); }
+function brannVidStart() { const sb = sistaBoss(); if (!sb || heroOfClass('bastion') || !(starsOf(sb[0], sb[1]) > 0)) return; addHero('bastion', Math.max(1, topLevel() - 1)); brannVidStart.ny = true; }
+// Brann får en egen ruta med helbild, även för den som redan hade klarat sista bossen (4m15)
+function brannModal() { brannVidStart.ny = false; st8('brann_ruta'); play('levelup');
+  modal(`<div class="panel" style="padding:0;overflow:hidden;margin:0 0 8px"><img src="${helbild('bastion')}" alt="" style="width:100%;max-height:300px;object-fit:cover;object-position:50% 20%;display:block"></div><h2 class="mitt" style="color:var(--guld)">${T('{0} joins your keep!', '{0} ansluter till borgen!', 'Brann')}</h2><p class="mitt dim">${L(CLASSES.bastion.name)}: ${L(CLASSES.bastion.trait)}</p>`,
+    (r) => { r.querySelector('#bBrann').onclick = () => { stangModal(); visa('hjaltar'); }; }, `<div class="knapprad"><button class="btn" id="bBrann">${T('See the heroes', 'Se hjältarna')}</button></div>`); }
 let vanLista = null;
 // dagens resultat till vännernas lista, som i 1.0
 const rapporteraDag = () => { try { vanner.rapportera({ dag: today(), stjarnor: Math.min(99, S.stats.today.d === today() ? S.stats.today.n : 0), tips: 0, ledtradar: S.stats.wins, streak: streakNow(), rang: totalStars() }); } catch { /* inget nät */ } };
-function ritaVanner(hamta) { const kod = vanner.kod(); $('#minKod').textContent = kod ? kod.slice(0, 3) + ' ' + kod.slice(3) : '· · ·'; $('#mittNamn').textContent = nick();
+// utan nät: en tydlig rad och Försök igen i stället för prickar och en tyst knapp (4u8, 4m7)
+let vanFel = false;
+function ritaVanner(hamta) { const kod = vanner.kod(); $('#minKod').textContent = kod ? kod.slice(0, 3) + ' ' + kod.slice(3) : '· · ·'; $('#mittNamn').textContent = kod ? nick() : T('The code comes when you are online', 'Koden kommer när du är uppkopplad');
+  $('#bBjud').disabled = !kod; $('#bBjud').style.opacity = kod ? '' : '.5';
   const list = vanLista || vanner.cachad()?.vanner || [];
-  $('#vanLista').innerHTML = list.length ? list.map((f) => `<div class="rad van"><span class="prick2${f.inne ? ' inne' : ''}"></span><div class="f"><b>${(f.namn || '?').replace(/[<>&]/g, '')}</b><small>${T('{0} stars', '{0} stjärnor', f.rang | 0)}${f.streak ? ` · ${f.streak} ${T('days in a row', 'dagar i rad')}` : ''}</small></div>${f.stjarnor ? `<small style="font-weight:800">⚔ ${T('{0} today', '{0} i dag', f.stjarnor)}</small>` : ''}</div>`).join('')
+  const felRad = vanFel ? `<div class="panel mitt" style="margin-top:10px"><b>📡 ${T('No connection right now', 'Ingen kontakt just nu')}</b><p class="dim" style="font-size:13px;margin:4px 0 8px">${T('Your friends show up when you are online again.', 'Dina vänner syns när du är uppkopplad igen.')}</p><button class="btn liten" id="bVanIgen">${T('Try again', 'Försök igen')}</button></div>` : '';
+  $('#vanLista').innerHTML = list.length ? felRad + list.map((f) => `<div class="rad van"><span class="prick2${f.inne ? ' inne' : ''}"></span><div class="f"><b>${(f.namn || '?').replace(/[<>&]/g, '')}</b><small>${T('{0} stars', '{0} stjärnor', f.rang | 0)}${f.streak ? ` · ${f.streak} ${T('days in a row', 'dagar i rad')}` : ''}</small></div>${f.stjarnor ? `<small style="font-weight:800">⚔ ${T('{0} today', '{0} i dag', f.stjarnor)}</small>` : ''}</div>`).join('')
+    : vanFel ? felRad
     : `<p class="mitt dim" style="font-size:14px">${hamta && !vanLista ? T('Looking for your friends …', 'Letar efter dina vänner …') : T('No friends yet. Share your code and see how far your friends have come, how many days in a row they play and how many quests they won today.', 'Inga vänner än. Dela din kod och se hur långt dina vänner har kommit, hur många dagar i rad de spelar och hur många uppdrag de vann i dag.')}</p>`;
-  if (hamta) { tellServer(); vanner.lista(today()).then((l) => { vanLista = l?.vanner || vanLista || []; if (!$('#vanner').hidden) ritaVanner(false); }).catch(() => {}); } }
+  const ig = $('#bVanIgen'); if (ig) ig.onclick = () => { ig.disabled = true; ritaVanner(true); };
+  if (hamta) { tellServer(); (async () => { try { if (!vanner.kod()) await vanner.reg(); const l = await vanner.lista(today()); vanLista = l?.vanner || vanLista || []; vanFel = !l || !!l.cachad; } catch { vanFel = true; } if (vanFel) st8('vanner_utan_nat'); if (!$('#vanner').hidden) ritaVanner(false); })(); } }
 $('#bBjud').onclick = async () => { const k = vanner.kod() || (await vanner.reg())?.kod; if (!k) return toast(T('No connection to the server right now.', 'Ingen kontakt med servern just nu.')); st8('bjud_in'); ritaVanner(false); await shareGame(k); };
 $('#bLaggTill').onclick = () => { $('#kodRuta').hidden = false; $('#bLaggTill').hidden = true; $('#kodIn').value = ''; $('#kodIn').focus(); };
 $('#bKodAvbryt').onclick = () => { $('#kodRuta').hidden = true; $('#bLaggTill').hidden = false; };
@@ -440,8 +462,12 @@ function forberedModal(r, i, jakt) {
 
 // ---------- hjältar
 function ritaHjaltar() {
-  $('#hjalteLista').innerHTML = S.heroes.map((h) => `<button class="hkort" data-h="${h.id}"><img src="${portratt(h.cls)}" alt=""><span class="mrk">${S.party.includes(h.id) ? `<span class="grp">${T('In the party', 'I gruppen')}</span>` : ''}${upgradeReady(h) ? `<span class="up">${T('Better gear', 'Bättre utrustning')}</span>` : ''}</span><div class="i"><b>${h.name}</b><small>${L(CLASSES[h.cls].name)} · ${T('level {0}', 'nivå {0}', h.lvl)} · ${T('power {0}', 'styrka {0}', power(h))}</small></div></button>`).join('');
-  $('#hjalteLista').onclick = (e) => { const b = e.target.closest('[data-h]'); if (b) hjalteModal(heroById(+b.dataset.h)); };
+  $('#hjalteLista').innerHTML = S.heroes.map((h) => `<button class="hkort" data-h="${h.id}"><img src="${portratt(h.cls)}" alt=""><span class="mrk">${S.party.includes(h.id) ? `<span class="grp">${T('In the party', 'I gruppen')}</span>` : ''}${upgradeReady(h) ? `<span class="up">${T('Better gear', 'Bättre utrustning')}</span>` : ''}</span><div class="i"><b>${h.name}</b><small>${L(CLASSES[h.cls].name)} · ${T('level {0}', 'nivå {0}', h.lvl)} · ${T('power {0}', 'styrka {0}', power(h))}</small></div></button>`).join('')
+    // de som saknas syns sist: Aurelia i skugga med «i Butiken», Brann låst tills han är vunnen (4p7)
+    + (!heroOfClass('sunlancer') && hasProduct('sunlancer') ? `<button class="hkort skugga" data-saknas="sunlancer"><img src="${portratt('sunlancer')}" alt=""><span class="mrk"><span class="las">💎 ${T('In the Shop', 'I Butiken')}</span></span><div class="i"><b>Aurelia</b><small>${L(CLASSES.sunlancer.name)}</small></div></button>` : '')
+    + (!heroOfClass('bastion') && sistaBoss() ? `<button class="hkort skugga" data-saknas="bastion"><img src="${portratt('bastion')}" alt=""><span class="mrk"><span class="las">🔒 ${T('Locked', 'Låst')}</span></span><div class="i"><b>Brann</b><small>${T('Joins after the boss in {0}', 'Ansluter efter bossen i {0}', L(REGIONS[sistaBoss()[0]].name))}</small></div></button>` : '');
+  $('#hjalteLista').onclick = (e) => { const b = e.target.closest('[data-h]'); if (b) return hjalteModal(heroById(+b.dataset.h));
+    const sk = e.target.closest('[data-saknas]'); if (sk?.dataset.saknas === 'sunlancer') { st8('hjaltar_aurelia_skugga'); visa('butik'); } else if (sk) toast(T('Brann joins after the boss in {0}.', 'Brann ansluter efter bossen i {0}.', L(REGIONS[sistaBoss()[0]].name))); };
 }
 function hjalteModal(h) {
   st8('ruta_hero');
@@ -459,7 +485,7 @@ function hjalteModal(h) {
     r.querySelectorAll('[data-plats]').forEach((e) => { e.onclick = () => utrustningModal(h, e.dataset.plats); });
     r.querySelector('#bGrp').onclick = () => { if (iGrp) { if (S.party.length <= 1) return toast(T('Someone has to come along.', 'Någon måste vara med.')); S.party = S.party.filter((x) => x !== h.id); } else { if (S.party.length >= 3) return toast(T('The party is full. Take someone out first.', 'Gruppen är full. Ta först ur någon.')); S.party.push(h.id); } persist(); ritaHjaltar(); synkaBorgHjaltar(); hjalteModal(h); };
     r.querySelector('#bBast').onclick = () => { const n = autoEquip(h); if (n) st8('auto_utrusta'); toast(n ? T('{0} put on new gear.', '{0} bytte {1} föremål.', h.name, n) : T('Nothing better in the bag.', 'Inget bättre i förrådet.')); ritaHjaltar(); hjalteModal(h); };
-  }, `<div class="knapprad"><button class="btn sek" id="bGrp">${iGrp ? T('Take out of the party', 'Ta ur gruppen') : T('Add to the party', 'Ta med i gruppen')}</button><button class="btn" id="bBast" ${upgradeReady(h) ? '' : 'disabled'}>${T('Best gear', 'Sätt på bästa')}</button></div>`);
+  }, `<div class="knapprad"><button class="btn sek" id="bGrp">${iGrp ? T('Take out of the party', 'Ta ur gruppen') : T('Take along', 'Ta med')}</button><button class="btn" id="bBast" ${upgradeReady(h) ? '' : 'disabled'}>${T('Best gear', 'Sätt på bästa')}</button></div>`);
 }
 // byta utrustning på en plats: allt i förrådet som hjälten kan bära, med vad som ändras
 function utrustningModal(h, sl) {
@@ -727,7 +753,7 @@ async function spela() {
   const filer = [...new Set(S.heroes.map((h) => 'h_' + HJ[h.cls])), 'h_tornling'], prog = {};
   await Promise.all(filer.map((f) => laddaModell(f, (n, t) => { prog[f] = t ? n / t : 0.5; $('#laddbar i').style.width = (100 * Object.values(prog).reduce((a, b) => a + b, 0) / filer.length).toFixed(0) + '%'; }).catch(() => null)));
   await synkaBorgHjaltar(); byggKartVarld();
-  await visa('borg'); if (!guideKlar()) startaGuide(); else valkommen();
+  await visa('borg'); if (!guideKlar()) startaGuide(); else if (brannVidStart.ny) setTimeout(brannModal, 800); else valkommen();
 }
 // «Välkommen tillbaka» efter minst 4 timmar borta: skattkammarens guld, gåvan och uppgifterna, och Hämta allt (4m10)
 function valkommen() { const b = borta; borta = 0; if (b < 4 * HOUR || !S.firstWin || !guideKlar() || guidePagar()) return;
