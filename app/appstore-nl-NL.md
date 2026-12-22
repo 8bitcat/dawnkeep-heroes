@@ -69,7 +69,7 @@ Beschikbaar in 15 talen.
 
 **Keywords** (max 100, commas without spaces)
 ```
-cartoon,fantasy,retro,rpg,rollenspel,magie,spreuken,opdracht,baas,ridder,magiër,tactiek,burcht,jrpg
+anime,fantasy,3d,rpg,rollenspel,magie,spreuken,opdracht,baas,ridder,magiër,tactiek,burcht,jrpg,squad
 ```
 
 **Support URL**

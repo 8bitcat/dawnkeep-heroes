@@ -69,7 +69,7 @@ Tersedia dalam 15 bahasa.
 
 **Keywords** (max 100, commas without spaces)
 ```
-kartun,fantasi,retro,rpg,sihir,mantra,misi,bos,ksatria,penyihir,taktik,kastel,petualangan,jrpg
+anime,fantasi,3d,rpg,sihir,mantra,misi,bos,ksatria,penyihir,taktik,kastel,petualangan,jrpg,pasukan
 ```
 
 **Support URL**

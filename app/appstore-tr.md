@@ -69,7 +69,7 @@ Gotik bir masal dünyasında anime tarzı 3D kahramanlar, bitirdiğin görevler 
 
 **Keywords** (max 100, commas without spaces)
 ```
-çizgi,fantastik,retro,rpg,rol yapma,büyü,görev,boss,şövalye,büyücü,taktik,kale,macera,jrpg
+anime,fantastik,3d,rpg,rol yapma,büyü,görev,boss,şövalye,büyücü,taktik,kale,macera,jrpg,takım
 ```
 
 **Support URL**

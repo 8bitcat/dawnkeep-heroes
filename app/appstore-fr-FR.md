@@ -69,7 +69,7 @@ Disponible en 15 langues.
 
 **Keywords** (max 100, commas without spaces)
 ```
-cartoon,fantasy,retro,rpg,jeu de rôle,magie,sorts,quête,boss,chevalier,mage,tactique,château,jrpg
+anime,fantasy,3d,rpg,jeu de rôle,magie,sorts,quête,boss,chevalier,mage,tactique,château,jrpg
 ```
 
 **Support URL**

@@ -69,7 +69,7 @@ Dostępna w 15 językach.
 
 **Keywords** (max 100, commas without spaces)
 ```
-bajka,fantasy,retro,rpg,magia,czary,zadanie,boss,rycerz,mag,taktyka,zamek,przygoda,drużyna,jrpg
+anime,fantasy,3d,rpg,magia,czary,zadanie,boss,rycerz,mag,taktyka,zamek,przygoda,drużyna,jrpg,legendy
 ```
 
 **Support URL**

@@ -69,7 +69,7 @@ Disponible en 15 idiomas.
 
 **Keywords** (max 100, commas without spaces)
 ```
-dibujos,fantasía,retro,rpg,rol,magia,hechizos,misión,jefe,caballero,mago,táctica,castillo,jrpg
+anime,fantasía,3d,rpg,rol,magia,hechizos,misión,jefe,caballero,mago,táctica,castillo,jrpg,escuadrón
 ```
 
 **Support URL**

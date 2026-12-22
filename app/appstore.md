@@ -71,7 +71,7 @@ Finns på 15 språk.
 
 **Keywords** (max 100, kommatecken utan mellanslag – ord i namn och undertitel indexeras ändå)
 ```
-tecknat,fantasy,retro,rpg,magi,trollformler,uppdrag,boss,riddare,magiker,strategi,äventyr,jrpg
+anime,fantasy,3d,rpg,magi,trollformler,uppdrag,boss,riddare,magiker,strategi,äventyr,jrpg,trupp
 ```
 
 **Support URL**

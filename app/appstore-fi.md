@@ -69,7 +69,7 @@ Saatavilla 15 kielellä.
 
 **Keywords** (max 100, commas without spaces)
 ```
-piirretty,fantasia,retro,rpg,roolipeli,taika,loitsu,tehtävä,pomo,ritari,velho,taktiikka,linna,jrpg
+anime,fantasia,3d,rpg,roolipeli,taika,loitsu,tehtävä,pomo,ritari,velho,taktiikka,linna,jrpg,joukkue
 ```
 
 **Support URL**

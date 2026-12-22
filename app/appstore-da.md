@@ -69,7 +69,7 @@ Fås på 15 sprog.
 
 **Keywords** (max 100, commas without spaces)
 ```
-tegnet,fantasy,retro,rpg,rollespil,magi,trylleformler,opgave,boss,ridder,magiker,taktik,borg,jrpg
+anime,fantasy,3d,rpg,rollespil,magi,trylleformler,opgave,boss,ridder,magiker,taktik,borg,jrpg,hold
 ```
 
 **Support URL**

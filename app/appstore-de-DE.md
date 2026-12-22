@@ -69,7 +69,7 @@ In 15 Sprachen verfügbar.
 
 **Keywords** (max 100, commas without spaces)
 ```
-comic,fantasy,retro,rpg,rollenspiel,magie,zauber,abenteuer,boss,ritter,magier,taktik,burg,jrpg
+anime,fantasy,3d,rpg,rollenspiel,magie,zauber,abenteuer,boss,ritter,magier,taktik,burg,jrpg,trupp
 ```
 
 **Support URL**
