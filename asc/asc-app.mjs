@@ -298,6 +298,21 @@ async function skicka() {
   const app = await appen(), v = await versionAv(app);
   const b = await tyst404(call('GET', `/v1/appStoreVersions/${v.id}/build`));
   if (!b?.data) throw new Error('inget bygge kopplat – kör bygge först');
+  // 0. startprov (22 dec, från NapMaximizer 9b25c45): Nap Maximizer 1.0.3 bygge 13 kraschade vid varje start men
+  //    skickades ändå in, fast en testare hade skickat en kraschrapport från TestFlight 19 dec. Kraschrapporter för
+  //    det kopplade bygget stoppar inskicket (--trots-krasch om de gäller något som redan är rättat).
+  const krascher = [];
+  let nasta = `/v1/apps/${app.id}/betaFeedbackCrashSubmissions?include=build&limit=200`;
+  while (nasta) {
+    const j = await call('GET', nasta);
+    for (const k of j.data || []) if (k.relationships?.build?.data?.id === b.data.id) krascher.push(k);
+    nasta = j.links?.next || null;
+  }
+  if (krascher.length && !args.includes('--trots-krasch')) {
+    for (const k of krascher) console.log(`  krasch ${k.attributes.createdDate?.slice(0, 16)} ${k.attributes.deviceModel} iOS ${k.attributes.osVersion}: ${(k.attributes.comment || '').trim()}`);
+    throw new Error(`bygge ${b.data.attributes.version} har ${krascher.length} kraschrapport(er) i TestFlight – rätta först (--trots-krasch om de gäller något redan rättat)`);
+  }
+  console.log(`✓ startprov: inga kraschrapporter i TestFlight för bygge ${b.data.attributes.version}`);
   // 1. ett utkast till inskick (återanvänd ett osänt, så att omförsök inte lämnar nya utkast efter sig)
   //    Efter ett avslag ligger versionen kvar i det gamla inskicket (UNRESOLVED_ISSUES) och kan inte läggas i ett nytt
   //    (ITEM_PART_OF_ANOTHER_SUBMISSION) – då skickas det gamla om, och tomma utkast städas bort (Console Empire 1.1, 13 dec).
