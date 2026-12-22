@@ -1,5 +1,12 @@
 # Överlämning – Dawnkeep Heroes (heroes-tycoon), 22 dec 2026 kl. 12:30
 
+## Omritningen (22 dec): klar, till TestFlight som 2.0 (7)
+- All grafik är omritad i spelets 3D-stil: världen, hjältarna, monstren, ikonerna, menyerna, titeln och porträtten. Grenen `omritning` är sammanslagen i master.
+- Före och efter: https://kingensdator.taildec823.ts.net/rapport/heroes-tycoon-omritning/ (görs med `tools/omritning.mjs` och `tools/omr-sida.py`).
+- Prov: alla 30 uppdrag, `prov.mjs`, `prov3d.mjs --app` och texten på 14 språk i 375×667 (`tools/omr-sprak.mjs`) gav INGA FEL. Likhetskollen: högst 9 %.
+- Inte provat på en riktig iPhone: farten och färgikonerna i iOS WebKit. Titta på det först i TestFlight.
+- **När 2.0 är godkänd:** skicka omritningen som 2.1 med nya butiksbilder (`tools/stilprov/spel/storebilder3d.mjs`). De nuvarande bilderna visar den gamla grafiken.
+
 ## Läget nu: 2.0 (bygge 6) väntar på App Review
 - **Inskicket:** 7654bb4c-fe74-465a-9181-b6b234f9c460, WAITING_FOR_REVIEW sedan 22 dec 12:19. Det släpps automatiskt när det är godkänt (AFTER_APPROVAL) i 174 länder utan Kina. Carl sa ja 22 dec 10:3x: «gör alla fixar för dawnkeep och skicka sedan in det».
 - **Bygge 6** innehåller 48 av 56 förslag i rapport 4 (alla 4u, 4m och 4a, 4s1, 4s2, 4s7, 4s8, 4p1, 4p2, 4p5, 4p6, 4p7 och 4p8) och de 74 nya texterna på 13 språk.
