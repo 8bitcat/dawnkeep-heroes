@@ -24,6 +24,7 @@
   - 4p9 händelseköp, efter 4s3
   - 4p3 Dawnkeep-kortet i andra appar, som görs av de apparnas sessioner
   - De första fem är det rekommenderade nästa arbetet, till 2.1 i TestFlight. Ta bort märket med `--inte-vantar <id>` när du börjar.
+- **App Store-läget** heter nu «Miljöljud i tycoonspel» i ListAgents. Inskicks-id:t är redan rapporterat dit 22 dec, och ingen egen vänteloop läggs på granskningen.
 - **När 2.0 är godkänd:**
   - Spara ett release-minne.
   - Starta PPO-testet (4p4).
