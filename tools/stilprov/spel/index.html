@@ -42,7 +42,7 @@ h1,h2,h3{font-family:var(--rub);margin:0;letter-spacing:.02em}
 /* toppraden */
 .topp{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:calc(10px + var(--st)) 12px 8px;pointer-events:none}
 .topp>*{pointer-events:auto}
-.topp .namn{font:800 18px var(--rub);color:var(--guld);text-shadow:0 2px 4px #000;margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topp .namn{font:800 18px var(--rub);color:var(--guld);text-shadow:0 2px 4px #000;margin-right:auto;min-width:0;overflow:hidden;white-space:nowrap}
 /* nedre menyn */
 #meny{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 6px calc(6px + var(--sb));background:linear-gradient(180deg,#1f1730f0,#120d1ff8);border-top:1.5px solid var(--kant)}
 #meny button{min-height:52px;border:0;background:none;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:800 12px var(--txt);color:var(--dim)}
@@ -56,11 +56,11 @@ h1,h2,h3{font-family:var(--rub);margin:0;letter-spacing:.02em}
 #prat{position:absolute;left:0;top:0;max-width:200px;padding:8px 12px;border-radius:14px;background:#fff8ec;color:#2a1c1e;font:700 14px/1.25 var(--txt);box-shadow:0 4px 12px #0008;pointer-events:none}#prat b{display:block;font-size:12px;color:#8a4a10}#prat::after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff8ec}
 #kartEtiketter .mardm{position:absolute;top:-6px;right:-8px;font-size:13px;filter:drop-shadow(0 1px 2px #000)}
 .vinterrad{background:linear-gradient(90deg,#2a4a6a55,transparent);border-radius:12px;padding-left:8px;padding-right:8px}.vinterrad b{color:#bfe4ff}.dag.vinter i::after{content:'❄';font-size:11px;margin-left:-4px;vertical-align:top}
-#dagrad{position:absolute;left:12px;right:12px;bottom:calc(158px + var(--sb));display:flex;gap:8px;justify-content:center;pointer-events:none}
-.dag{pointer-events:auto;position:relative;display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px 6px 10px;border-radius:999px;background:#1a1228e6;border:1.5px solid var(--kant);color:var(--ink);font:800 14.5px var(--txt);cursor:pointer;box-shadow:0 3px 10px #0008}
-.dag i{font-style:normal;font-size:19px;display:inline-flex;align-items:flex-start;white-space:nowrap}.dag .rakn{min-width:22px;height:22px;border-radius:11px;background:#e8503a;color:#fff;font:900 12.5px/22px var(--txt);text-align:center;padding:0 5px}
-.dag.klar .rakn{background:#3a9a4a}.dag .prick{position:absolute;top:-3px;right:-3px;width:14px;height:14px;border-radius:50%;background:#e8503a;border:2px solid #1a1228}
-.dag.lyser{border-color:var(--guld);animation:lys 1.6s ease-in-out infinite}@keyframes lys{50%{box-shadow:0 0 0 4px #ffd06055,0 3px 10px #0008}}
+#dagrad{position:absolute;left:10px;right:10px;bottom:calc(158px + var(--sb));display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px;pointer-events:none;max-width:500px;margin:0 auto}
+.dag{pointer-events:auto;position:relative;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:44px;padding:6px 8px;border-radius:999px;background:#1a1228e6;border:1.5px solid var(--kant);color:var(--ink);font:800 14.5px var(--txt);cursor:pointer;box-shadow:0 3px 10px #0008}
+.dag>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}.dag i{font-style:normal;font-size:18px;flex:none;display:inline-flex;align-items:flex-start;white-space:nowrap}.dag .rakn{position:absolute;top:-7px;right:2px;min-width:20px;height:20px;border-radius:10px;line-height:20px!important;background:#e8503a;color:#fff;font:900 12.5px/22px var(--txt);text-align:center;padding:0 5px}
+.dag.klar .rakn{background:#3a9a4a}.dag .prick{position:absolute;top:3px;right:6px;width:14px;height:14px;border-radius:50%;background:#e8503a;border:2px solid #1a1228}
+.btn.puls{animation:lys 1.6s ease-in-out infinite;box-shadow:0 0 0 3px #ffd06088}.dag.lyser{border-color:var(--guld);animation:lys 1.6s ease-in-out infinite}@keyframes lys{50%{box-shadow:0 0 0 4px #ffd06055,0 3px 10px #0008}}
 .gkortrad{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0}.gkort{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 7px;border-radius:10px;background:#2a1f3d;border:1.5px solid var(--kant)}
 .gkort small{color:var(--dim);font-weight:800;font-size:11px}.gkort i{font-style:normal;font-size:17px;color:var(--guld)}.gkort b{font-size:11.5px}.gkort.idag{border-color:var(--guld);background:#4a3a1c}.gkort.tagen{opacity:.55}.gkort em{position:absolute;bottom:-6px;font-style:normal;color:#8ee08a;font-weight:900}
 .uppg .ui{font-style:normal;font-size:22px;width:30px;text-align:center}.uppg.klar{border-color:#3a9a4a}.uppg .uppt{text-align:right;font-weight:800;min-width:46px}
@@ -82,6 +82,7 @@ h1,h2,h3{font-family:var(--rub);margin:0;letter-spacing:.02em}
 .nod.boss{border-color:#ff6a5a;width:58px;height:58px;font-size:22px}
 .nod.last{filter:grayscale(1) brightness(.6)}
 .nod.nasta{animation:puls 1.2s ease-in-out infinite}
+.nod.mardkvar{box-shadow:0 0 0 3px #e8303a,0 0 12px #ff304088}.mardflik{color:#ff6a6a}
 @keyframes puls{50%{box-shadow:0 0 0 8px #f0c45a44,0 4px 14px #000a}}
 .nod .stj{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:-1px;color:var(--guld);text-shadow:0 1px 2px #000;white-space:nowrap}
 #kartinfo{position:absolute;left:12px;right:12px;bottom:calc(76px + var(--sb));padding:10px 14px;font-size:13px;text-align:center}
@@ -104,6 +105,7 @@ h1,h2,h3{font-family:var(--rub);margin:0;letter-spacing:.02em}
 #modal .inne{overflow-y:auto;min-height:0;flex:1;padding:18px 16px 16px;-webkit-overflow-scrolling:touch}
 #modal .fot{padding:10px 16px 14px;border-top:1px solid #ffffff14;background:#1f1730}#modal .fot .knapprad{margin-top:0}
 #modal .stang{z-index:3}
+#modal .inne h2:first-of-type{padding-right:50px;overflow-wrap:anywhere}#modal .inne h2.mitt:first-of-type{padding-left:50px}
 details.fall summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;font:800 15px var(--rub);color:var(--guld)}details.fall summary::-webkit-details-marker{display:none}
 details.fall summary::after{content:'▾';margin-left:auto;color:var(--dim)}details.fall[open] summary::after{content:'▴'}
 .rad.tryck{cursor:pointer}.rad.tryck::after{content:'›';font:900 22px var(--txt);color:var(--dim);padding:0 4px}
@@ -271,7 +273,7 @@ details.fall summary::after{content:'▾';margin-left:auto;color:var(--dim)}deta
 </div>
 
 <div id="butik" class="sida" hidden>
-  <div class="topp" style="position:fixed;background:linear-gradient(180deg,#120d1f,#120d1f00)"><span class="namn" data-en="Shop">Butik</span><span class="pill"><i class="ikon fjader">✦</i><span class="vFjader">0</span></span></div>
+  <div class="topp" style="position:fixed;background:linear-gradient(180deg,#120d1f,#120d1f00)"><span class="namn" data-en="Shop">Butik</span><span class="pill"><i class="ikon guld">●</i><span class="vGuld">0</span></span><span class="pill"><i class="ikon fjader">✦</i><span class="vFjader">0</span></span></div>
   <div id="butikLista"></div>
   </div>
 

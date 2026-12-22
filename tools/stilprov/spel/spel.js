@@ -13,7 +13,7 @@ import { THREE, V, Figur, Kamera, nyVarld, slappVarld, laddaModell, laddaProps, 
 import { byggBorg, BORG_PROPS } from './borg.js';
 import { byggKarta, NATUR_PROPS } from './natur.js';
 import * as S3 from './strid3d.js';
-import { startaGuide, stegGuide, guideKlar, visaTips } from './guide.js';
+import { startaGuide, stegGuide, guideKlar, visaTips, tipsSett, guidePagar, narTipsSlutar } from './guide.js';
 import { L, T, fmt, oversattSidan, LANG, LANGS, setLang, langName } from './text.js';
 import { musicOn, soundOn, setMusic, setSfx, play, music, unlock } from '../../../js/sound.js';
 import { notisOn, setNotis, canAsk, askOnce, declineAsk } from '../../../js/notify.js';
@@ -174,11 +174,11 @@ function stegKarta(dt) { kartT += dt; snoSteg(KARTA.W, dt); for (const f of KART
   kartKamera(false); KARTA.kam.steg(dt, kartT); kartEtiketter(); }
 function kartEtiketter() { const box = $('#kartEtiketter'), scen = $('#scen'), N = KARTA.data.noder;
   N.forEach((p, i) => { let e = box.querySelector(`[data-i="${i}"]`);
-    if (!e) { e = document.createElement('button'); e.className = 'etikett nod'; e.dataset.i = i; e.onclick = () => { if (questOpen(KARTA.r, i)) { KARTA.pan = Math.max(-4, Math.min(4, KARTA.data.noder[i].x)); forberedModal(KARTA.r, i); } else toast(T('Win the quest before first.', 'Klara uppdraget innan först.')); }; box.append(e); }
+    if (!e) { e = document.createElement('button'); e.className = 'etikett nod'; e.dataset.i = i; e.onclick = () => { if (questOpen(KARTA.r, i)) { KARTA.pan = Math.max(-4, Math.min(4, KARTA.data.noder[i].x)); forberedModal(KARTA.r, i); } else { const j = REGIONS[KARTA.r].quests.findIndex((_, k) => starsOf(KARTA.r, k) === 0); toast(j >= 0 && j < i ? T('Win quest {0} first.', 'Klara uppdrag {0} först.', j + 1) : T('Win the area before first.', 'Klara området innan först.')); } }; box.append(e); }
     const R = KARTA.r, q = REGIONS[R].quests[i], st = starsOf(R, i), open = questOpen(R, i), nasta = open && st === 0;
     const html = `${q.boss ? '☠' : i + 1}${mardVunnen(R, i) ? '<span class="mardm">☠</span>' : ''}<span class="stj">${st ? '★'.repeat(st) + '☆'.repeat(3 - st) : open ? '' : '🔒'}</span>`;
     if (e.dataset.h !== html) { e.innerHTML = html; e.dataset.h = html; }
-    e.classList.toggle('boss', !!q.boss); e.classList.toggle('last', !open); e.classList.toggle('nasta', nasta);
+    e.classList.toggle('boss', !!q.boss); e.classList.toggle('last', !open); e.classList.toggle('nasta', nasta); e.classList.toggle('mardkvar', mardOppen(R) && !mardVunnen(R, i));
     const [x, y] = skarm(p.clone().add(V(0, 0.1, 0)), scen); e.style.left = x.toFixed(0) + 'px'; e.style.top = y.toFixed(0) + 'px'; e.style.transform = ''; });
 }
 { let dra = null; const s = $('#scen');
@@ -187,7 +187,9 @@ function kartEtiketter() { const box = $('#kartEtiketter'), scen = $('#scen'), N
   addEventListener('pointerup', () => { dra = null; });
   s.addEventListener('click', (e) => { if (vy === 'strid') stridKlick(e); else if (vy === 'borg' && !$('#borg').hidden) borgKlick(e); }); }
 function ritaOmraden() {
-  $('#omraden').innerHTML = REGIONS.map((r, i) => { const las = i >= SPELBARA || !regionOpen(i); return `<button aria-pressed="${i === KARTA.r}" data-r="${i}" style="${las ? 'opacity:.55' : ''}">${las ? '🔒 ' : ''}${L(r.name)}</button>`; }).join('');
+  $('#omraden').innerHTML = REGIONS.map((r, i) => { const las = i >= SPELBARA || !regionOpen(i); const md = !las && mardOppen(i) && r.quests.some((_, j) => !mardVunnen(i, j)); return `<button aria-pressed="${i === KARTA.r}" data-r="${i}" style="${las ? 'opacity:.55' : ''}">${las ? '🔒 ' : ''}${L(r.name)}${md ? ' <span class="mardflik">☠</span>' : ''}</button>`; }).join('');
+  // första gången ett område får mardröm: en rad om det, en gång (4u3)
+  for (let r = 0; r < SPELBARA; r++) if (mardOppen(r) && !(S.mardSedd || []).includes(r)) { S.mardSedd = [...(S.mardSedd || []), r]; persist(); setTimeout(() => toast('☠ ' + T('Nightmare unlocked in {0}! The red quests can be played again, much harder.', 'Mardröm upplåst i {0}! De röda uppdragen kan spelas igen, mycket svårare.', L(REGIONS[r].name))), 700); break; }
   const o = $('#omraden'), pil = () => { const kvar = o.scrollWidth - o.clientWidth - o.scrollLeft > 8; $('#omrPil').hidden = !kvar; o.classList.toggle('slut', !kvar); };
   o.onscroll = pil; requestAnimationFrame(() => { o.querySelector('[aria-pressed=true]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }); pil(); });
   $('#omraden').onclick = async (e) => { const b = e.target.closest('button'); if (!b) return; const r = +b.dataset.r;
@@ -205,17 +207,23 @@ async function visa(s) {
   for (const k of SKARMAR) $('#' + k).hidden = k !== s;
   $('#meny').hidden = !['borg', 'karta', 'hjaltar', 'butik', 'vanner'].includes(s);
   $$('#meny button').forEach((b) => b.setAttribute('aria-current', b.dataset.s === s));
-  stangModal(); uppdateraVarden();
+  stangModal.sedan = null; stangModal(); uppdateraVarden();
   if (s === 'borg' || s === 'hjaltar' || s === 'butik' || s === 'vanner') { if (vy !== 'borg') { vy = 'borg'; borgKamera(true); } }
-  if (s === 'borg') { applyYard(); if (S.firstWin) setTimeout(() => visaTips('borgen'), 600); const n = nextStory(); $('#ctaNamn').textContent = n ? (n.r < SPELBARA ? L(REGIONS[n.r].quests[n.i].n) : T('More areas coming soon!', 'Fler områden kommer snart!')) : T('Everything is done!', 'Allt är klart!'); }
-  if (s === 'karta') { if (vy !== 'karta' && !visa.behall) KARTA.r = aktuelltOmrade(); visa.behall = false; byggKartVarld(KARTA.r); ritaOmraden(); $('#kartNamn').textContent = L(REGIONS[KARTA.r].name); await synkaKarta(); vy = 'karta'; kartKamera(true); }
+  if (s === 'borg') { applyYard(); if (S.firstWin) setTimeout(borgTips, 600); if ((S.stats.wins | 0) >= 2 && tipsSett('borgen')) setTimeout(() => { if (!$('#borg').hidden) visaTips('trana'); }, 900); const m = nastaMal(); $('#ctaNamn').textContent = m.namn; $('#bCta').textContent = m.typ === 'jakt' ? T('Bounties', 'Jakter') : T('To the map', 'Till kartan'); }
+  if (s === 'karta') { if (vy !== 'karta' && !visa.behall) KARTA.r = vy === 'strid' && BT.q?.kind === 'mardrom' ? BT.q.r : aktuelltOmrade(); visa.behall = false; byggKartVarld(KARTA.r); ritaOmraden(); $('#kartNamn').textContent = L(REGIONS[KARTA.r].name); await synkaKarta(); vy = 'karta'; kartKamera(true); }
   if (s === 'hjaltar') { ritaHjaltar(); st8('hjaltar_oppnad'); }
   if (s === 'butik') { ritaButik(); st8('butik_oppnad'); }
   if (s === 'vanner') { ritaVanner(true); st8('vanner_oppnad'); }
   if (s === 'karta') st8('karta_oppnad');
   if (s === 'strid') vy = 'strid';
-  musik(); if (byte) requestAnimationFrame(() => tona(false));
+  passaNamn(); musik(); if (byte) requestAnimationFrame(() => tona(false));
 }
+// skattkammarens tips: första gången finns en timmes guld i den, så att Hämta ger något (4m6). Visas bara när det finns
+// minst 20 guld att hämta (4u4). När tipset är slut lyser Till kartan igen, så att spelaren hittar tillbaka till uppdraget.
+function borgTips() { if ($('#borg').hidden || !guideKlar() || guidePagar() || tipsSett('borgen')) return;
+  if (treasuryAmount() < 20) { S.treasuryT = Math.min(S.treasuryT, Date.now() - HOUR); persist(); }
+  if (treasuryAmount() >= 20) visaTips('borgen'); }
+narTipsSlutar((id) => { if (id === 'borgen') { const b = $('#bCta'); b.classList.add('puls'); setTimeout(() => b.classList.remove('puls'), 9000); } });
 // musiken: borgen, områdets slinga på kartan och strid eller boss i striden (samma slingor som 1.0)
 const OMR_MUSIK = ['meadow', 'forest', 'crypt', 'ember', 'dusk'];
 const musik = () => music(vy === 'strid' ? (BT.q?.boss ? 'boss' : 'battle') : vy === 'karta' ? OMR_MUSIK[Math.min(4, KARTA.r)] : 'keep');
@@ -262,7 +270,14 @@ function sprakModal() {
 }
 $('#bInst').onclick = instModal;
 $('#meny').onclick = (e) => { const b = e.target.closest('button'); if (b) visa(b.dataset.s); };
-$('#bCta').onclick = async () => { const n = nextStory(); await visa('karta'); if (n && n.r < SPELBARA) forberedModal(n.r, n.i); else toast(T('More areas coming soon!', 'Fler områden kommer snart!')); };
+// nästa mål för knappen i borgen: nästa uppdrag, annars nästa mardröm som inte är vunnen, annars dagens jakt (4u5, 4m16)
+function nastaMal() { const n = nextStory(); if (n && n.r < SPELBARA) return { typ: 'story', r: n.r, i: n.i, namn: L(REGIONS[n.r].quests[n.i].n) };
+  for (let r = 0; r < SPELBARA; r++) if (mardOppen(r)) { const i = REGIONS[r].quests.findIndex((_, j) => !mardVunnen(r, j)); if (i >= 0) return { typ: 'mard', r, i, namn: '☠ ' + T('Nightmare: {0}', 'Mardröm: {0}', L(REGIONS[r].quests[i].n)) }; }
+  const vj = vinterJakt(); if ((vj && !vj.done) || bounties().some((b) => !b.done)) return { typ: 'jakt', namn: '🎯 ' + T("Today's bounties", 'Dagens jakter') };
+  return { typ: 'inget', namn: n ? T('More areas coming soon!', 'Fler områden kommer snart!') : T('All done for today!', 'Allt klart för i dag!') }; }
+$('#bCta').onclick = async () => { const m = nastaMal(); if (m.typ === 'jakt') return jaktModal();
+  if (m.typ === 'story' || m.typ === 'mard') { KARTA.r = m.r; visa.behall = true; await visa('karta'); forberedModal(m.r, m.i); return; }
+  await visa('karta'); toast(m.namn); };
 // guldet flyger: mynt från knappen till guldräknaren, som räknar upp (rapporten 2a1)
 function guldFlyg(fran, fore) {
   const mal = $$('.vGuld').find((e) => e.offsetParent && !e.closest('#meny')); if (!fran || !mal) { uppdateraVarden(); return; }
@@ -293,11 +308,18 @@ function lagSno(W, [x0, x1, z0, z1], h = 12, n = 700, size = 0.09) { const g = n
 function snoSteg(W, dt) { const o = SNO.get(W); if (!o) return; o.t += dt; const a = o.m.geometry.attributes.position, p = a.array;
   for (let i = 0; i < p.length; i += 3) { p[i + 1] -= dt * (0.7 + (i % 7) * 0.08); p[i] += Math.sin(o.t * 0.8 + i) * dt * 0.15; if (p[i + 1] < 0) p[i + 1] = o.h; } a.needsUpdate = true; }
 const MARD_NIVA = 10, mardOppen = (r) => REGIONS[r].quests.every((_, j) => starsOf(r, j) >= 3), mardVunnen = (r, i) => !!S.mard?.[r]?.[i];
-const mardUppdrag = (r, i) => { const q = storyQuest(r, i); return { ...q, kind: 'mardrom', lvl: q.lvl + MARD_NIVA, scale: 2.2 }; };
+// mardrömmens nivå följer gruppen: gruppens nivå + 3, men aldrig över uppdraget + 10 eller under uppdraget + 3 (4m14).
+// Förut var Skymningstornets mardröm nivå 35–40 med nivåtaket 30, och gick inte att vinna.
+const gruppNiva = () => { const p = S.party.map(heroById).filter(Boolean); return p.length ? Math.round(p.reduce((a, h) => a + h.lvl, 0) / p.length) : 1; };
+const mardNiva = (r, i) => { const l = REGIONS[r].quests[i].lvl; return Math.max(l + 3, Math.min(l + MARD_NIVA, gruppNiva() + 3)); };
+const mardUppdrag = (r, i) => { const q = storyQuest(r, i); return { ...q, kind: 'mardrom', lvl: mardNiva(r, i), scale: 2.2 }; };
 function ritaDagrad() { const g = $('#bGava'); if (!g) return; const dl = dailyLeft(), vj = vinterJakt(), jl = bounties().filter((b) => !b.done).length + (vj && !vj.done ? 1 : 0);
   g.classList.toggle('lyser', giftReady()); g.querySelector('.prick').hidden = !giftReady();
   $('#bUppg .rakn').textContent = dl ? dl : '✓'; $('#bUppg').classList.toggle('klar', !dl);
-  $('#bJakt .rakn').textContent = jl; $('#bJakt').hidden = !bounties().length && !vj; $('#bJakt').classList.toggle('vinter', !!vj); }
+  $('#bJakt .rakn').textContent = jl; $('#bJakt').hidden = !bounties().length && !vj; $('#bJakt').classList.toggle('vinter', !!vj);
+  $('#dagrad').style.setProperty('--n', $('#bJakt').hidden ? 2 : 3); }
+// rubriken i toppraden krymper i stället för att klippas (rapporten 4u6)
+function passaNamn() { for (const e of $$('.topp .namn')) { if (!e.offsetParent) continue; e.style.fontSize = ''; let f = 18; while (e.scrollWidth > e.clientWidth + 1 && f > 11) { f -= 1; e.style.fontSize = f + 'px'; } } }
 // en rad när en uppgift blir klar (state.js lägger dem i pending)
 function nyheter() { while (pending.length) { const n = pending.shift();
   if (n.t === 'daily') { toast(T('Daily task done: {0} (+{1} gold)', 'Dagens uppgift klar: {0} (+{1} guld)', L(DAILY[n.k].t), n.gold)); st8('daglig'); }
@@ -352,7 +374,7 @@ $('#bGava').onclick = () => gavaModal(); $('#bUppg').onclick = uppgiftModal; $('
 // ---------- modaler
 // rutan: krysset och foten (knapparna) sitter fast, innehållet rullar (rapporten 2u7)
 function modal(html, setup, fot = '') { if ($('#modal').hidden) play('oppna'); const m = $('#modal'), r = m.querySelector('.ruta'); r.innerHTML = `<button class="stang" aria-label="${T('Close', 'Stäng')}">✕</button><div class="inne">${html}</div>${fot ? `<div class="fot">${fot}</div>` : ''}`; m.hidden = false; r.querySelector('.stang').onclick = stangModal; m.onclick = (e) => { if (e.target === m) stangModal(); }; setup?.(r); r.querySelector('.inne').scrollTop = 0; }
-function stangModal() { if (!$('#modal').hidden) play('stang'); $('#modal').hidden = true; }
+function stangModal() { if (!$('#modal').hidden) play('stang'); $('#modal').hidden = true; const f = stangModal.sedan; stangModal.sedan = null; if (f && !$('#karta').hidden) setTimeout(() => { if ($('#modal').hidden && !$('#karta').hidden) f(); }, 250); }
 
 // ---------- smedjan som i 1.0.1 (rapporten 2u6): det bästa först, vad som ändras och för vem, dubbletter ihop, det onyttiga
 // nedtonat och «Köp det bästa åt alla»
@@ -382,6 +404,11 @@ function byggnadModal(k) {
   if (k === 'yard') extra = `<div class="rad"><div class="f"><b>${T('{0} XP an hour', '{0} erfarenhet i timmen', BUILDINGS.yard.xp[niva - 1])}</b><small>${T('for heroes below your strongest hero', 'till hjältar under din starkaste hjälte')}</small></div></div>`
     + `<div class="rad"><span class="mport" style="border-color:var(--kant)">⚔</span><div class="f"><b>${T('Training arena', 'Träningsarenan')}</b><small>${T('Try every skill and the Dawnburst for free. No rewards and no risk.', 'Prova alla förmågor och superslaget gratis. Ingen belöning och ingen risk.')}</small></div><button class="btn liten" id="bTrana">${T('Train', 'Träna')}</button></div>`;
   if (k === 'forge') extra = smedjan();
+  // «Saknar guld»: hur mycket som fattas, när skattkammaren har det med och utan Dubbel skattkammare, och köpet (4p6)
+  const fattas = kost != null && S.gold < kost ? kost - S.gold : 0;
+  if (fattas) { const kvar = Math.max(0, fattas - treasuryAmount()), h1 = Math.max(1, Math.ceil(kvar / treasuryRate())), dubbelKan = hasProduct('treasury') && !kop.own.treasury && !kop.own.crown, h2 = Math.max(1, Math.ceil(kvar / (treasuryRate() * 2)));
+    extra += `<div class="rad saknar"><span class="mport" style="border-color:#e8a03a">●</span><div class="f"><b>${T('{0} gold short', 'Saknar {0} guld', fmt(fattas))}</b><small>${dubbelKan ? T('The Treasury has it in about {0} h, or {1} h with {2}.', 'Skattkammaren har det om ungefär {0} h, eller {1} h med {2}.', h1, h2, pnamn('treasury')) : T('The Treasury has it in about {0} h.', 'Skattkammaren har det om ungefär {0} h.', h1)}</small></div>${dubbelKan && k !== 'treasury' ? `<button class="btn liten" id="bDubbel" ${canBuy() ? '' : 'disabled'}>💰 ${priceText('treasury')}</button>` : ''}</div>`;
+    st8('saknar_guld_' + k); }
   modal(`<h2>${L(B.n)}</h2><p class="dim" style="margin:4px 0 8px">${T('Level {0}', 'Nivå {0}', niva)} · ${L(B.d)}</p>${extra}`, (r) => {
     r.querySelector('#bUpp').onclick = () => { if (upgrade(k)) { play('levelup'); stangModal(); byggUtEffekt(k); st8('bygg_' + k + '_' + bLvl(k)); toast(T('{0} is now level {1}!', '{0} är nu nivå {1}!', L(B.n), bLvl(k))); uppdateraVarden(); } };
     const db = r.querySelector('#bDubbel'); if (db) db.onclick = async () => { db.disabled = true; const x = await buy('treasury'); if (x === 'ok') { toast(T('Thank you! {0} is yours.', 'Tack! {0} är ditt.', pnamn('treasury'))); efterKop(); } else if (x === 'pending') toast(T('Waiting for approval.', 'Köpet väntar på godkännande.')); else if (x === 'error') toast(T('The purchase did not go through.', 'Köpet gick inte igenom. Försök igen.')); byggnadModal(k); };
@@ -408,7 +435,7 @@ function forberedModal(r, i, jakt) {
       persist(); rr.querySelector('#grp').innerHTML = grp(); };
     rr.querySelector('#bStrid').onclick = () => { stangModal(); startaStrid(jakt || storyQuest(r, i)); };
     const bm = rr.querySelector('#bMard'); if (bm) bm.onclick = () => { stangModal(); st8('mardrom_start'); startaStrid(mardUppdrag(r, i)); };
-  }, `<div class="knapprad">${mard ? `<button class="btn sek" id="bMard">☠ ${T('Nightmare', 'Mardröm')}</button>` : ''}<button class="btn" id="bStrid">${T('Fight!', 'Till strid!')}</button></div>`);
+  }, `<div class="knapprad">${mard ? `<button class="btn sek" id="bMard">☠ ${T('Nightmare', 'Mardröm')} · ${T('Lv {0}', 'Nv {0}', mardNiva(r, i))}</button>` : ''}<button class="btn" id="bStrid">${T('Fight!', 'Till strid!')}</button></div>`);
 }
 
 // ---------- hjältar
@@ -487,14 +514,16 @@ function efterSeger(e) { if (!e) return false;
     `<div class="knapprad"><button class="btn sek" id="bNej">${T('Not now', 'Inte nu')}</button><button class="btn" id="bJa">${T('Yes, tell me', 'Ja, säg till')}</button></div>`);
     $('#bJa').onclick = () => { askOnce(); stangModal(); }; $('#bNej').onclick = () => { declineAsk(); stangModal(); }; return true; }
   if (S.sessions >= 3 && hasProduct('starter') && !owns('starter') && !owns('crown') && !S.offer) { S.offer = Date.now(); persist(); st8('startpaket_visat'); st8('erbjudande_visat'); erbjudandeModal(); return true; }
+  // Kungapaketet en gång efter första bossen, om startpaketets erbjudande har gått ut; betygsfrågan väntar till nästa glada ögonblick (4p8)
+  if (e.q.boss && e.r.first && hasProduct('crown') && !owns('crown') && !S.kungVisad && (!hasProduct('starter') || owns('starter') || (S.offer && offerLeft() <= 0))) { S.kungVisad = Date.now(); persist(); st8('kungapaket_visat'); st8('erbjudande_visat'); erbjudandeModal('crown'); return true; }
   if (e.q.boss && e.r.first) happyMoment('boss', S.days.length); else if (e.stars === 3 && S.stats.threeStar >= 5) happyMoment('tre', S.days.length);
   return false; }
-function erbjudandeModal() {
-  modal(`<img src="${BILD}f-rowan.jpg" alt="" style="width:100%;max-height:200px;object-fit:cover;object-position:50% 18%;border-radius:12px;display:block"><h2 class="mitt" style="color:var(--guld);margin-top:10px">🎁 ${pnamn('starter')}</h2>
-    <p class="mitt">${T('Well fought! {0} Only for the next {1}.', 'Bra kämpat! {0} Bara de närmaste {1}.', pnamn('starter', 1).replace(/[.!]?\s*$/, '.'), tid(offerLeft()))}</p>`, null,
-    `<div class="knapprad"><button class="btn sek" id="bSenare">${T('Not now', 'Inte nu')}</button><button class="btn" id="bErbj" ${canBuy() ? '' : 'disabled'}>${priceText('starter')}</button></div>`);
+function erbjudandeModal(k = 'starter') { const kung = k === 'crown';
+  modal(`<img src="${BILD}${kung ? 'f-aurelia' : 'f-rowan'}.jpg" alt="" style="width:100%;max-height:200px;object-fit:cover;object-position:50% 18%;border-radius:12px;display:block"><h2 class="mitt" style="color:var(--guld);margin-top:10px">${kung ? '👑' : '🎁'} ${pnamn(k)}</h2>
+    <p class="mitt">${kung ? T('The first boss is beaten! {0}', 'Första bossen är besegrad! {0}', pnamn(k, 1)) : T('Well fought! {0} Only for the next {1}.', 'Bra kämpat! {0} Bara de närmaste {1}.', pnamn('starter', 1).replace(/[.!]?\s*$/, '.'), tid(offerLeft()))}</p>`, null,
+    `<div class="knapprad"><button class="btn sek" id="bSenare">${T('Not now', 'Inte nu')}</button><button class="btn" id="bErbj" ${canBuy() ? '' : 'disabled'}>${priceText(k)}</button></div>`);
   $('#bSenare').onclick = stangModal;
-  $('#bErbj').onclick = async () => { $('#bErbj').disabled = true; st8('kop_tryck_starter'); const r = await buy('starter'); if (r === 'ok') { stangModal(); efterKop('starter'); } else { if (r === 'error') toast(T('The purchase did not go through.', 'Köpet gick inte igenom. Försök igen.')); $('#bErbj').disabled = false; } };
+  $('#bErbj').onclick = async () => { $('#bErbj').disabled = true; st8('kop_tryck_' + k); const r = await buy(k); if (r === 'ok') { stangModal(); efterKop(k); } else { if (r === 'error') toast(T('The purchase did not go through.', 'Köpet gick inte igenom. Försök igen.')); $('#bErbj').disabled = false; } };
 }
 
 // ---------- striden
@@ -505,7 +534,9 @@ async function startaStrid(q) {
   const party = S.party.map(heroById).filter(Boolean).slice(0, 3).map((h) => ({ h, s: stats(h) }));
   const B = CB.newBattle(q, party, { pot: potions(), eth: ethers(), fea: S.feathers | 0 }, { scale: q.scale || 1 });
   if (q.kind === 'ovning') { B.ovning = true; B.items = { pot: 0, eth: 0, fea: 0 }; for (const f of B.foes) { f.mhp = f.hp = f.mhp * 40; f.atk = Math.ceil(f.atk * 0.3); f.mag = Math.ceil((f.mag || 0) * 0.3); } }
-  kortaBoss(B); Object.assign(BT, { B, q, val: null, mal: null }); if (!B.ovning) st8('strid_start'); play('battle_start');
+  kortaBoss(B); Object.assign(BT, { B, q, val: null, mal: null });
+  // auto stängs vid varje ny strid; bara omspel av ett vunnet uppdrag behåller det, aldrig i träningsarenan (rapporten 4m5)
+  if (!(q.kind === 'story' && starsOf(q.r, q.i) > 0)) BT.auto = false; $('#bAuto').setAttribute('aria-pressed', BT.auto); if (!B.ovning) st8('strid_start'); play('battle_start');
   laddarVisa(T('Loading the battle …', 'Laddar striden …'), 0);
   await S3.laddaFor(B, (a) => laddarVisa(T('Loading the battle …', 'Laddar striden …'), a));
   await S3.forbered(B, omrNyckel(q.r || 0)); laddarVisa(null);
@@ -548,7 +579,10 @@ function valj(act, niva = 1) { const v = BT.val; if (!v) return; BT.val = null; 
 const levandeFoes = () => CB.alive(BT.B.foes);
 function malMonster() { const lev = levandeFoes(); if (!BT.mal || BT.mal.hp <= 0 || !lev.includes(BT.mal)) BT.mal = lev[0] || null; return BT.mal; }
 // en förmåga: mål efter typ
+// en läkande förmåga när ingen behöver den tonas ner, som «Inte nog MP» (rapporten 4m3)
+const onodigLakning = (sk, u) => sk.kind === 'heal' && !sk.revive && !sk.cleanse && (sk.tgt === 'self' ? u.hp >= u.mhp : BT.B.heroes.every((h) => h.hp <= 0 || h.hp >= h.mhp));
 function anvand(id) { const u = BT.val?.u; if (!u) return; const sk = SKILLS[id];
+  if (onodigLakning(sk, u)) return toast(T('Everyone has full health.', 'Alla har full hälsa.'));
   if ((sk.mp || 0) > u.mp) return toast(T('Not enough MP. Guard to get some back, or use an Ether.', 'Inte nog MP. Försvar fyller på lite.'));
   if (sk.tgt === 'enemy') return valj({ kind: 'skill', id, tgt: malMonster() });
   if (sk.tgt === 'ally') return prompt(T('Tap a hero', 'Tryck på en hjälte'), (t) => t.side === 'h' && t.hp > 0, (t) => valj({ kind: 'skill', id, tgt: t }));
@@ -575,8 +609,8 @@ function visaHandling(b) { const u = BT.val?.u; if (b && BT.B?.ovning) { u.burst
 $('#bSlag').onclick = () => valj({ kind: 'skill', id: 'attack', tgt: malMonster() });
 $('#bForsvar').onclick = () => valj({ kind: 'guard' });
 $('#bForm').onclick = () => { const u = BT.val?.u; if (!u) return; if (!$('#ark').hidden && $('#ark').dataset.typ === 'form') return stangArk(); const m = malMonster();
-  oppnaArk('form', skillsOf(u.h).map((id) => { const sk = SKILLS[id], ok = (sk.mp || 0) <= u.mp, svag = sk.el && m && m.weak.includes(sk.el), res = sk.el && m && m.res.includes(sk.el);
-    return `<div class="rad" data-id="${id}" aria-disabled="${!ok}"><div class="f"><b>${L(sk.n)} ${svag ? `<span class="tagg svag">${T('WEAK', 'SVAG')}</span>` : ''}${res ? `<span class="tagg res">${T('RESISTS', 'MOTSTÅR')}</span>` : ''}</b><small>${L(sk.d)}</small></div><span class="mpk">${sk.mp || 0} MP</span></div>`; }).join('') + `<p class="dim" style="font-size:12px;margin:6px 0 2px">${T('{0} has {1} of {2} MP.', '{0} har {1} av {2} MP.', u.name, u.mp, u.mmp)}${m && m.weak.length ? ` ${T('{0} is weak to {1}.', '{0} är svag mot {1}.', L(m.name), m.weak.map(elNamn).join(' · ').toLowerCase())}` : ''}</p>`, (id) => anvand(id)); };
+  oppnaArk('form', skillsOf(u.h).map((id) => { const sk = SKILLS[id], full = onodigLakning(sk, u), ok = (sk.mp || 0) <= u.mp && !full, svag = sk.el && m && m.weak.includes(sk.el), res = sk.el && m && m.res.includes(sk.el);
+    return `<div class="rad" data-id="${id}" aria-disabled="${!ok}"><div class="f"><b>${L(sk.n)} ${svag ? `<span class="tagg svag">${T('WEAK', 'SVAG')}</span>` : ''}${res ? `<span class="tagg res">${T('RESISTS', 'MOTSTÅR')}</span>` : ''}</b><small>${full ? T('Everyone has full health.', 'Alla har full hälsa.') : L(sk.d)}</small></div><span class="mpk">${sk.mp || 0} MP</span></div>`; }).join('') + `<p class="dim" style="font-size:12px;margin:6px 0 2px">${T('{0} has {1} of {2} MP.', '{0} har {1} av {2} MP.', u.name, u.mp, u.mmp)}${m && m.weak.length ? ` ${T('{0} is weak to {1}.', '{0} är svag mot {1}.', L(m.name), m.weak.map(elNamn).join(' · ').toLowerCase())}` : ''}</p>`, (id) => anvand(id)); };
 $('#bForemal').onclick = () => { if (!$('#ark').hidden && $('#ark').dataset.typ === 'item') return stangArk(); const I = BT.B.items;
   oppnaArk('item', [['pot', T('Potion', 'Läkedryck'), T('Heals one hero (at least 60 HP).', 'Läker en hjälte (minst 60 hälsa).')], ['eth', T('Ether', 'Eter'), T('Restores MP', 'Fyller på MP hos en hjälte.')], ['fea', T('Dawn Feather', 'Gryningsfjäder'), T('Revives a hero', 'Väcker en fallen hjälte.')]].map(([id, n, d]) => `<div class="rad" data-id="${id}" aria-disabled="${!(I[id] > 0)}"><div class="f"><b>${n} ×${I[id] | 0}</b><small>${d}</small></div></div>`).join(''), (id) => foremal(id)); };
 function oppnaArk(typ, html, klick) { const a = $('#ark'); a.dataset.typ = typ; a.innerHTML = html; a.hidden = false; a.onclick = (e) => { const r = e.target.closest('[data-id]'); if (r) klick(r.dataset.id); }; }
@@ -632,7 +666,7 @@ async function avsluta() {
   S.feathers = Math.max(0, (S.feathers | 0) - B.usedFea); B.usedFea = 0; B.items.fea = S.feathers; persist();
   if (B.over === 'win') {
     play('victory'); S3.banner(T('Victory!', 'Seger!'), qNamn(BT.q), '#ffd060'); await S3.seger(B);
-    const forsta = !S.firstWin, stars = CB.starsFor(B), r = winRewards({ q: BT.q, kills: B.kills, stars, turns: B.turns, stolen: B.stolen, party }); brannBelöning(r); if (BT.q.kind === 'vinter') { S.vinter = today(); S.gold += BT.q.gold; r.gold += BT.q.gold; S.feathers = (S.feathers | 0) + 1; persist(); st8('vinterjakt_vunnen'); toast(T('+{0} Dawn Feather', '+{0} gryningsfjäder', 1)); } if (BT.q.kind === 'mardrom') { S.mard = S.mard || {}; (S.mard[BT.q.r] = S.mard[BT.q.r] || [])[BT.q.i] = 1; S.gold += r.gold; r.gold *= 2; persist(); st8('mardrom_vunnen'); } bumpStreak(); rapporteraDag(); markDay();
+    const forsta = !S.firstWin, stars = CB.starsFor(B), r = winRewards({ q: BT.q, kills: B.kills, stars, turns: B.turns, stolen: B.stolen, party }); brannBelöning(r); if (BT.q.kind === 'vinter') { S.vinter = today(); S.gold += BT.q.gold; r.gold += BT.q.gold; S.feathers = (S.feathers | 0) + 1; r.vinterFj = 1; persist(); st8('vinterjakt_vunnen'); } if (BT.q.kind === 'mardrom') { S.mard = S.mard || {}; (S.mard[BT.q.r] = S.mard[BT.q.r] || [])[BT.q.i] = 1; S.gold += r.gold; r.gold *= 2; persist(); st8('mardrom_vunnen'); } bumpStreak(); rapporteraDag(); markDay();
     await S3.nivaUpp(r.ups.map((x) => ({ u: B.heroes.find((h) => h.id === x.id), niva: x.to })).filter((x) => x.u));
     if (forsta) st8('forsta_vinst'); st8('strid_vunnen'); st8(BT.q.kind === 'bounty' ? 'jakt_vunnen' : `uppdrag_${(BT.q.r | 0) + 1}_${(BT.q.i | 0) + 1}`); if (BT.q.boss && r.first) st8('boss_' + ((BT.q.r | 0) + 1)); if (stars === 3) st8('tre_stjarnor'); if (r.newHero) st8('ny_hjalte');
     BT.efter = { stars, r, q: BT.q }; segerModal(stars, r, B);
@@ -651,6 +685,7 @@ function segerModal(stars, r, B) {
     ${ny ? `<div class="panel" style="padding:0;overflow:hidden;margin:8px 0"><img src="${['kit', 'aurelia'].includes(HJ[ny.cls]) ? `${BILD}f-${HJ[ny.cls]}-seger.jpg` : helbild(ny.cls)}" alt="" style="width:100%;max-height:260px;object-fit:cover;object-position:50% 20%;display:block"><div style="padding:10px 12px"><b style="font:800 20px var(--rub);color:var(--guld)">${T('{0} joins your keep!', '{0} ansluter till borgen!', ny.name)}</b><br><small class="dim">${L(CLASSES[ny.cls].name)}: ${L(CLASSES[ny.cls].trait)}</small></div></div>` : ''}
     ${r.brann ? `<div class="rad"><img class="portr" src="${portratt('bastion')}" alt=""><div class="f"><b style="color:var(--guld)">${T('{0} joins your keep!', '{0} ansluter till borgen!', 'Brann')}</b><small>${L(CLASSES.bastion.name)}: ${L(CLASSES.bastion.trait)}</small></div></div>` : ''}
     <div class="rad" id="guldRad"><i class="ikon guld">●</i><div class="f"><b>${T('+{0} gold', '+{0} guld', fmt(r.gold))}</b><small>${r.first ? T('The first win gives an extra reward', 'Första gången ger extra belöning') : T('From the monsters', 'Från monstren')}${B.stolen ? ` · ${T('{0} stolen by Kit', '{0} stulet av Kit', fmt(B.stolen))}` : ''}</small></div></div>
+    ${r.vinterFj ? `<div class="rad"><span class="ikon" style="background:#2a5a8a">✦</span><div class="f"><b>${T('+{0} Dawn Feather', '+{0} gryningsfjäder', 1)}</b><small>❄ ${T('Winter hunt', 'Vinterjakt')}</small></div></div>` : ''}
     <div class="rad"><span class="ikon" style="background:#6a4ad0">✦</span><div class="f"><b>${T('+{0} XP', '+{0} erfarenhet', fmt(r.xp))}</b><small>${T('for everyone in the party', 'till alla i gruppen')}</small></div></div>
     ${ups}${r.items.map((id) => { const it = itemInfo(id); return `<div class="rad"><span class="ikon" style="background:#3a8a5a">⚒</span><div class="f"><b>${foremalNamn(id)}</b><small>${T('New item in the bag', 'Nytt föremål i förrådet')}</small></div></div>`; }).join('')}
     ${redo.length ? `<div class="knapprad"><button class="btn sek" id="bSattPa">${T('Put on the new gear: {0}', 'Sätt på det nya: {0}', redo.map((h) => h.name).join(', '))}</button></div>` : ''}`, (rr) => {
@@ -661,7 +696,8 @@ function segerModal(stars, r, B) {
       if (KARTA.figs.some((f) => f.gang)) await new Promise((ok) => setTimeout(ok, 2300)); return efterSeger(e); };
     rr.querySelector('.stang').onclick = ut;
     rr.querySelector('#bKarta').onclick = ut;
-    rr.querySelector('#bNasta').onclick = async () => { const n = nextStory(); if (await ut()) return; if (n && n.r < SPELBARA) forberedModal(n.r, n.i); else toast(T('More areas coming soon!', 'Fler områden kommer snart!')); };
+    rr.querySelector('#bNasta').onclick = async () => { const n = nextStory(), oppna = () => { if (n && n.r < SPELBARA) forberedModal(n.r, n.i); else toast(T('More areas coming soon!', 'Fler områden kommer snart!')); };
+      if (await ut()) { stangModal.sedan = oppna; return; } oppna(); }; // efter erbjudandet eller notisfrågan öppnas nästa uppdrag ändå (4m13)
   }, `<div class="knapprad"><button class="btn sek" id="bKarta">${T('To the map', 'Till kartan')}</button><button class="btn" id="bNasta">${T('Next quest', 'Nästa uppdrag')}</button></div>`);
 }
 // förlusten (rapporten 2m6 och 2p3): varför det gick dåligt och vad man kan göra, och fjädrar att köpa när de är slut
@@ -675,8 +711,9 @@ function forlustRad() { const B = BT.B, q = BT.q, grp = B.heroes.map((u) => hero
 function vackAlla() { const B = BT.B; st8('fjader_anvand'); S.feathers--; B.items.fea = S.feathers; persist();
   for (const u of B.heroes) { u.hp = u.mhp; u.mp = Math.max(u.mp, Math.round(u.mmp * 0.5)); u.st = {}; } B.over = null; stangModal(); S3.aterupplivaAlla(B); hud(); turer(); }
 function nederlagModal() { const f = S.feathers | 0, kopa = f <= 0 && hasProduct('feathers');
-  modal(`<h2 class="mitt" style="color:#ff8a7a">${T('Defeated…', 'Besegrade …')}</h2><p class="dim mitt">${T('A Dawn Feather wakes the whole party with full health, and the battle goes on.', 'Hjältarna föll. En gryningsfjäder väcker hela gruppen med full hälsa, och striden fortsätter.')}</p>${forlustRad()}`, (r) => {
+  modal(`<h2 class="mitt" style="color:#ff8a7a">${T('Defeated…', 'Besegrade …')}</h2><p class="dim mitt">${T('A Dawn Feather wakes the whole party with full health, and the battle goes on.', 'Hjältarna föll. En gryningsfjäder väcker hela gruppen med full hälsa, och striden fortsätter.')}</p>${forlustRad()}${BT.q?.kind !== 'ovning' ? `<div class="rad"><span class="mport" style="border-color:var(--kant)">⚔</span><div class="f"><b>${T('Training arena', 'Träningsarenan')}</b><small>${T('Try every skill and the Dawnburst for free.', 'Prova alla förmågor och superslaget gratis.')}</small></div><button class="btn liten sek" id="bTraningF">${T('Train in the arena', 'Träna i arenan')}</button></div>` : ''}`, (r) => {
     r.querySelector('.stang').onclick = retirera; r.querySelector('#bRet').onclick = retirera;
+    const tf = r.querySelector('#bTraningF'); if (tf) tf.onclick = () => { st8('forlust_trana'); retirera(); setTimeout(traning, 400); }; // (4m8)
     r.querySelector('#bFj').onclick = async () => { if ((S.feathers | 0) > 0) return vackAlla();
       const b = r.querySelector('#bFj'); b.disabled = true; st8('kop_tryck_feathers'); st8('forlust_kop'); const x = await buy('feathers');
       if (x === 'ok' && (S.feathers | 0) > 0) { uppdateraVarden(); vackAlla(); } else { if (x === 'error') toast(T('The purchase did not go through.', 'Köpet gick inte igenom. Försök igen.')); else if (x === 'pending') toast(T('Waiting for approval.', 'Köpet väntar på godkännande.')); b.disabled = !canBuy(); } };
@@ -690,14 +727,26 @@ async function spela() {
   const filer = [...new Set(S.heroes.map((h) => 'h_' + HJ[h.cls])), 'h_tornling'], prog = {};
   await Promise.all(filer.map((f) => laddaModell(f, (n, t) => { prog[f] = t ? n / t : 0.5; $('#laddbar i').style.width = (100 * Object.values(prog).reduce((a, b) => a + b, 0) / filer.length).toFixed(0) + '%'; }).catch(() => null)));
   await synkaBorgHjaltar(); byggKartVarld();
-  await visa('borg'); if (!guideKlar()) startaGuide();
+  await visa('borg'); if (!guideKlar()) startaGuide(); else valkommen();
 }
+// «Välkommen tillbaka» efter minst 4 timmar borta: skattkammarens guld, gåvan och uppgifterna, och Hämta allt (4m10)
+function valkommen() { const b = borta; borta = 0; if (b < 4 * HOUR || !S.firstWin || !guideKlar() || guidePagar()) return;
+  const g = treasuryAmount(), fullH = Math.floor((Date.now() - S.treasuryT - treasuryCap()) / HOUR), gava = giftReady(), dl = dailyLeft();
+  if (g <= 0 && !gava) return; st8('valkommen');
+  modal(`<h2 class="mitt" style="color:var(--guld)">${T('Welcome back!', 'Välkommen tillbaka!')}</h2><p class="mitt dim" style="font-size:13.5px">${T('You were away for {0} h. This is waiting:', 'Du var borta i {0} h. Det här väntar:', Math.floor(b / HOUR))}</p>
+    ${g > 0 ? `<div class="rad" id="vtGuld"><i class="ikon guld">●</i><div class="f"><b>${T('{0} gold in the Treasury', '{0} guld i skattkammaren', fmt(g))}</b><small>${fullH >= 1 ? T('Full for {0} h. Upgrade it to hold more.', 'Full sedan {0} h. Bygg ut den så rymmer den mer.', fullH) : T('{0} gold an hour', '{0} guld i timmen', fmt(treasuryRate()))}</small></div></div>` : ''}
+    ${gava ? `<div class="rad"><span class="mport" style="border-color:var(--guld)">🎁</span><div class="f"><b>${T('Daily gift', 'Dagens gåva')}</b><small>${T('A new card is ready.', 'Ett nytt kort väntar.')}</small></div></div>` : ''}
+    ${dl ? `<div class="rad"><span class="mport" style="border-color:var(--kant)">📜</span><div class="f"><b>${T('Daily tasks', 'Dagens uppgifter')}</b><small>${T('{0} left today', '{0} kvar i dag', dl)}</small></div></div>` : ''}`,
+    (r) => { r.querySelector('#bAllt').onclick = () => { const fore = S.gold, x = collectTreasury(); let gv = null; if (giftReady()) { gv = takeGift(); st8('gava'); } play('coins'); st8('valkommen_hamta'); uppdateraVarden();
+      const rad = r.querySelector('#vtGuld') || r.querySelector('#bAllt'); guldFlyg(rad, fore); toast(T('+{0} gold', '+{0} guld', fmt(x + (gv ? (gv.gold | 0) + (gv.bonus | 0) : 0)))); setTimeout(() => { stangModal(); if (gv) gavaModal(gv); }, 700); }; },
+    `<div class="knapprad"><button class="btn" id="bAllt">${T('Collect all', 'Hämta allt')}</button></div>`); }
 $('#bSpela').onclick = spela;
 // mätningen (rapporten 2p1): samma händelser som 1.0, med version 2.0 så att tornet kan jämföra
 try { window.stats8?.start(STATS_APP, { version: VER3D, befintlig: !isNew }); } catch { /* ingen statistik */ }
 if (isNew) st8('intro_start'); st8('session');
+let borta = S.lastSeen ? Date.now() - S.lastSeen : 0;
 markSession(); markDay();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { markSession(); markDay(); } else { touch(); persist(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { borta = S.lastSeen ? Date.now() - S.lastSeen : 0; markSession(); markDay(); if (!$('#borg').hidden && $('#modal').hidden) valkommen(); } else { touch(); persist(); } });
 $('#bOm').onclick = () => modal(`<h2>${T('Start over?', 'Börja om?')}</h2><p class="dim">${T('The preview save is deleted. The app is not affected.', 'Provets sparläge raderas. Appen påverkas inte.')}</p><div class="knapprad"><button class="btn" id="bJa">${T('Start over', 'Börja om')}</button></div>`, (r) => { r.querySelector('#bJa').onclick = () => { nollstall(); location.reload(); }; });
 if (S.heroes.length) { $('#bOm').hidden = iAppen; $('#bSpela').textContent = T('Continue', 'Fortsätt'); }
 if (iAppen) { $('#titelText').textContent = T('Defend Dawnkeep with your heroes.', 'Försvara Gryningsborgen med dina hjältar.');

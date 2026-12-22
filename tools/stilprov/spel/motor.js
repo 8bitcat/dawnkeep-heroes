@@ -117,7 +117,9 @@ export class Figur {
   stegAnsikte(dt) { let u = this.basU;
     if (this.tillf) { this.tillf.t -= dt; if (this.tillf.t <= 0) this.tillf = null; else u = this.tillf.u; }
     if (!this.tillf && u === 'neutral') { this.blink -= dt; if (this.blink < 0) { u = 'blunk'; if (this.blink < -0.13) this.blink = 2.2 + rnd() * 2.5; } }
-    if (u !== this.visadU) { const t = ansiktsBild(this.kort, u) || ansiktsBild(this.kort, 'neutral'); if (!t) return; this.visadU = u; for (const m of this.root.userData.ansikten || []) { m.map = t; m.emissiveMap = t; m.needsUpdate = true; } } }
+    // ett uttryck som figuren saknar (t.ex. «seger» på ett monster) blir skrik eller neutral i stället för en tom bild (rapporten 4a5)
+    if (!this.uttryckLista.includes(u)) u = this.uttryckLista.includes('skrik') && (u === 'seger' || u === 'glad' || u === 'arg') ? 'skrik' : 'neutral';
+    if (u !== this.visadU) { const t = ansiktsBild(this.kort, u) || ansiktsBild(this.kort, 'skrik') || ansiktsBild(this.kort, 'neutral'); if (!t) return; this.visadU = u; for (const m of this.root.userData.ansikten || []) { m.map = t; m.emissiveMap = t; m.needsUpdate = true; } } }
   matVapen(n) { const o = this.obj[n]; if (!o) return null; const bb = new THREE.Box3(), inv = new THREE.Matrix4(); this.root.updateMatrixWorld(true); inv.copy(o.matrixWorld).invert();
     o.traverse((m) => { if (m.isMesh && !m.userData.kontur) { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld).applyMatrix4(inv); bb.union(b); } });
     const d = bb.max.clone().sub(bb.min), ax = d.x > d.y ? (d.x > d.z ? 'x' : 'z') : (d.y > d.z ? 'y' : 'z');

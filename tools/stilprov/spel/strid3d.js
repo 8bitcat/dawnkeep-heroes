@@ -13,6 +13,10 @@ import { play } from '../../../js/sound.js';
 const fxLjud = (fx, el) => (el === 'fire' || fx === 'fire' ? 'fire' : el === 'frost' || fx === 'frost' ? 'frost' : el === 'spark' || fx === 'spark' ? 'spark' : el === 'light' || fx === 'holy' ? 'holy' : el === 'dark' || fx === 'dark' || fx === 'eclipse' ? 'dark' : fx === 'arrow' || fx === 'arrows' ? 'arrow' : fx === 'punch' || fx === 'quake' || fx === 'charge' ? 'punch' : fx === 'bite' || fx === 'claw' ? 'claw' : 'slash');
 let traffLjud = 'slash';
 
+// slagnamnen i arena/drag.js är svenska; här är de engelska nycklarna så att de översätts som allt annat (rapporten 4a1)
+const SLAG_EN = { Snabbhugg: 'Quick Cut', 'Bakåthugg': 'Backhand Cut', Klubbslag: 'Mace Strike', Svepslag: 'Sweeping Blow', 'Arkan stöt': 'Arcane Jab',
+  Stavslag: 'Staff Strike', Korshugg: 'Cross Cut', Snurrhugg: 'Spin Cut', 'Bågslag': 'Bow Strike', Dubbelskott: 'Double Shot', 'Snabba nävar': 'Quick Fists',
+  Rundspark: 'Roundhouse Kick', 'Lansstöt': 'Lance Thrust', 'Uppåtsvep': 'Rising Sweep', Hammarslag: 'Hammer Blow', 'Sköldstöt': 'Shield Bash' };
 export const HJ = { knight: 'rowan', cleric: 'mira', mage: 'pell', rogue: 'kit', ranger: 'fenna', monk: 'bodo', sunlancer: 'aurelia', bastion: 'brann' };
 // monstrens modeller; saknas en modell används törnlingen i annan färg och storlek
 export const MON = {
@@ -241,11 +245,11 @@ export async function spelaHjalte(u, act, ev, o = {}) {
     egenbild(fig); await spelaUpp(fig, mal, d, ev, { klipp: 'trollB', banderoll: [act.kind === 'guard' ? T('Guard', 'Försvar') : { pot: T('Potion', 'Läkedryck'), eth: T('Ether', 'Eter'), fea: T('Dawn Feather', 'Gryningsfjäder') }[act.id], H.namn, H.glod] }); oversikt(); return; }
   let dn, k = 1, niva = 0, namnText;
   if (act.kind === 'burst') { dn = u.cls === 'cleric' ? 'trollA' : 'super'; niva = o.niva || 1; k = 1 + (niva - 1) * 0.3; namnText = Lt(BURSTS[u.cls].n); }
-  else if (act.id === 'attack') { fig.kombo = !fig.kombo; dn = fig.kombo ? 'slag1' : 'slag2'; namnText = H.drag[dn].namn; }
+  else if (act.id === 'attack') { fig.kombo = !fig.kombo; dn = fig.kombo ? 'slag1' : 'slag2'; const sv = H.drag[dn].namn; namnText = T(SLAG_EN[sv] || sv, sv); }
   else { dn = DRAG[u.cls]?.[act.id] || 'trollA'; namnText = Lt(SKILLS[act.id].n); if (dn === 'super') niva = 1; }
   const d = H.drag[dn]; const sk = act.kind === 'burst' ? BURSTS[u.cls] : SKILLS[act.id]; traffLjud = fxLjud(sk.fx, sk.el); if (act.kind === 'burst') play('burst');
   if (dn === 'super' || act.kind === 'burst') { egenbild(fig, 4); later.push({ t: tid + 0.3, fn: () => narbild(fig.pos, mal.pos, 3, 0.6) }); } else narbild(fig.pos, mal.pos, 3.2);
-  await spelaUpp(fig, mal, d, ev, { k, niva, klipp: dn, random: sk.tgt === 'random', banderoll: [namnText, act.kind === 'burst' ? T('DAWNBURST · level {0}', 'DAWNBURST · nivå {0}', niva) : H.namn, H.glod] });
+  await spelaUpp(fig, mal, d, ev, { k, niva, klipp: dn, random: sk.tgt === 'random', banderoll: [namnText, act.kind === 'burst' ? `${T('Dawnburst', 'Superslag').toUpperCase()} · ${T('level {0}', 'nivå {0}', niva)}` : H.namn, H.glod] });
   oversikt();
 }
 const PSEUDO = {
