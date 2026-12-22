@@ -42,6 +42,7 @@ const rimma = (m, k) => { m.onBeforeCompile = (s) => { s.fragmentShader = s.frag
 const lineMat = (w) => { const m = new THREE.MeshBasicMaterial({ color: '#1e1424', side: THREE.BackSide });
   m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>\n#ifdef USE_SKINNING\n transformed += normalize(objectNormal) * ${w.toFixed(4)};\n#else\n transformed += normalize(normal) * ${w.toFixed(4)};\n#endif`); }; return m; };
 // gör om allt under root till toon med kontur. linje = konturens tjocklek, ton = färg som multipliceras in (monster i annan färg)
+export const FARGER = [null, '#8a9cff', '#ff9a7a', '#9ae0a0'], FARGBAR = /^(rustning|rustning_mork|tyg|tyg_mork|underdrakt)$/;
 export function styla(root, { linje = 0.007, ton = null } = {}) {
   const add = [], tonF = ton ? new THREE.Color(ton) : null;
   root.traverse((o) => { if (!o.isMesh || o.userData.ingenStil || o.userData.kontur || o.userData.stylad) return; o.userData.stylad = true; const bak = o.userData.ingenLinje; o.castShadow = !bak; o.receiveShadow = true; if (!bak) o.layers.enable(1); const s = o.material;
@@ -98,6 +99,9 @@ export { vinkel };
 
 export class Figur {
   // g = laddad gltf, ansNamn = namnet på ansiktsbilderna, def = drag-definitionen (vapen, glöd), o.h = höjd att skala till, o.ton = färg
+  // rustningens färg (rapporten 4s8): rustning, tyg och kanter färgas om; 0 = som modellen
+  farga(v) { const F = FARGER[v | 0]; this.root.traverse((o) => { if (!o.isMesh || o.userData.kontur) return; const m = o.material; if (!m?.color || !FARGBAR.test(m.name || '')) return;
+    if (!m.userData.orig) m.userData.orig = m.color.clone(); m.color.copy(m.userData.orig); if (F) m.color.multiply(new THREE.Color(F)); }); }
   constructor(varld, g, ansNamn, def, { h = null, skala = null, ton = null, monster = false } = {}) {
     this.varld = varld; this.def = def || {}; this.kort = ansNamn; this.monster = monster;
     this.root = skelClone(g.scene); styla(this.root, { ton }); varld.scene.add(this.root);

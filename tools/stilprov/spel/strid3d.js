@@ -91,7 +91,7 @@ export async function forbered(B, omr = 'ang') {
   omrade(omr);
   for (const [, f] of figs) { f.mardAura?.stopp(); f.ta_bort(); } figs.clear(); handlingar = []; later = []; for (const s of siffror) s.el.remove(); siffror = [];
   for (let i = 0; i < B.heroes.length; i++) { const u = B.heroes[i], namn = HJ[u.cls], g = await laddaModell('h_' + namn);
-    const f = new Figur(W, g, namn, HJALTAR[namn]); f.u = u; f.vis = u.hp; const [x, z] = HPLATS[i]; f.hem.set(x, 0, z); f.pos.set(x + 5, 0, z); f.ga = { fran: f.pos.clone(), till: f.hem.clone(), t: 0, d: 0.9 + i * 0.12 }; figs.set(u, f); }
+    const f = new Figur(W, g, namn, HJALTAR[namn]); if (u.farg) f.farga(u.farg); f.u = u; f.vis = u.hp; const [x, z] = HPLATS[i]; f.hem.set(x, 0, z); f.pos.set(x + 5, 0, z); f.ga = { fran: f.pos.clone(), till: f.hem.clone(), t: 0, d: 0.9 + i * 0.12 }; figs.set(u, f); }
   await nyaMonster(B, true);
   oversikt(true);
 }

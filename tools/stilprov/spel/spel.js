@@ -110,7 +110,7 @@ async function synkaBorgHjaltar() {
   for (const f of BORG.figs) f.ta_bort(); BORG.figs = [];
   const hs = S.heroes.slice(0, 7);
   for (let i = 0; i < hs.length; i++) { const h = hs[i], n = HJ[h.cls]; let g; try { g = await laddaModell('h_' + n); } catch { continue; }
-    const f = new Figur(BORG.W, g, n, HJALTAR[n], { h: 1.75 }); const [x, z, r] = BORG.ank.platser[i]; f.pos.set(x, 0, z); f.rot = r; f.h = h; BORG.figs.push(f); }
+    const f = new Figur(BORG.W, g, n, HJALTAR[n], { h: 1.75 }); if (h.farg) f.farga(h.farg); const [x, z, r] = BORG.ank.platser[i]; f.pos.set(x, 0, z); f.rot = r; f.h = h; BORG.figs.push(f); }
 }
 // hjältarna på gården går att trycka på (rapporten 2s6): hjälten vänder sig mot dig, jublar och säger en replik
 const REPLIK = { knight: [['For Dawnkeep!', 'För Gryningsborgen!'], ['My shield is ready.', 'Min sköld är redo.']], cleric: [['The light keeps us safe.', 'Ljuset skyddar oss.'], ['Need healing? Just ask.', 'Behöver du läkning? Säg bara till.']],
@@ -158,7 +158,7 @@ async function synkaKarta() {
   const off = [[-0.18, 0.12], [0.2, 0.15], [0, -0.2]];
   // hjältarna går från förra uppdraget till det nya efter en seger (rapporten 2a7)
   const fore = KARTA.senast[R], gar = fore != null && d > fore, fran = gar ? (fore > 0 ? N[fore - 1] : V(-6.6, 0.03, 2.8)) : null; KARTA.senast[R] = d;
-  for (let i = 0; i < grp.length; i++) { const n = HJ[grp[i].cls]; const g = await laddaModell('h_' + n); const f = new Figur(KARTA.W, g, n, HJALTAR[n], { h: 0.75 });
+  for (let i = 0; i < grp.length; i++) { const n = HJ[grp[i].cls]; const g = await laddaModell('h_' + n); const f = new Figur(KARTA.W, g, n, HJALTAR[n], { h: 0.75 }); if (grp[i].farg) f.farga(grp[i].farg);
     const p = (d > 0 ? N[d - 1] : V(-6.6, 0.03, 2.8)).clone(); f.pos.set(p.x + off[i][0], 0.22, p.z + off[i][1]); f.rot = 0.5; KARTA.figs.push(f);
     if (gar) { const till = f.pos.clone(), start = V(fran.x + off[i][0], 0.22, fran.z + off[i][1]); f.gang = { fran: start, till, t: -0.35 - i * 0.12, d: 1.9 }; if (i === 0) { KARTA.pan = Math.max(-4.5, Math.min(4.5, start.x)); kartKamera(true); } f.pos.copy(start); f.rot = Math.atan2(till.x - start.x, till.z - start.z); } }
   if (d < 6) { const q = REGIONS[R].quests[d], mid = q.waves[q.waves.length - 1][0], m = monInfo(mid); let g, ans = m.ans, ton = null, sk = 0.9;
@@ -503,6 +503,9 @@ function ritaHjaltar() {
   $('#hjalteLista').onclick = (e) => { const b = e.target.closest('[data-h]'); if (b) return hjalteModal(heroById(+b.dataset.h));
     const sk = e.target.closest('[data-saknas]'); if (sk?.dataset.saknas === 'sunlancer') { st8('hjaltar_aurelia_skugga'); visa.fran = 'hjaltar'; visa('butik'); } else if (sk) toast(T('Brann joins after the boss in {0}.', 'Brann ansluter efter bossen i {0}.', L(REGIONS[sistaBoss()[0]].name))); };
 }
+// rustningens färg: standard och tre färger som låses upp på nivå 10, 20 och 30 (rapporten 4s8)
+const FARGVAL = [['#d8c09a', 1], ['#7a8cf0', 10], ['#f08a6a', 20], ['#8ad89a', 30]];
+const FARGNAMN = [() => T('Standard', 'Standard'), () => T('Midnight', 'Midnatt'), () => T('Ember', 'Glöd'), () => T('Forest', 'Skog')];
 function hjalteModal(h) {
   st8('ruta_hero');
   const s = stats(h), C = CLASSES[h.cls], need = xpNeed(h.lvl), iGrp = S.party.includes(h.id);
@@ -514,9 +517,11 @@ function hjalteModal(h) {
     <div class="bar xp"><i style="width:${Math.min(100, 100 * h.xp / need)}%"></i></div><small class="dim">${T('{0} of {1} XP to the next level', '{0} av {1} erfarenhet till nästa nivå', fmt(h.xp), fmt(need))}</small>
     <div class="stats"><div><small>${T('HP', 'Hälsa')}</small><b>${s.hp}</b></div><div><small>MP</small><b>${s.mp}</b></div><div><small>${T('Attack', 'Anfall')}</small><b>${s.atk}</b></div><div><small>${T('Defense', 'Försvar')}</small><b>${s.def}</b></div><div><small>${T('Magic', 'Magi')}</small><b>${s.mag}</b></div><div><small>${T('Speed', 'Snabbhet')}</small><b>${s.spd}</b></div></div>
     <h3 style="font-size:15px">${T('Gear', 'Utrustning')} <span class="dim" style="font:600 12px var(--txt)">(${T('tap to change', 'tryck för att byta')})</span></h3>${gear}
+    <h3 style="font-size:15px;margin-top:10px">${T('Armor color', 'Rustningens färg')}</h3><div class="fargrad">${FARGVAL.map(([f, l], v) => `<button data-farg="${v}" aria-pressed="${(h.farg | 0) === v}" ${h.lvl < l ? 'disabled' : ''}><i style="background:${f}"></i><small>${h.lvl < l ? '🔒 ' + T('Lv {0}', 'Nv {0}', l) : FARGNAMN[v]()}</small></button>`).join('')}</div>
     <details class="fall"><summary>${T('Skills', 'Förmågor')} (${C.skills.filter(([l]) => h.lvl >= l).length}/${C.skills.length})</summary>${fm}</details>
     <div class="rad"><div class="f"><b>☀ ${L(BURSTS[h.cls].n)} <span class="tagg">${T('Dawnburst', 'Superslag')}</span></b><small>${L(BURSTS[h.cls].d)}</small></div></div>`, (r) => {
     r.querySelectorAll('[data-plats]').forEach((e) => { e.onclick = () => utrustningModal(h, e.dataset.plats); });
+    r.querySelectorAll('[data-farg]').forEach((e) => { e.onclick = () => { h.farg = +e.dataset.farg; persist(); play('equip'); st8('rustningsfarg_' + h.farg); synkaBorgHjaltar(); hjalteModal(h); }; });
     r.querySelector('#bGrp').onclick = () => { if (iGrp) { if (S.party.length <= 1) return toast(T('Someone has to come along.', 'Någon måste vara med.')); S.party = S.party.filter((x) => x !== h.id); } else { if (S.party.length >= 3) return toast(T('The party is full. Take someone out first.', 'Gruppen är full. Ta först ur någon.')); S.party.push(h.id); } persist(); ritaHjaltar(); synkaBorgHjaltar(); hjalteModal(h); };
     r.querySelector('#bBast').onclick = () => { const n = autoEquip(h); if (n) st8('auto_utrusta'); toast(n ? T('{0} put on new gear.', '{0} bytte {1} föremål.', h.name, n) : T('Nothing better in the bag.', 'Inget bättre i förrådet.')); ritaHjaltar(); hjalteModal(h); };
   }, `<div class="knapprad"><button class="btn sek" id="bGrp">${iGrp ? T('Take out of the party', 'Ta ur gruppen') : T('Take along', 'Ta med')}</button><button class="btn" id="bBast" ${upgradeReady(h) ? '' : 'disabled'}>${T('Best gear', 'Sätt på bästa')}</button></div>`);
@@ -600,6 +605,7 @@ async function startaStrid(q) {
   const party = grp.map((h) => ({ h, s: stats(h) }));
   const B = CB.newBattle(q, party, { pot: potions(), eth: ethers(), fea: S.feathers | 0 }, { scale: q.scale || 1 });
   if (q.kind === 'ovning') { B.ovning = true; B.items = { pot: 0, eth: 0, fea: 0 }; for (const f of B.foes) { f.mhp = f.hp = f.mhp * 40; f.atk = Math.ceil(f.atk * 0.3); f.mag = Math.ceil((f.mag || 0) * 0.3); } }
+  for (const u of B.heroes) u.farg = heroById(u.id)?.farg | 0;
   kortaBoss(B); Object.assign(BT, { B, q, val: null, mal: null });
   // auto stängs vid varje ny strid; bara omspel av ett vunnet uppdrag behåller det, aldrig i träningsarenan (rapporten 4m5)
   if (!(q.kind === 'story' && starsOf(q.r, q.i) > 0)) BT.auto = false; $('#bAuto').setAttribute('aria-pressed', BT.auto); if (!B.ovning) st8('strid_start'); play('battle_start');
