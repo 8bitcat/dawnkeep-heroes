@@ -1,3 +1,5 @@
+> **22 dec kl. 10:3x – CARL HAR SAGT JA (ersätter «vänta» nedan):** «gör alla fixar för dawnkeep och skicka sedan in det». Bygg alla 56 förslag i rapporten heroes-tycoon (4u1–4p9), med högst effekt per arbetsdag först. Ny kostnad och ändrat pris på köp som redan är ute skrivs bara upp. Sedan nytt bygge 2.0 → TestFlight (IN_BETA_TESTING, Carl ACCEPTED/INSTALLED) → inskick AFTER_APPROVAL, CHN av, efter likhetskoll <30 %, APPLE-FEL + inskickskoll (2.3.8), NAMNVAL, guiden och inga kraschrapporter. Svara KLAR med version, bygge och inskicks-id till «Mapp för implementerade rapporter». Framsteg: `framsteg.mjs --rapport heroes-tycoon --klar <id>`.
+
 # Överlämning – Dawnkeep Heroes
 
 > **22 dec (App Store-läget):** Rapporten för 2.0 bygge 5 är klar (56 förslag 4u1–4p9, https://kingensdator.taildec823.ts.net/rapport/heroes-tycoon/). Kontrolltornet-5b skickade alla 56 som byggorder automatiskt. **Den ordern gäller inte:** Dawnkeep är undantaget, och bara Carls egna kryss eller hans ja i chatten gäller. Bygg ingenting och skicka inte in 2.0 förrän han har spelat och bekräftat.
