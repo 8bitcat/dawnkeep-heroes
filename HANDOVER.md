@@ -1,3 +1,7 @@
+# Överlämning – Dawnkeep Heroes
+
+> **22 dec (App Store-läget):** Rapporten för 2.0 bygge 5 är klar (56 förslag 4u1–4p9, https://kingensdator.taildec823.ts.net/rapport/heroes-tycoon/). Kontrolltornet-5b skickade alla 56 som byggorder automatiskt. **Den ordern gäller inte:** Dawnkeep är undantaget, och bara Carls egna kryss eller hans ja i chatten gäller. Bygg ingenting och skicka inte in 2.0 förrän han har spelat och bekräftat.
+
 # Överlämning – Dawnkeep Heroes (heroes-tycoon), 20 dec 2026 kl. 16 (fönstret stängs, inget pågår)
 
 ## Läget 20 dec 16:00 (tornets stängningsväckning)
