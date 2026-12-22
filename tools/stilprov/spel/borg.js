@@ -1,7 +1,8 @@
 // Borggården i provspelet (byggs av byggBorg i spel.js). Byggnaderna, muren, tornen och smådelarna är Blender-modeller
 // (tools/blender/miljo_borg.py → modeller/m_borg_*.glb). Allt som står still slås ihop per material efter placeringen,
 // så att telefonen ritar några tiotal nät i stället för tusentals. Saknas en modell hoppas den delen över.
-import { THREE, V, styla, prop, r, seed, himmel, mark, gras, berg, trad, gronMark } from './miljo.js';
+import { THREE, V, styla, prop, r, seed, trad } from './miljo.js';
+import { malaHimmel, malaMark, malaGras, malad, stigMask, satStil, stilFro } from './stil.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const DELAR = ['port', 'mur', 'mur_b', 'mur_c', 'torn', 'torn_bla', 'treasury', 'forge', 'chapel', 'yard', 'brunn',
@@ -35,25 +36,31 @@ function slaIhop(g, linje, behall = []) {
 // gårdsplanen: hällar i rader med fogar, lite ljusare överkant och mörkare nederkant
 function gardsplan(W) {
   const N = 1024, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
-  g.fillStyle = '#6c5e50'; g.fillRect(0, 0, N, N);
-  const rad = 8, rh = N / rad;
-  for (let k = 0; k < rad; k++) { const y = k * rh; let x = -r() * 90;
-    while (x < N) { const w = 90 + r() * 90, l = 158 + r() * 34 | 0, tint = r() * 10 | 0;
-      for (const dx of [0, -N]) { const sx = x + dx; if (sx + w < 0 || sx > N) continue;
-        g.fillStyle = `rgb(${l + tint},${l - 10},${l - 28})`; g.beginPath(); g.roundRect(sx + 5, y + 5, w - 10, rh - 10, 14); g.fill();
-        g.fillStyle = `rgba(255,246,226,0.22)`; g.beginPath(); g.roundRect(sx + 9, y + 8, w - 20, 9, 5); g.fill();
-        g.fillStyle = `rgba(70,50,36,0.22)`; g.beginPath(); g.roundRect(sx + 9, y + rh - 18, w - 18, 9, 5); g.fill();
-        if (r() < 0.35) { g.strokeStyle = 'rgba(80,62,48,0.35)'; g.lineWidth = 2; g.beginPath(); const a = sx + 20 + r() * (w - 40); g.moveTo(a, y + 12); g.lineTo(a + (r() - 0.5) * 30, y + rh * 0.6); g.stroke(); } }
-      x += w; } }
+  // målad kullersten: oregelbundna hällar i tre toner, ljus överkant, varm skuggkant och lite mossa i fogarna
+  g.fillStyle = '#8b7560'; g.fillRect(0, 0, N, N); const mossa = ['#7f9a52', '#93a85e'];
+  const rad = 9, rh = N / rad, TON = ['#dcc7a4', '#cfb894', '#e6d4b4', '#c6b095', '#d6c0a6'];
+  for (let k = 0; k < rad; k++) { const y = k * rh; let x = -r() * 90, slut = 0; const start = x;
+    while (x < N + start) { let w = 84 + r() * 96; if (N + start - x - w < 70) w = N + start - x; const f = TON[r() * TON.length | 0], j = () => (r() - 0.5) * 7, pt = [[5, 5], [w * 0.5, 3], [w - 5, 5], [w - 3, rh * 0.5], [w - 5, rh - 5], [w * 0.5, rh - 3], [5, rh - 5], [3, rh * 0.5]].map(([a, b]) => [a + j(), b + j()]);
+      const form = (dx, dy, q) => { g.beginPath(); pt.forEach(([a, b], i) => { const [c2, d] = pt[(i + 1) % pt.length], ax = w / 2 + (a - w / 2) * q + dx, ay = rh / 2 + (b - rh / 2) * q + dy, bx = w / 2 + (c2 - w / 2) * q + dx, by = rh / 2 + (d - rh / 2) * q + dy; if (!i) g.moveTo((ax + bx) / 2, (ay + by) / 2); else g.quadraticCurveTo(ax, ay, (ax + bx) / 2, (ay + by) / 2); }); { const [a, b] = pt[0], [c2, d] = pt[1]; g.quadraticCurveTo(w / 2 + (a - w / 2) * q + dx, rh / 2 + (b - rh / 2) * q + dy, w / 2 + ((a + c2) / 2 - w / 2) * q + dx, rh / 2 + ((b + d) / 2 - rh / 2) * q + dy); } g.fill(); };
+      const fl = r(), sp = r(), a1 = 20 + r() * (w - 40), ms = r();
+      for (const ox of [0, N, -N]) { if (x + ox + w < 0 || x + ox > N) continue; g.save(); g.translate(x + ox, y); g.fillStyle = '#a28a72'; form(1, 3, 1); g.fillStyle = f; form(-1, -2, 0.96); g.fillStyle = 'rgba(255,248,228,0.42)'; form(-3, -6, 0.84); g.fillStyle = f; form(1, 1, 0.82);
+        if (fl < 0.4) { g.fillStyle = 'rgba(140,110,86,0.20)'; g.beginPath(); g.ellipse(w * 0.62, rh * 0.6, w * 0.2, rh * 0.16, 0.3, 0, 7); g.fill(); }
+        if (sp < 0.22) { g.strokeStyle = 'rgba(120,92,74,0.65)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(a1, 9); g.lineTo(a1 + 9, rh * 0.36); g.lineTo(a1 - 3, rh * 0.62); g.stroke(); }
+        if (ms < 0.2) { g.fillStyle = mossa[ms < 0.1 ? 0 : 1]; for (let q = 0; q < 6; q++) { g.beginPath(); g.arc(q * 7 - 4, Math.sin(q * 2.1) * 4, 5 + (q % 3) * 2, 0, 7); g.fill(); } }
+        g.restore(); }
+      x += w; } void slut; }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3.2, 3.2); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  const gard = new THREE.Mesh(new THREE.CircleGeometry(6.5, 72), new THREE.MeshStandardMaterial({ map: t, roughness: 1 }));
+  const gard = new THREE.Mesh(new THREE.CircleGeometry(6.5, 72), malad({ map: t, color: '#ffffff' }, 'figur'));
   gard.rotation.x = -Math.PI / 2; gard.position.y = 0.01; gard.receiveShadow = true; gard.userData.ingenStil = true; W.scene.add(gard);
 }
 
 // ---------- borgen: borggården med fyra byggnader, porthus, murar, torn, brunnen och smådelar. → { ankare, bygg, platser }
 export function byggBorg(W) { seed(11); const P = W.props;
-  himmel(W, [[0, '#3a5aa8'], [0.5, '#8ab0e0'], [1, '#f6dcc8']]); W.scene.fog = new THREE.Fog('#c8d8ec', 26, 70);
-  mark(W, gronMark());
+  // gryningen: varm sol från vänster, rosa horisont och blåvioletta skuggor
+  W.sun.color.set('#ffe9c0'); W.sun.intensity = 2.4; satStil(W.scene, W.sun, { skugga: '#8a86cc', ljus: '#ffeccb', rim: '#fff0d0', mark: '#5fa03e', mark2: '#8fc452', mark3: '#3f8444' }); stilFro(41);
+  malaHimmel(W, { topp: '#3a78d0', mitt: '#8cc0ee', botten: '#ffe2c4', moln: '#fff8ea', molnSkugga: '#c0b6e0', antal: 11, berg: [[0.30, '#a9b8dc', 1], [0.20, '#90acc0', 0.8], [0.11, '#7fae88', 0.4]], sno: '#fff6ee', sol: [0.36, 0.46, 36, '#ffe0a0'] });
+  W.scene.fog = new THREE.Fog('#e6dcd8', 34, 110);
+  const RUT = [-14, -14, 14, 18]; malaMark(W, { stig: '#d6bc8c', mask: stigMask(RUT, [[[0, 6], [0, 18]]], 2.1, [[0, 0, 7.1]]), rut: RUT });
   gardsplan(W);
 
   // de fyra byggnaderna som går att bygga ut (etiketten sitter över varje)
@@ -98,8 +105,7 @@ export function byggBorg(W) { seed(11); const P = W.props;
     if (!tradH(TRAD[i % 3], x, z, 3.6 * s)) trad(P, x, z, s); });
   for (const [x, z] of [[-9.6, 5.2], [9.8, 5.6], [-10.5, -1], [10.4, -0.5], [-3.2, 8.5], [3.4, 8.8]]) tradH('m_n_buske1', x, z, 0.9 + r() * 0.4);
   for (const [x, z] of [[-17, -14], [17, -15], [-19, -4]]) tradH('m_n_gran1', x, z, 6 + r() * 2);
-  berg(P, -20, 0, -30, 12, 7, 6, '#8aa070'); berg(P, 18, 0, -32, 14, 8, 6, '#7a9a64');
-  gras(W, 2500, [-16, 16, -12, 10], (x, z) => Math.hypot(x, z) < 6.75 || (Math.abs(x) < 8.6 && z < 3.4 && z > -7.6) || (Math.abs(x) < 0.85 && z > 6));
+  malaGras(W, 6500, [-16, 16, -13, 14], (x, z) => Math.hypot(x, z) < 6.85 || (Math.abs(x) < 8.6 && z < 3.4 && z > -7.6) || (Math.abs(x) < 1.05 && z > 6), 0.30);
   styla(P, { linje: 0.02 });
 
   // testläget: window.borgKam = { pos: [x, y, z], mal: [x, y, z], fov } styr kameran (närbilder vid granskning)

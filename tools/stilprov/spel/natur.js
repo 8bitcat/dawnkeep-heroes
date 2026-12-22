@@ -2,7 +2,8 @@
 // Miljön är Blender-modeller (m_n_*.glb, byggs av tools/blender/miljo_natur.py) som klonas med prop() och färgas om per
 // område via materialens namn. Allt som står still bakas ihop per material, så att en scen blir ett fåtal ritanrop.
 // Saknas en modell ger prop() null, och då ritas den gamla enkla ersättaren (trad, gran, sten) i stället.
-import { THREE, V, styla, prop, r, seed, OMR, himmel, markTex, mark, gras, std, glow, mesh, sten, berg, trad, gran } from './miljo.js';
+import { THREE, V, styla, prop, r, seed, OMR, std, glow, mesh, sten, berg, trad, gran } from './miljo.js';
+import { malaHimmel, malaMark, malaGras, malaFlod, stigMask, satStil, stilFro } from './stil.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // modellerna och hur stor yta de tar på marken (radie i meter vid skala 1)
@@ -38,9 +39,17 @@ const PAL = {
     f: { sten: '#6e6680', klippa: '#4e4660', mossa: '#5a4a6e', dodbark: '#4a405a', hangmossa: '#6a5a80', bark: '#4a3e50', lov_ljus: '#6a5a80', lov: '#4e4062', lov_mork: '#342a46' } },
 };
 PAL.ang.nod = {};
-
-function ljus(W, O) { const L = O.ljus; if (!L) return;
-  W.sun.color.set(L.sol); W.sun.intensity = L.solI; W.hemi.color.set(L.hs); W.hemi.groundColor.set(L.hm); W.hemi.intensity = L.hI; W.rim.color.set(L.rim); if (L.rimI) W.rim.intensity = L.rimI; }
+// omritningen: varje område har sin egen himmel, sitt eget ljus och sina egna skuggor. Kryptan, Glödtopparna och Skymningen
+// är ljusare än förut, så att hjältarna och monstren alltid syns mot marken.
+const STIL = {
+  ang: { sol: ['#fff0cc', 2.4], skugga: '#7f8fd0', ljus: '#fff1cf', rim: '#fffbe6', m: ['#62a53e', '#93c850', '#3f8440'], him: { topp: '#2f7fd6', mitt: '#74bdf0', botten: '#d8f0ee', moln: '#fffdf4', molnSkugga: '#a9c6ec', antal: 10, berg: [[0.26, '#9cc0dc', 1], [0.17, '#7fb0b4', 0.7], [0.09, '#74aa78', 0.3]], sno: '#ffffff', sol: [0.40, 0.18, 34, '#fff0b0'] }, dimma: '#cfe9ea' },
+  skog: { sol: ['#ffeeb0', 2.2], skugga: '#5a86a0', ljus: '#fff3b8', rim: '#e8ffc8', m: ['#4c8840', '#7cb04a', '#2f6640'], him: { topp: '#2c7a86', mitt: '#6fb8a0', botten: '#d6ecb4', moln: '#f4ffd8', molnSkugga: '#98cbaa', antal: 6, berg: [[0.30, '#8cc0a0', 0.5], [0.22, '#5e9c80', 0.4], [0.13, '#417c62', 0.6]], sol: [0.42, 0.42, 40, '#fff6b0'] }, dimma: '#b4d8a4' },
+  krypta: { sol: ['#cfd4ff', 2.2], skugga: '#5a5fb4', ljus: '#dfe6ff', rim: '#c8d8ff', m: ['#5f7474', '#7f948a', '#4a5670'], him: { topp: '#1c1a4c', mitt: '#4a4694', botten: '#a49ad6', moln: '#8f8ad0', molnSkugga: '#5a549e', antal: 7, berg: [[0.24, '#6660aa', 1], [0.15, '#4c4788', 0.8]], mane: [0.42, 0.30, 52, '#d0d0ff'], stjarnor: 260 }, dimma: '#8d86c4' },
+  glod: { sol: ['#ffd8a0', 2.3], skugga: '#8a5a78', ljus: '#ffe0b0', rim: '#ffb070', m: ['#6e5450', '#8c6a58', '#533f48'], him: { topp: '#4a1c3a', mitt: '#b8443a', botten: '#ffb45e', moln: '#d86a4a', molnSkugga: '#7a3044', antal: 9, berg: [[0.22, '#9a4644', 1.2], [0.13, '#6c3240', 1]], strimmor: '#ffce7a', sol: [0.60, 0.80, 44, '#ffd070'] }, dimma: '#d98052' },
+  skymning: { sol: ['#ffd2c8', 2.2], skugga: '#7a5cb8', ljus: '#ffe2d8', rim: '#ffb8e8', m: ['#6f6490', '#94809e', '#544a7c'], him: { topp: '#2a1a5c', mitt: '#9a4a9c', botten: '#ffab92', moln: '#f08aa8', molnSkugga: '#8a4a98', antal: 9, berg: [[0.24, '#a05c9c', 1.2], [0.15, '#6c4488', 1]], stjarnor: 150, mane: [0.58, 0.24, 46, '#ffd0e8'], strimmor: '#ffc4a8' }, dimma: '#c684a4' },
+};
+function ljus(W, O, omr) { const L = STIL[omr]; W.sun.color.set(L.sol[0]); W.sun.intensity = L.sol[1]; W.hemi.color.set('#ffffff'); W.hemi.groundColor.set(L.m[0]); W.hemi.intensity = 0.9;
+  satStil(W.scene, W.sun, { skugga: L.skugga, ljus: L.ljus, rim: L.rim, mark: L.m[0], mark2: L.m[1], mark3: L.m[2] }); stilFro(omr.length * 131 + 7); malaHimmel(W, L.him); }
 
 // ---------- utplacering och bakning
 function farga(o, f) { if (!f) return; o.traverse((m) => { if (!m.isMesh) return; const v = f[m.material.name]; if (!v) return;
@@ -65,17 +74,12 @@ function scen(W, O, fri) {
   return S;
 }
 // strån, vass och blommor är så smala att en kontur gör dem svarta: de får ingen. Smala trädelar får en tunnare.
-const UTAN_LINJE = /^(gras|vass|kolv|blomma|tornlov)/, TUNN_LINJE = /^(grastra|torngren|torn$|hangmossa|jarn|rep|dodbark|bjorkbark|tra_mork|stigsten)/;
-// löven har mjuka normaler ut från kronans mitt; motorns kantljus blir då för brett, så löven får ett smalt och svagt
-const LOV = /^(lov|barr|ormbunke)/, HARD = /^(sten|klippa|basalt|lavasten|obsidian|vulkan|dodbark|bark|kryptsten|skymningsten|statysten)/;
-function smalRim(m, k = 0.12) { m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>',
-  `{ float rf = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); outgoingLight += vec3(1.0, 0.96, 0.85) * smoothstep(0.88, 0.93, rf) * ${k.toFixed(2)}; }\n#include <opaque_fragment>`); };
-  m.customProgramCacheKey = () => 'natur-smalRim-' + k; m.needsUpdate = true; }
+const UTAN_LINJE = /^(gras|lov|barr|ormbunke|vass|kolv|blomma|tornlov)/, TUNN_LINJE = /^(grastra|torngren|torn$|hangmossa|jarn|rep|dodbark|bjorkbark|tra_mork|stigsten)/;
 function normalisera(g) { for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
   if (!g.attributes.normal) g.computeVertexNormals(); if (!g.index) { const n = g.attributes.position.count, ix = new (n > 65535 ? Uint32Array : Uint16Array)(n); for (let i = 0; i < n; i++) ix[i] = i; g.setIndex(new THREE.BufferAttribute(ix, 1)); }
   g.morphAttributes = {}; return g; }
 // slår ihop alla nät i gruppen per material till ett nät per material och ger dem toon och kontur
-function baka(W, grupp, { linje = 0.012, skugga = true, ingenLinje = false, fjarr = false } = {}) {
+function baka(W, grupp, { linje = 0.012, skugga = true, ingenLinje = false } = {}) {
   grupp.updateMatrixWorld(true); const per = new Map();
   grupp.traverse((o) => { if (!o.isMesh || o.userData.ingenStil) return; const m = o.material;
     const k = [m.name, m.color.getHexString(), m.emissive.getHexString(), (m.emissiveIntensity || 0).toFixed(2), (m.metalness || 0).toFixed(2), m.flatShading ? 1 : 0].join('|');
@@ -83,32 +87,18 @@ function baka(W, grupp, { linje = 0.012, skugga = true, ingenLinje = false, fjar
   const ut = new THREE.Group();
   for (const { m, geos } of per.values()) { const g = mergeGeometries(geos, false); if (!g) continue; g.computeBoundingSphere(); const me = new THREE.Mesh(g, m.clone());
     const utan = ingenLinje || UTAN_LINJE.test(m.name); if (utan) me.userData.ingenLinje = true; ut.add(me); styla(me, { linje: linje * (TUNN_LINJE.test(m.name) ? 0.45 : 1) });
-    // fjärran: inget kantljus alls (vita band i dimman); löv: smalt; sten och bark: smalt och svagt
-    if (me.material.emissiveIntensity > 0 && me.material.emissive.getHex() !== 0) continue;
-    if (fjarr) smalRim(me.material, 0); else if (LOV.test(m.name)) smalRim(me.material); else if (HARD.test(m.name)) smalRim(me.material, 0.1); }
+  }
   if (!skugga) ut.traverse((o) => { if (o.isMesh) o.castShadow = false; });
   W.props.add(ut); return ut;
 }
 
 // ---------- mark, kullar, vatten och stigar
-// Glödtopparnas mark får glödande sprickor (en egen bild som emissiveMap, upprepad som färgbilden)
-function sprickTex(rep) { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 512, 512);
-  g.lineCap = 'round'; for (let i = 0; i < 16; i++) { let x = r() * 512, y = r() * 512, a = r() * 6.3; const n = 6 + Math.floor(r() * 10), w = 1.2 + r() * 2.4;
-    for (let k = 0; k < n; k++) { const l = 10 + r() * 22; a += (r() - 0.5) * 1.3; const x2 = x + Math.cos(a) * l, y2 = y + Math.sin(a) * l;
-      for (const [b, f] of [[w * 3.2, '#5a1404'], [w * 1.6, '#e0480c'], [w * 0.6, '#ffc060']]) { g.strokeStyle = f; g.lineWidth = b * (1 - k / n * 0.6); g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke(); }
-      if (r() < 0.2) { const b2 = a + (r() < 0.5 ? 1 : -1) * (0.6 + r() * 0.6); g.strokeStyle = '#c03a0a'; g.lineWidth = w * 0.8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(b2) * l * 0.7, y + Math.sin(b2) * l * 0.7); g.stroke(); }
-      x = x2; y = y2; } }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; return t; }
-function markOmr(W, omr, O, rep) { const m = mark(W, markTex(...O.mark));
-  if (omr === 'glod') { m.material.emissive.set('#ff7030'); m.material.emissiveMap = sprickTex(rep); m.material.emissiveIntensity = 1.4; m.material.emissiveMap.repeat.copy(m.material.map.repeat); m.material.needsUpdate = true; }
-  return m; }
+// Glödtopparna får glödande sprickor i marken. mask = stigen (se stigMask)
+const markOmr = (W, omr, O, mask, rut) => malaMark(W, { stig: O.stig, mask, rut, glod: omr === 'glod' ? 0.9 : 0 });
 function kullar(S, lista, farg) { for (const [x, z, sx, sy, sz] of lista) { const g = new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2);
   const m = new THREE.Mesh(g, std(farg[Math.floor(r() * farg.length)])); m.position.set(x, -0.05, z); m.scale.set(sx, sy, sz); m.userData.ingenLinje = true; S.F.add(m); } }
-function flod(W, punkter, bredd, farg, { glodK = 0.35, y = 0.025 } = {}) {
-  const k = new THREE.CatmullRomCurve3(punkter.map(([x, z]) => V(x, y, z))), g = new THREE.TubeGeometry(k, 160, bredd, 8); g.scale(1, 0.03, 1); g.translate(0, y * 0.97, 0);
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: farg, emissive: farg, emissiveIntensity: glodK, roughness: 0.2 })); m.userData.ingenStil = true; m.receiveShadow = true; W.scene.add(m);
-  const kg = new THREE.TubeGeometry(k, 160, bredd * 1.18, 8); kg.scale(1, 0.02, 1); const km = new THREE.Mesh(kg, std(new THREE.Color(farg).lerp(new THREE.Color('#3a3020'), 0.55))); km.userData.ingenStil = true; km.receiveShadow = true; W.scene.add(km);
-  return k; }
+function flod(W, punkter, bredd, farg, { glodK = 0.35 } = {}) { const k = new THREE.CatmullRomCurve3(punkter.map(([x, z]) => V(x, 0, z)));
+  if (glodK > 1) malaFlod(W, k, bredd, { farg: '#e8480c', ljus: '#ff9a20', kant: '#3a2630', lava: true }); else malaFlod(W, k, bredd, { farg: '#3f9fe0', ljus: '#bfeaff', kant: '#cdb684' }); return k; }
 // stigen: platt band + kantstenar eller stenplattor längs kurvan (bakas med resten)
 function stigDekor(S, kurva, typ, farg) {
   const L = kurva.getLength(), n = Math.floor(L / (typ === 'plattor' ? 0.3 : 0.42)), ico = new THREE.IcosahedronGeometry(1, 0).toNonIndexed(); ico.computeVertexNormals();
@@ -203,10 +193,9 @@ const KART_OMR = {
 
 // kartan: ett område som diorama. → { noder: [V3 ×6], ringar: [mesh ×6], kurva }
 export function byggKarta(W, omr = 'ang') { seed(23); const O = PAL[omr] || PAL.ang; omr = PAL[omr] ? omr : 'ang'; W.kvarn = null;
-  ljus(W, O); himmel(W, O.sky, O.moln, O.molnF); W.scene.fog = new THREE.Fog(O.dimma, O.kart[0], O.kart[1]);
-  markOmr(W, omr, O, 14);
+  ljus(W, O, omr); W.scene.fog = new THREE.Fog(STIL[omr].dimma, O.kart[0] + 6, O.kart[1] + 14);
   const kurva = new THREE.CatmullRomCurve3([V(-7.5, 0.03, 3), ...NODER.map(([x, z]) => V(x, 0.03, z)), V(7, 0.03, -1.5)]);
-  const tub = new THREE.TubeGeometry(kurva, 200, 0.34, 8); tub.scale(1, 0.06, 1); const sm = new THREE.Mesh(tub, std(O.stig)); sm.receiveShadow = true; sm.userData.ingenStil = true; W.scene.add(sm);
+  const RUT = [-12, -9, 12, 9]; markOmr(W, omr, O, stigMask(RUT, [kurva.getPoints(120).map((p) => [p.x, p.z])], 0.62, NODER.map(([x, z], i) => [x, z, i === 5 ? 1.0 : 0.82])), RUT);
   const prov = []; for (let i = 0; i <= 160; i++) prov.push(kurva.getPoint(i / 160));
   const fri = (x, z, rad) => prov.some((p) => Math.hypot(p.x - x, p.z - z) < 0.52 + rad) || NODER.some(([a, b]) => Math.hypot(a - x, b - z) < 0.75 + rad);
   const S = scen(W, O, fri);
@@ -217,8 +206,8 @@ export function byggKarta(W, omr = 'ang') { seed(23); const O = PAL[omr] || PAL.
     ringar.push(mesh(new THREE.TorusGeometry(rr, 0.055, 8, 40), boss ? glow('#ff5a4a', 1.2) : std('#e8b850', { metalness: 0.8, roughness: 0.35 }), [x, 0.235, z], [Math.PI / 2, 0, 0], W.props)); noder.push(V(x, 0.22, z)); });
   styla(W.props, { linje: 0.012 });
   KART_OMR[omr](S, kurva);
-  gras(W, omr === 'ang' ? 2200 : 1400, [-11, 11, -7, 6.5], (x, z) => fri(x, z, -0.05) || (S.utanGras && S.utanGras(x, z)), O.gras, O.grasH);
-  baka(W, S.G, { linje: 0.014 }); baka(W, S.F, { linje: 0.012, skugga: false, fjarr: true });
+  malaGras(W, omr === 'ang' ? 5200 : omr === 'skog' ? 4600 : 2600, [-11, 11, -7, 6.5], (x, z) => fri(x, z, -0.08) || (S.utanGras && S.utanGras(x, z)), O.grasH * 0.62);
+  baka(W, S.G, { linje: 0.014 }); baka(W, S.F, { linje: 0.012, skugga: false });
   return { noder, ringar, kurva };
 }
 
@@ -293,16 +282,18 @@ const STRID_OMR = {
 
 // slagfältet i områdets stil. Anropas på en ny tom värld (nyVarld) och sätter själv himmel, dimma och mark.
 export function byggSlagfalt(W, omr = 'ang') { seed(37); const O = PAL[omr] || PAL.ang; omr = PAL[omr] ? omr : 'ang'; W.kvarn = null;
-  ljus(W, O); himmel(W, O.sky, O.moln, O.molnF); W.scene.fog = new THREE.Fog(O.dimma, O.strid[0], O.strid[1]);
- markOmr(W, omr, O, 30);
+  ljus(W, O, omr); W.scene.fog = new THREE.Fog(STIL[omr].dimma, O.strid[0] + 8, O.strid[1] + 40);
+  // en upptrampad plats där striden står och en stig som leder in i landskapet
+  const RUT = [-24, -32, 24, 16]; markOmr(W, omr, O, stigMask(RUT, [[[1.5, 16], [0.8, 9], [0.2, 3], [-0.6, -4], [0.6, -9], [-1.2, -14], [-0.4, -20], [2.5, -26], [1.5, -32]]], 1.5, [[0.4, 1.3, 2.5], [-1.4, 1.1, 1.7], [2.1, 1.0, 1.6]]), RUT);
   const i = (x, z, rad) => x > -3.8 - rad && x < 3.8 + rad && z > -1.6 - rad && z < 4.2 + rad;
   const fri = (x, z, rad) => i(x, z, rad) || (z > 4.2 - rad && x > -8 - rad && x < 10 + rad && z < 20);
   const S = scen(W, O, fri);
   STRID_OMR[omr](S);
-  // lågt gräs i mitten, vanligt runt om
-  gras(W, 900, [-3.8, 3.8, -1.6, 4.2], () => false, O.gras, O.grasH * 0.5);
-  const stort = (x, z) => S.upptaget.some(([a, b, c]) => c > 0.8 && Math.hypot(a - x, b - z) < c * 0.5);
-  gras(W, 2600, [-16, 16, -16, 4.2], (x, z) => i(x, z, 0) || stort(x, z) || (S.utanGras && S.utanGras(x, z)), O.gras, O.grasH);
-  gras(W, 900, [-12, 14, 4.2, 10], stort, O.gras, O.grasH * 0.55);
-  baka(W, S.G, { linje: 0.022 }); baka(W, S.F, { ingenLinje: true, skugga: false, fjarr: true });
+  // lågt gräs i mitten, vanligt runt om; där folk trampar är marken nästan bar
+  const stort = (x, z) => S.upptaget.some(([a, b, c]) => c > 0.8 && Math.hypot(a - x, b - z) < c * 0.5), bar = (x, z) => (Math.hypot((x - 0.4) / 1.35, z - 1.2) < 2.5 && r() < 0.88) || (Math.abs(x - 0.2) < 0.9 && r() < 0.8);
+  const TAT = { ang: 1, skog: 0.9, krypta: 0.55, glod: 0.35, skymning: 0.6 }[omr];
+  malaGras(W, Math.round(1500 * TAT), [-5, 5.5, -2, 4.6], bar, O.grasH * 0.8);
+  malaGras(W, Math.round(5200 * TAT), [-15, 15, -17, 4.6], (x, z) => i(x, z, 0) || stort(x, z) || bar(x, z) || (S.utanGras && S.utanGras(x, z)), O.grasH * 1.25);
+  malaGras(W, Math.round(2400 * TAT), [-9, 10, 4.4, 10.5], (x, z) => stort(x, z) || bar(x, z), O.grasH * 0.95);
+  baka(W, S.G, { linje: 0.022 }); baka(W, S.F, { ingenLinje: true, skugga: false });
 }

@@ -1,10 +1,10 @@
-// Inre linjer som i en animeteckning: ritar figurernas normaler och djup (lager 1) och drar en mörk linje där
+// Inre linjer som i en animeteckning: ritar figurernas normaler och djup (lager 1) och drar en linje i ytans egen mörkare ton där
 // ytan viker sig eller där en del ligger framför en annan. Läggs direkt efter RenderPass.
 import * as THREE from 'three';
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 
 export class LinjePass extends Pass {
-  constructor(scene, cam, { farg = '#170f1e', styrka = 0.9, veck = 0.86 } = {}) {
+  constructor(scene, cam, { styrka = 0.92, veck = 0.80 } = {}) {
     super();
     this.scene = scene; this.cam = cam;
     this.rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
@@ -12,24 +12,24 @@ export class LinjePass extends Pass {
     this.nmat = new THREE.MeshNormalMaterial();
     this.quad = new FullScreenQuad(new THREE.ShaderMaterial({
       uniforms: { tCol: { value: null }, tNor: { value: null }, tDep: { value: null }, px: { value: new THREE.Vector2() }, cn: { value: 0.1 }, cf: { value: 100 },
-        farg: { value: new THREE.Color(farg) }, styrka: { value: styrka }, veck: { value: veck } },
+        styrka: { value: styrka }, veck: { value: veck } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-      fragmentShader: `uniform sampler2D tCol, tNor, tDep; uniform vec2 px; uniform float cn, cf, styrka, veck; uniform vec3 farg; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D tCol, tNor, tDep; uniform vec2 px; uniform float cn, cf, styrka, veck; varying vec2 vUv;
         float lin(float d){ float z = d * 2.0 - 1.0; return (2.0 * cn * cf) / (cf + cn - z * (cf - cn)); }
         void main(){
           vec4 c = texture2D(tCol, vUv);
           float d0 = texture2D(tDep, vUv).r;
           vec3 n = texture2D(tNor, vUv).rgb * 2.0 - 1.0; float d = lin(d0);
-          float e = 0.0;
+          float e = 0.0, nara = (1.0 - smoothstep(7.0, 20.0, d) * 0.72) * 0.85, bort = 1.0 - smoothstep(26.0, 60.0, d) * 0.85;
           vec2 o[4]; o[0] = vec2(px.x, 0.0); o[1] = vec2(-px.x, 0.0); o[2] = vec2(0.0, px.y); o[3] = vec2(0.0, -px.y);
           for (int i = 0; i < 4; i++) {
             float dd0 = texture2D(tDep, vUv + o[i]).r;
             if (d0 > 0.9999 && dd0 > 0.9999) continue;
             vec3 nn = texture2D(tNor, vUv + o[i]).rgb * 2.0 - 1.0; float dd = lin(dd0);
-            if (d0 < 0.9999 && dd0 < 0.9999) e = max(e, 1.0 - smoothstep(veck - 0.12, veck, dot(n, nn)));
-            e = max(e, smoothstep(0.015, 0.04, abs(dd - d) / min(d, dd)));
+            if (d0 < 0.9999 && dd0 < 0.9999) e = max(e, (1.0 - smoothstep(veck - 0.16, veck, dot(n, nn))) * nara);
+            e = max(e, smoothstep(0.015, 0.045, (dd - d) / d) * bort);
           }
-          gl_FragColor = vec4(mix(c.rgb, farg, e * styrka), c.a);
+          vec3 l = c.rgb * vec3(0.34, 0.25, 0.38) + vec3(0.012, 0.006, 0.022); gl_FragColor = vec4(mix(c.rgb, l, e * styrka), c.a); // linjen är ytans egen färg, mörkare
         }`,
       depthTest: false, depthWrite: false }));
   }

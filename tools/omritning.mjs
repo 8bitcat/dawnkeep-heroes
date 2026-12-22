@@ -13,13 +13,12 @@ const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceS
 await ctx.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' })); await ctx.route('**/dawnkeep.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
 const fel = []; pg.on('pageerror', (e) => fel.push('pageerror: ' + e.message)); pg.on('console', (c) => { if (c.type() === 'error' && !/Failed to load|503|net::/.test(c.text())) fel.push(c.text()); });
 const HJ = [['knight', 'Rowan', 'sword', 'heavy'], ['cleric', 'Mira', 'mace', 'robe'], ['mage', 'Pell', 'staff', 'robe'], ['rogue', 'Kit', 'daggers', 'light'], ['ranger', 'Fenna', 'bow', 'light'], ['monk', 'Bodo', 'fists', 'light'], ['bastion', 'Brann', 'hammer', 'heavy']];
-if (DEL !== 'uiny') await ctx.addInitScript((hj) => { if (localStorage.getItem('dawnkeep.save') || localStorage.getItem('dk3d.save')) return; const nu = Date.now(), t = [3, 3, 3, 3, 3, 3];
+if (DEL !== 'uiny') await ctx.addInitScript((hj) => { if (localStorage.getItem('dawnkeep.save')) return; const nu = Date.now(), t = [3, 3, 3, 3, 3, 3];
   const s = JSON.stringify({ v: 1, gold: 48000, feathers: 3, nextId: 9, party: [1, 2, 3], inv: ['sword4', 'staff4', 'ring3', 'heavy4'],
     heroes: hj.map(([cls, name, w, a], i) => ({ id: i + 1, cls, name, lvl: 24 + i, xp: 30, gear: { w: w === 'hammer' ? '' : w + '3', a: a + '3', c: i < 3 ? 'ring2' : '' }, skin: 0, hair: 1, seenLvl: 30, isNew: false })),
     prog: [t, t, t, t, [3, 2, 1, 0]], b: { treasury: 3, forge: 3, chapel: 2, yard: 2 }, treasuryT: nu - 5 * 3600e3, yardT: nu, firstWin: true, sessions: 6, lastSeen: nu - 3600e3, days: ['2026-12-17', '2026-12-18'], streak: { n: 2, last: '2026-12-18', best: 2 }, gift: { i: 2, last: '2026-12-18' }, mardSedd: [0, 1, 2, 3, 4], pratTryckt: 1,
     stats: { wins: 50, losses: 1, bursts: 3, kills: 40, bosses: 4, threeStar: 20, bounties: 0, today: { d: '', n: 0 } } });
-  localStorage.setItem('dawnkeep.save', s); for (const k of ['dk3d.save', 'dk3d.dawnkeep.save']) localStorage.setItem(k, s);
-  for (const p of ['', 'dk3d.']) { localStorage.setItem(p + 'dk3d.guide', 'klar'); localStorage.setItem(p + 'guide', 'klar'); localStorage.setItem(p + 'tips', JSON.stringify(['borgen', 'superslag', 'trana'])); } }, HJ);
+  for (const p of ['', 'dawnkeep3d:']) { localStorage.setItem(p + 'dawnkeep.save', s); localStorage.setItem(p + 'dk3d.guide', 'klar'); localStorage.setItem(p + 'dk3d.tips', JSON.stringify(['borgen', 'superslag', 'trana'])); } }, HJ);
 const vanta = (ms) => pg.waitForTimeout(ms), lage = () => pg.evaluate(() => window.spel.lage()), js = (s) => pg.evaluate((q) => { const e = document.querySelector(q); if (e) e.click(); return !!e; }, s);
 const bild = async (n) => { await pg.screenshot({ path: path.join(OUT, `${n}-${NAR}.png`) }); console.log(n); };
 const vill = (n) => !FILTER || FILTER.split(',').some((f) => n.includes(f));

@@ -9,6 +9,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { clone as skelClone } from 'three/addons/utils/SkeletonUtils.js';
 import { LinjePass } from '../linjer.js';
 import { V, rnd } from '../arena/fx.js';
+import { malad, konturMat, satStil, anvandStil, vaxLov } from './stil.js';
 
 export { THREE, V, skelClone };
 export const TEST = new URLSearchParams(location.search).get('test') === '1';
@@ -17,42 +18,40 @@ const BAS = window.MODELLER || '../modeller/', ANS = window.ANSIKTEN || '../../b
 // ---------- renderaren
 export const ren = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: TEST, powerPreference: 'high-performance' });
 ren.setPixelRatio(Math.min(devicePixelRatio, 1.75)); ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap;
-ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.0;
+ren.toneMapping = THREE.NeutralToneMapping; ren.toneMappingExposure = 1.0;
 export const cam = new THREE.PerspectiveCamera(42, 1, 0.1, 300);
-const pass = new RenderPass(new THREE.Scene(), cam), comp = new EffectComposer(ren); comp.addPass(pass);
+const pass = new RenderPass(new THREE.Scene(), cam), comp = new EffectComposer(ren, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); comp.addPass(pass);
 const linjer = new LinjePass(pass.scene, cam); comp.addPass(linjer);
-const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.45, 2.0); comp.addPass(bloom); comp.addPass(new OutputPass());
-export function rendera(scene) { pass.scene = scene; linjer.scene = scene; comp.render(); }
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.34, 0.55, 1.35); comp.addPass(bloom); comp.addPass(new OutputPass());
+export function rendera(scene) { anvandStil(scene, cam); pass.scene = scene; linjer.scene = scene; comp.render(); }
 export function storlek(W, H) { ren.setSize(W, H, false); comp.setSize(W, H); cam.aspect = W / H; cam.updateProjectionMatrix(); }
 
 // en värld = en egen scen med himmel, sol och fyllnadsljus
-export function nyVarld({ sol = '#fff0d0', solI = 2.0, himmelLjus = '#fff4e0', mark = '#4a6a3a', hemiI = 0.95, solPos = [-7, 12, 5], skugga = 12 } = {}) {
+export function nyVarld({ sol = '#fff0d0', solI = 2.0, himmelLjus = '#fff4e0', mark = '#4a6a3a', hemiI = 0.95, solPos = [-7, 12, 5], skugga = 12, stil = {} } = {}) {
   const scene = new THREE.Scene(), hemi = new THREE.HemisphereLight(himmelLjus, mark, hemiI); scene.add(hemi);
-  const sun = new THREE.DirectionalLight(sol, solI); sun.position.set(...solPos); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536);
-  Object.assign(sun.shadow.camera, { left: -skugga, right: skugga, top: skugga, bottom: -skugga, far: 60 }); sun.shadow.bias = -0.0004; scene.add(sun); scene.add(sun.target);
-  const rim = new THREE.DirectionalLight('#a8c8ff', 1.3); rim.position.set(5, 4, -6); scene.add(rim);
+  const sun = new THREE.DirectionalLight(sol, solI); sun.position.set(...solPos); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -skugga, right: skugga, top: skugga, bottom: -skugga, far: 60 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03; sun.shadow.radius = 2.2; satStil(scene, sun, stil); scene.add(sun); scene.add(sun.target);
+  const rim = new THREE.DirectionalLight('#a8c8ff', 0.0); rim.position.set(5, 4, -6); scene.add(rim);
   const props = new THREE.Group(); scene.add(props);
   return { scene, hemi, sun, rim, props };
 }
 
-// ---------- toon och kontur
-const ramp = new THREE.DataTexture(new Uint8Array([110, 110, 110, 255, 190, 190, 190, 255, 255, 255, 255, 255]), 3, 1); ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
-const ramp2 = new THREE.DataTexture(new Uint8Array([150, 150, 150, 255, 255, 255, 255, 255]), 2, 1); ramp2.minFilter = ramp2.magFilter = THREE.NearestFilter; ramp2.needsUpdate = true;
-const rimma = (m, k) => { m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{ float rf = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); outgoingLight += vec3(1.0, 0.94, 0.86) * smoothstep(0.66, 0.72, rf) * ${k.toFixed(2)}; }\n#include <opaque_fragment>`); }; };
-const lineMat = (w) => { const m = new THREE.MeshBasicMaterial({ color: '#1e1424', side: THREE.BackSide });
-  m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>\n#ifdef USE_SKINNING\n transformed += normalize(objectNormal) * ${w.toFixed(4)};\n#else\n transformed += normalize(normal) * ${w.toFixed(4)};\n#endif`); }; return m; };
-// gör om allt under root till toon med kontur. linje = konturens tjocklek, ton = färg som multipliceras in (monster i annan färg)
+// ---------- den målade stilen och konturen (allt ljus och all färg räknas i stil.js)
 export const FARGER = [null, '#8a9cff', '#ff9a7a', '#9ae0a0'], FARGBAR = /^(rustning|rustning_mork|tyg|tyg_mork|underdrakt)$/;
-export function styla(root, { linje = 0.007, ton = null } = {}) {
+const LOVMAT = /^(lov|lov_ljus|lov_mork|barr|barr_ljus)$/, HUD = /^(hud|ansikte|tunga)$/;
+// gör om allt under root till den målade stilen med kontur. linje = konturens tjocklek, ton = färg som multipliceras in
+// (monster i annan färg), figur = hjälte eller monster (annars miljö, som får markens färg i foten)
+export function styla(root, { linje = 0.007, ton = null, figur = false } = {}) {
   const add = [], tonF = ton ? new THREE.Color(ton) : null;
-  root.traverse((o) => { if (!o.isMesh || o.userData.ingenStil || o.userData.kontur || o.userData.stylad) return; o.userData.stylad = true; const bak = o.userData.ingenLinje; o.castShadow = !bak; o.receiveShadow = true; if (!bak) o.layers.enable(1); const s = o.material;
-    const metal = s.metalness > 0.5, face = s.name === 'ansikte', har = /^har/.test(s.name);
-    const c = s.color.clone().multiplyScalar(metal ? 1.06 : 1); if (tonF && !face) c.multiply(tonF);
-    const m = new THREE.MeshToonMaterial({ color: c, gradientMap: har || face ? ramp2 : ramp, emissive: s.emissive, emissiveIntensity: s.emissiveIntensity || 1, map: s.map || null, transparent: s.transparent, opacity: s.opacity });
-    if (face) { m.emissive = new THREE.Color('#ffffff'); m.emissiveIntensity = 0.32; m.emissiveMap = s.map; (root.userData.ansikten ||= []).push(m); }
-    if (s.emissive.getHex() === 0 || face) rimma(m, metal ? 0.55 : 0.35);
-    m.name = s.name; o.material = m; if (linje && !bak && (s.emissive.getHex() === 0 || face)) add.push(o); });
-  for (const o of add) { const l = o.clone(); l.material = lineMat((/^har/.test(o.material.name) ? 0.5 : 1) * linje / Math.max(o.scale.x, 0.3)); l.castShadow = false; l.layers.disable(1); l.userData.kontur = true;
+  root.traverse((o) => { if (!o.isMesh || o.userData.ingenStil || o.userData.kontur || o.userData.stylad) return; o.userData.stylad = true; const s = o.material, bak = o.userData.ingenLinje, lov = LOVMAT.test(s.name), lyser = s.emissive && s.emissive.getHex() !== 0;
+    o.castShadow = !bak; o.receiveShadow = true; if (!bak && !lov) o.layers.enable(1);
+    const metal = s.metalness > 0.5, face = s.name === 'ansikte', har = figur && /^har/.test(s.name), c = s.color.clone(); if (tonF && !face) c.multiply(tonF);
+    // helsvarta ytor (underdräkt, mörk metall) lyfts till en mörk ton med färg, så att formerna syns
+    if (!face && !lyser) { const h = {}; c.getHSL(h); if (h.l < 0.07) { c.lerp(new THREE.Color(figur ? '#3a3a5c' : '#4a3a4c'), 0.55 * (1 - h.l / 0.07) + 0.12); } }
+    const m = malad({ color: c, emissive: s.emissive, emissiveIntensity: s.emissiveIntensity || 1, map: s.map || null, transparent: s.transparent, opacity: s.opacity, side: s.side }, lov ? 'lov' : HUD.test(s.name) && figur ? 'hud' : har ? 'har' : metal ? 'metall' : figur ? 'figur' : 'sak');
+    if (face) { m.emissive = new THREE.Color('#ffffff'); m.emissiveIntensity = 0.10; m.emissiveMap = s.map; (root.userData.ansikten ||= []).push(m); }
+    m.name = s.name; o.material = m; if (linje && !bak && !lov && (!lyser || face)) add.push(o); });
+  for (const o of add) { const l = o.clone(false); l.material = konturMat((/^har/.test(o.material.name) ? 0.6 : 1) * linje * (figur ? 1.25 : 1) / Math.max(o.scale.x, 0.3), o.material.name === 'ansikte' ? new THREE.Color('#c88a6a') : o.material.color); l.castShadow = false; l.receiveShadow = false; l.layers.disable(1); l.userData.kontur = true;
     if (o.isSkinnedMesh) { o.parent.add(l); l.position.copy(o.position); l.quaternion.copy(o.quaternion); l.scale.copy(o.scale); } else { o.add(l); l.position.set(0, 0, 0); l.rotation.set(0, 0, 0); l.scale.set(1, 1, 1); } }
 }
 
@@ -84,7 +83,7 @@ export const finnsModell = (fil) => !window.MODELL_LISTA || window.MODELL_LISTA.
 // Saknas en modell ger prop() null, så att byggaren kan rita en enkel ersättare i stället.
 const PROPS = {};
 export async function laddaProps(lista, pa) { const nya = [...new Set(lista)].filter((n) => !PROPS[n] && finnsModell(n)); let k = 0;
-  await Promise.all(nya.map((n) => laddaModell(n).then((g) => { PROPS[n] = g; }, () => { PROPS[n] = null; }).finally(() => pa?.(++k / nya.length)))); }
+  await Promise.all(nya.map((n) => laddaModell(n).then((g) => { if (/^m_n_/.test(n)) vaxLov(g, n); PROPS[n] = g; }, () => { PROPS[n] = null; }).finally(() => pa?.(++k / nya.length)))); }
 // en kopia av hela scenen i modellen (eller ett namngivet delobjekt), med toon och kontur om stil != false
 export function prop(namn, { del = null, stil = true, linje = 0.012 } = {}) { const g = PROPS[namn]; if (!g) return null;
   const src = del ? g.scene.getObjectByName(del) : g.scene; if (!src) return null; const o = src.clone(true);
@@ -97,6 +96,7 @@ const KLIPP_U = { idle: 'neutral', slag1: 'arg', slag2: 'arg', super: 'skrik', t
 const vinkel = (fran, till) => Math.atan2(till.x - fran.x, till.z - fran.z);
 export { vinkel };
 
+const HUVUD = 1.24;
 export class Figur {
   // g = laddad gltf, ansNamn = namnet på ansiktsbilderna, def = drag-definitionen (vapen, glöd), o.h = höjd att skala till, o.ton = färg
   // rustningens färg (rapporten 4s8): rustning, tyg och kanter färgas om; 0 = som modellen
@@ -104,19 +104,22 @@ export class Figur {
     if (!m.userData.orig) m.userData.orig = m.color.clone(); m.color.copy(m.userData.orig); if (F) m.color.multiply(new THREE.Color(F)); }); }
   constructor(varld, g, ansNamn, def, { h = null, skala = null, ton = null, monster = false } = {}) {
     this.varld = varld; this.def = def || {}; this.kort = ansNamn; this.monster = monster;
-    this.root = skelClone(g.scene); styla(this.root, { ton }); varld.scene.add(this.root);
+    this.root = skelClone(g.scene); this.forma(); styla(this.root, { ton, figur: true }); varld.scene.add(this.root);
     this.mixer = new THREE.AnimationMixer(this.root); this.clips = Object.fromEntries(g.animations.map((a) => [a.name, a]));
     this.ben = {}; this.obj = {}; this.root.traverse((o) => { if (o.isBone) this.ben[o.name] = o; else if (!this.obj[o.name]) this.obj[o.name] = o; });
     this.akt = null; this.prev = null; this.blend = 0; this.klipp = null; this.t = 0; this.loop = null; this.fart = 1;
     this.uttryckLista = monster ? UTTRYCK_M : UTTRYCK_H; this.basU = 'neutral'; this.tillf = null; this.blink = 1 + rnd() * 3; this.visadU = '';
     for (const u of this.uttryckLista) ansiktsBild(this.kort, u);
     this.pos = new THREE.Vector3(); this.hem = new THREE.Vector3(); this.rot = 0; this.fall = 0; this.fallMal = 0; this.skala = 1;
-    this.spela('idle', { loop: [0, 1] }); this.akt.time = rnd() * this.klipp.duration; this.t = this.akt.time; this.mixer.update(0); this.root.updateMatrixWorld(true);
+    this.spela('idle', { loop: [0, 1] }); this.akt.time = rnd() * this.klipp.duration; this.t = this.akt.time; this.mixer.update(0); this.storHuvud(); this.root.updateMatrixWorld(true);
     if (h || skala) { const w = V(); (this.ben.head || this.root).getWorldPosition(w); this.skala = skala || h / Math.max(0.3, w.y + 0.22); this.root.scale.setScalar(this.skala); }
     this.root.updateMatrixWorld(true);
     this.spets = {}; for (const v of this.def.vapen || []) this.spets[v] = this.matVapen(v);
     this.stegAnsikte(0);
   }
+  // hjältarnas proportioner (omritningen): större huvud, så att ansiktet syns i striden, och nättare axelskydd
+  forma() { if (this.monster) return; this.root.traverse((o) => { if (/^(axelskydd|axeldetalj|axelkedja|axelsigill)_/.test(o.name)) o.scale.multiplyScalar(0.80); else if (/^(ryggsack|ryggdetalj)/.test(o.name)) o.scale.multiplyScalar(0.92); }); }
+  storHuvud() { const h = this.ben.head; if (h && !this.monster) h.scale.setScalar(HUVUD); }
   uttryck(u, sek = 0.8) { if (this.uttryckLista.includes(u)) this.tillf = { u, t: sek }; }
   stegAnsikte(dt) { let u = this.basU;
     if (this.tillf) { this.tillf.t -= dt; if (this.tillf.t <= 0) this.tillf = null; else u = this.tillf.u; }
@@ -138,7 +141,7 @@ export class Figur {
     if (this.loop) { const [a, b] = this.loop.map((x) => x * d); if (tc > b) tc = a + ((tc - a) % Math.max(b - a, 1e-3)); } else tc = Math.min(tc, d - 1e-4);
     this.akt.time = tc;
     if (this.prev) { this.blend -= dt; const w = Math.max(this.blend / 0.12, 0); this.prev.setEffectiveWeight(w); this.akt.setEffectiveWeight(1 - w); if (w <= 0) { this.prev.stop(); this.prev = null; this.akt.setEffectiveWeight(1); } }
-    this.mixer.update(0);
+    this.mixer.update(0); this.storHuvud();
     this.fall += (this.fallMal - this.fall) * (1 - Math.exp(-dt * 7));
     this.root.position.copy(this.pos); this.root.rotation.set(0, this.rot, 0); if (this.fall > 0.001) this.root.rotateX(-this.fall * 1.35);
     this.stegAnsikte(dt); }
