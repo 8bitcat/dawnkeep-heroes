@@ -214,7 +214,7 @@ async function visa(s) {
   if (s === 'borg') { applyYard(); if (S.firstWin) setTimeout(borgTips, 600); if ((S.stats.wins | 0) >= 2 && tipsSett('borgen')) setTimeout(() => { if (!$('#borg').hidden) visaTips('trana'); }, 900); const m = nastaMal(); $('#ctaNamn').textContent = m.namn; $('#bCta').textContent = m.typ === 'jakt' ? T('Bounties', 'Jakter') : T('To the map', 'Till kartan'); }
   if (s === 'karta') { if (vy !== 'karta' && !visa.behall) KARTA.r = vy === 'strid' && BT.q?.kind === 'mardrom' ? BT.q.r : aktuelltOmrade(); visa.behall = false; byggKartVarld(KARTA.r); ritaOmraden(); $('#kartNamn').textContent = L(REGIONS[KARTA.r].name); await synkaKarta(); vy = 'karta'; kartKamera(true); }
   if (s === 'hjaltar') { ritaHjaltar(); st8('hjaltar_oppnad'); }
-  if (s === 'butik') { ritaButik(); st8('butik_oppnad'); }
+  if (s === 'butik') { ritaButik(); st8('butik_oppnad'); st8('butik_oppnad:' + (visa.fran || 'meny')); } visa.fran = null;
   if (s === 'vanner') { ritaVanner(true); st8('vanner_oppnad'); }
   if (s === 'karta') st8('karta_oppnad');
   if (s === 'strid') vy = 'strid';
@@ -424,7 +424,8 @@ function byggnadModal(k) {
   if (k === 'treasury' && hasProduct('treasury') && !kop.own.treasury && !kop.own.crown) extra += `<div class="rad"><span class="mport" style="border-color:var(--kant)">💰</span><div class="f"><b>${T('Royal Treasury', 'Dubbel skattkammare')}</b><small>${T('With it: {0} gold an hour, and double gold from every battle.', 'Med den: {0} guld i timmen, och dubbelt guld från varje strid.', fmt(treasuryRate() * 2))}</small></div><button class="btn liten" id="bDubbel" ${canBuy() ? '' : 'disabled'}>${priceText('treasury')}</button></div>`;
   if (k === 'chapel') extra = `<div class="rad"><div class="f"><b>${T('For every quest', 'Till varje uppdrag')}</b><small>${T('{0} potions and {1} ethers in every battle', '{0} läkedrycker och {1} etrar', potions(), ethers())}</small></div></div>`;
   if (k === 'yard') extra = `<div class="rad"><div class="f"><b>${T('{0} XP an hour', '{0} erfarenhet i timmen', BUILDINGS.yard.xp[niva - 1])}</b><small>${T('for heroes below your strongest hero', 'till hjältar under din starkaste hjälte')}</small></div></div>`
-    + `<div class="rad"><span class="mport" style="border-color:var(--kant)">⚔</span><div class="f"><b>${T('Training arena', 'Träningsarenan')}</b><small>${T('Try every skill and the Dawnburst for free. No rewards and no risk.', 'Prova alla förmågor och superslaget gratis. Ingen belöning och ingen risk.')}</small></div><button class="btn liten" id="bTrana">${T('Train', 'Träna')}</button></div>`;
+    + `<div class="rad"><span class="mport" style="border-color:var(--kant)">⚔</span><div class="f"><b>${T('Training arena', 'Träningsarenan')}</b><small>${T('Try every skill and the Dawnburst for free. No rewards and no risk.', 'Prova alla förmågor och superslaget gratis. Ingen belöning och ingen risk.')}</small></div><button class="btn liten" id="bTrana">${T('Train', 'Träna')}</button></div>`
+    + (kanLanaAurelia() ? `<div class="rad"><img class="portr" src="${portratt('sunlancer')}" alt=""><div class="f"><b>${T('Try Aurelia', 'Prova Aurelia')}</b><small>${T('Borrow the Sunlancer for one battle in the arena.', 'Låna sollansiären för en strid i arenan.')}</small></div><button class="btn liten sek" id="bProvaAur">${T('Try', 'Prova')}</button></div>` : '');
   if (k === 'forge') extra = smedjan();
   // «Saknar guld»: hur mycket som fattas, när skattkammaren har det med och utan Dubbel skattkammare, och köpet (4p6)
   const fattas = kost != null && S.gold < kost ? kost - S.gold : 0;
@@ -435,6 +436,7 @@ function byggnadModal(k) {
     r.querySelector('#bUpp').onclick = () => { if (upgrade(k)) { play('levelup'); stangModal(); byggUtEffekt(k); st8('bygg_' + k + '_' + bLvl(k)); toast(T('{0} is now level {1}!', '{0} är nu nivå {1}!', L(B.n), bLvl(k))); uppdateraVarden(); } };
     const db = r.querySelector('#bDubbel'); if (db) db.onclick = async () => { db.disabled = true; const x = await buy('treasury'); if (x === 'ok') { toast(T('Thank you! {0} is yours.', 'Tack! {0} är ditt.', pnamn('treasury'))); efterKop(); } else if (x === 'pending') toast(T('Waiting for approval.', 'Köpet väntar på godkännande.')); else if (x === 'error') toast(T('The purchase did not go through.', 'Köpet gick inte igenom. Försök igen.')); byggnadModal(k); };
     const tr = r.querySelector('#bTrana'); if (tr) tr.onclick = () => { stangModal(); traning(); };
+    const pa = r.querySelector('#bProvaAur'); if (pa) pa.onclick = () => { stangModal(); traning(true); };
     const h = r.querySelector('#bHamta'); if (h) h.onclick = () => { const fore = S.gold, g = collectTreasury(); play('coins'); st8('skattkammare_tomd'); toast(T('+{0} gold', '+{0} guld', fmt(g))); guldFlyg(h, fore); setTimeout(() => byggnadModal(k), 0); };
     // köpet tas på direkt av den som får mest nytta (som i 1.0.1, rapporten 2m5)
     r.querySelectorAll('[data-kop]').forEach((b) => { b.onclick = () => { const id = b.dataset.kop, bu = bestUser(id); if (!buyItem(id)) return; st8('smedja_kop');
@@ -467,7 +469,7 @@ function ritaHjaltar() {
     + (!heroOfClass('sunlancer') && hasProduct('sunlancer') ? `<button class="hkort skugga" data-saknas="sunlancer"><img src="${portratt('sunlancer')}" alt=""><span class="mrk"><span class="las">💎 ${T('In the Shop', 'I Butiken')}</span></span><div class="i"><b>Aurelia</b><small>${L(CLASSES.sunlancer.name)}</small></div></button>` : '')
     + (!heroOfClass('bastion') && sistaBoss() ? `<button class="hkort skugga" data-saknas="bastion"><img src="${portratt('bastion')}" alt=""><span class="mrk"><span class="las">🔒 ${T('Locked', 'Låst')}</span></span><div class="i"><b>Brann</b><small>${T('Joins after the boss in {0}', 'Ansluter efter bossen i {0}', L(REGIONS[sistaBoss()[0]].name))}</small></div></button>` : '');
   $('#hjalteLista').onclick = (e) => { const b = e.target.closest('[data-h]'); if (b) return hjalteModal(heroById(+b.dataset.h));
-    const sk = e.target.closest('[data-saknas]'); if (sk?.dataset.saknas === 'sunlancer') { st8('hjaltar_aurelia_skugga'); visa('butik'); } else if (sk) toast(T('Brann joins after the boss in {0}.', 'Brann ansluter efter bossen i {0}.', L(REGIONS[sistaBoss()[0]].name))); };
+    const sk = e.target.closest('[data-saknas]'); if (sk?.dataset.saknas === 'sunlancer') { st8('hjaltar_aurelia_skugga'); visa.fran = 'hjaltar'; visa('butik'); } else if (sk) toast(T('Brann joins after the boss in {0}.', 'Brann ansluter efter bossen i {0}.', L(REGIONS[sistaBoss()[0]].name))); };
 }
 function hjalteModal(h) {
   st8('ruta_hero');
@@ -555,9 +557,13 @@ function erbjudandeModal(k = 'starter') { const kung = k === 'crown';
 // ---------- striden
 const BT = { B: null, q: null, auto: false, fart: 1, val: null, mal: null, laddar: false, prompt: null };
 // träningsarenan (rapporten 2s5): tre träningsmonster med mycket hälsa, full mätare och full energi varje tur
-function traning() { st8('ovning_start'); startaStrid({ kind: 'ovning', n: ['Training arena', 'Träningsarenan'], r: 0, lvl: 1, par: 99, waves: [['glob', 'goblin', 'wolf']] }); }
+// lan: Aurelia lånas för en strid i arenan när hon inte är köpt (rapporten 4p5)
+const kanLanaAurelia = () => !heroOfClass('sunlancer') && hasProduct('sunlancer');
+function traning(lan) { lan = lan === true && kanLanaAurelia(); st8(lan ? 'prova_aurelia' : 'ovning_start'); startaStrid({ kind: 'ovning', lan, n: ['Training arena', 'Träningsarenan'], r: 0, lvl: 1, par: 99, waves: [['glob', 'goblin', 'wolf']] }); }
 async function startaStrid(q) {
-  const party = S.party.map(heroById).filter(Boolean).slice(0, 3).map((h) => ({ h, s: stats(h) }));
+  let grp = S.party.map(heroById).filter(Boolean).slice(0, 3);
+  if (q.lan) grp = [...grp.slice(0, 2), { id: -7, cls: 'sunlancer', name: 'Aurelia', lvl: Math.max(1, topLevel()), xp: 0, gear: { w: CLASSES.sunlancer.wpn + '3', a: CLASSES.sunlancer.arm + '3', c: '' }, skin: 0, hair: 0, seenLvl: 1, isNew: false }];
+  const party = grp.map((h) => ({ h, s: stats(h) }));
   const B = CB.newBattle(q, party, { pot: potions(), eth: ethers(), fea: S.feathers | 0 }, { scale: q.scale || 1 });
   if (q.kind === 'ovning') { B.ovning = true; B.items = { pot: 0, eth: 0, fea: 0 }; for (const f of B.foes) { f.mhp = f.hp = f.mhp * 40; f.atk = Math.ceil(f.atk * 0.3); f.mag = Math.ceil((f.mag || 0) * 0.3); } }
   kortaBoss(B); Object.assign(BT, { B, q, val: null, mal: null });
@@ -683,8 +689,11 @@ function stridEtiketter() { const B = BT.B; if (!B) return; const box = $('#fEti
 async function avsluta() {
   const B = BT.B, party = B.heroes.map((u) => u.id); BT.val = null; visaHandling(false);
   if (B.ovning) { play('victory'); S3.banner(T('Well trained!', 'Bra tränat!'), T('Training arena', 'Träningsarenan'), '#ffd060'); await S3.seger(B); st8('ovning_klar');
-    modal(`<h2 class="mitt" style="color:var(--guld)">⚔ ${T('Well trained!', 'Bra tränat!')}</h2><p class="mitt dim">${T('The arena gives no rewards. Win quests and bounties for gold and XP.', 'Arenan ger ingen belöning. Vinn uppdrag och jakter för guld och erfarenhet.')}</p>`,
-      (r) => { r.querySelector('.stang').onclick = r.querySelector('#bTillBorg').onclick = () => { S3.rensa(); visa('borg'); }; r.querySelector('#bIgen').onclick = () => { stangModal(); S3.rensa(); traning(); }; },
+    const lan = BT.q.lan && kanLanaAurelia();
+    modal(`<h2 class="mitt" style="color:var(--guld)">⚔ ${T('Well trained!', 'Bra tränat!')}</h2><p class="mitt dim">${T('The arena gives no rewards. Win quests and bounties for gold and XP.', 'Arenan ger ingen belöning. Vinn uppdrag och jakter för guld och erfarenhet.')}</p>
+      ${lan ? `<div class="panel" style="padding:0;overflow:hidden;margin:8px 0"><img src="${BILD}f-aurelia.jpg" alt="" style="width:100%;max-height:190px;object-fit:cover;object-position:50% 18%;display:block"><div style="padding:10px 12px"><b style="font:800 18px var(--rub);color:var(--guld)">${T('Keep Aurelia in your keep', 'Ta med Aurelia i borgen')}</b><br><small class="dim">${pnamn('sunlancer', 1)}</small><div class="knapprad"><button class="btn" id="bAurKop" ${canBuy() ? '' : 'disabled'}>${priceText('sunlancer')}</button></div></div></div>` : ''}`,
+      (r) => { r.querySelector('.stang').onclick = r.querySelector('#bTillBorg').onclick = () => { S3.rensa(); visa('borg'); }; r.querySelector('#bIgen').onclick = () => { stangModal(); S3.rensa(); traning(BT.q.lan); };
+        const ak = r.querySelector('#bAurKop'); if (ak) ak.onclick = async () => { ak.disabled = true; st8('kop_tryck_sunlancer'); st8('prova_aurelia_kop'); const x = await buy('sunlancer'); if (x === 'ok') { S3.rensa(); stangModal(); efterKop('sunlancer'); visa('borg'); } else { if (x === 'error') toast(T('The purchase did not go through.', 'Köpet gick inte igenom. Försök igen.')); else if (x === 'pending') toast(T('Waiting for approval.', 'Köpet väntar på godkännande.')); ak.disabled = !canBuy(); } }; },
       `<div class="knapprad"><button class="btn sek" id="bTillBorg">${T('To the keep', 'Till borgen')}</button><button class="btn" id="bIgen">${T('Again', 'Igen')}</button></div>`); return; }
   if (B.skillsUsed) bumpDaily('spell5', B.skillsUsed);
   if (B.bursts) { bumpDaily('burst2', B.bursts); S.stats.bursts = (S.stats.bursts | 0) + B.bursts; }

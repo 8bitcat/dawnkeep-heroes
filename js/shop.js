@@ -10,7 +10,7 @@ const consumable = (k) => !PRODUCTS[k]?.once;
 const TEST = (() => { try { return new URLSearchParams(location.search).has('testkop'); } catch { return false; } })();
 const plug = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.NativePurchases || null : null; } catch { return null; } };
 export const canBuy = () => !!plug() || TEST;
-const prices = {};
+const prices = {}, rawPris = {};
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 let kopPagar = false;                                    // ett köp via buy() pågår (statistiken räknar det där)
 export const priceText = (k) => prices[k] || PRODUCTS[k].usd;
@@ -34,16 +34,20 @@ export async function buy(k) {
   if (!p) return 'error';
   if (p.once && kop.own[k]) return 'owned';
   const NP = plug();
-  if (!NP) { if (TEST) { grantProduct(k); st8('kop'); st8('kop_' + k); return 'ok'; } return 'web'; }
+  // köptratten (rapporten 4p1): start, avbrutet, fel och köpet med pris och valuta, så att tornet ser var köpen faller bort
+  st8('kop_start:' + k);
+  if (!NP) { if (TEST) { grantProduct(k); st8('kop'); st8('kop_' + k); st8(`kop:${k}:${PRODUCTS[k].usd.replace(/[^0-9.]/g, '')}:USD`); return 'ok'; } return 'web'; }
   kopPagar = true;
   try {
     const tx = await NP.purchaseProduct({ productIdentifier: PFX + k, productType: 'inapp', quantity: 1, isConsumable: consumable(k) });
     if (!book(tx) && !tx?.transactionId) grantProduct(k, tx);
-    st8('kop'); st8('kop_' + k);
+    st8('kop'); st8('kop_' + k); const rp = rawPris[k]; st8(`kop:${k}:${rp ? rp.p : PRODUCTS[k].usd.replace(/[^0-9.]/g, '')}:${rp ? rp.c : 'USD'}`);
     return 'ok';
   } catch (e) {
     const m = String(e?.message || e || '');
-    return /pending|deferred/i.test(m) ? 'pending' : /cancel/i.test(m) ? 'cancel' : 'error';
+    const r = /pending|deferred/i.test(m) ? 'pending' : /cancel/i.test(m) ? 'cancel' : 'error';
+    st8((r === 'cancel' ? 'kop_avbrutet:' : r === 'pending' ? 'kop_vantar:' : 'kop_fel:') + k);
+    return r;
   } finally { kopPagar = false; }
 }
 // → antal engångsköp som kom tillbaka, eller 'web' / 'error'
@@ -68,7 +72,7 @@ export function startShop(onBought) {
   if (!NP) return;
   try { NP.addListener?.('transactionUpdated', (tx) => { const k = book(tx); if (k) { if (!kopPagar) st8('kop'); onBought?.(k); } }); } catch { /* ok */ }
   NP.getProducts({ productIdentifiers: Object.keys(PRODUCTS).map((k) => PFX + k), productType: 'inapp' })
-    .then((r) => { for (const pr of r?.products || []) { const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length); if (PRODUCTS[k] && pr.priceString) { const ps = String(pr.priceString).replace(/[\u00a0\u202f\u2009]/g, ' '); prices[k] = known(ps) ? ps : (pr.price != null && pr.currencyCode ? `${pr.price} ${pr.currencyCode}` : ps.replace(/[^0-9.,' ]/g, '').trim() || PRODUCTS[k].usd); } } onBought?.(null); })
+    .then((r) => { for (const pr of r?.products || []) { const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length); if (PRODUCTS[k] && pr.price != null && pr.currencyCode) rawPris[k] = { p: pr.price, c: pr.currencyCode }; if (PRODUCTS[k] && pr.priceString) { const ps = String(pr.priceString).replace(/[\u00a0\u202f\u2009]/g, ' '); prices[k] = known(ps) ? ps : (pr.price != null && pr.currencyCode ? `${pr.price} ${pr.currencyCode}` : ps.replace(/[^0-9.,' ]/g, '').trim() || PRODUCTS[k].usd); } } onBought?.(null); })
     .catch(() => {});
   setTimeout(() => { restore(true).then((n) => { if (n > 0) onBought?.(null); }).catch(() => {}); }, 3000);
 }
