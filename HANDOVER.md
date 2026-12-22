@@ -1,10 +1,39 @@
-> **22 dec kl. 10:3x – CARL HAR SAGT JA (ersätter «vänta» nedan):** «gör alla fixar för dawnkeep och skicka sedan in det». Bygg alla 56 förslag i rapporten heroes-tycoon (4u1–4p9), med högst effekt per arbetsdag först. Ny kostnad och ändrat pris på köp som redan är ute skrivs bara upp. Sedan nytt bygge 2.0 → TestFlight (IN_BETA_TESTING, Carl ACCEPTED/INSTALLED) → inskick AFTER_APPROVAL, CHN av, efter likhetskoll <30 %, APPLE-FEL + inskickskoll (2.3.8), NAMNVAL, guiden och inga kraschrapporter. Svara KLAR med version, bygge och inskicks-id till «Mapp för implementerade rapporter». Framsteg: `framsteg.mjs --rapport heroes-tycoon --klar <id>`.
+# Överlämning – Dawnkeep Heroes (heroes-tycoon), 22 dec 2026 kl. 12:30
 
-# Överlämning – Dawnkeep Heroes
+## Läget nu: 2.0 (bygge 6) väntar på App Review
+- **Inskicket:** 7654bb4c-fe74-465a-9181-b6b234f9c460, WAITING_FOR_REVIEW sedan 22 dec 12:19. Det släpps automatiskt när det är godkänt (AFTER_APPROVAL) i 174 länder utan Kina. Carl sa ja 22 dec 10:3x: «gör alla fixar för dawnkeep och skicka sedan in det».
+- **Bygge 6** innehåller 48 av 56 förslag i rapport 4 (alla 4u, 4m och 4a, 4s1, 4s2, 4s7, 4s8, 4p1, 4p2, 4p5, 4p6, 4p7 och 4p8) och de 74 nya texterna på 13 språk.
+  - Commits f00a634 … 90cef54.
+  - Bygget är VALID, IN_BETA_TESTING och Carl står som INSTALLED.
+  - Loggen ligger i `bygg-2.0-6.log`.
+- **Händelsen «Dawnkeep i 3D»** (2p8, id 6850641672) är inskickad (5405e631…).
+  - Den publiceras 26 dec och pågår 27 dec–26 jan.
+  - Länken är `dawnkeep://3d`, eftersom Apple kräver en länk. Schemat `dawnkeep` finns i bygget.
+  - Ett avslag på händelsen påverkar inte appen.
+- **Under granskningen:**
+  - Ingen självuppdatering får gå ut, och 3D-spelet går aldrig som självuppdatering.
+  - Koppla inte om bygget och dra inte tillbaka inskicket.
+  - Nya ändringar byggs som 2.0 (7) till TestFlight: `bygg.sh dawnkeep 2.0 --3d` och sedan `asc-testflight.mjs`.
+- **Kvar, märkt `--vantar` i tornet (rapporten heroes-tycoon, 48/56):**
+  - 4s3 serverhändelser
+  - 4s4 Game Center (`asc/asc-gamecenter.mjs` finns)
+  - 4s5 veckoboss med vänner
+  - 4s6 byggnadsvarianter i Blender
+  - 4s9 nionde hjälten
+  - 4p4 PPO, när 2.0 är READY_FOR_SALE
+  - 4p9 händelseköp, efter 4s3
+  - 4p3 Dawnkeep-kortet i andra appar, som görs av de apparnas sessioner
+  - De första fem är det rekommenderade nästa arbetet, till 2.1 i TestFlight. Ta bort märket med `--inte-vantar <id>` när du börjar.
+- **När 2.0 är godkänd:**
+  - Spara ett release-minne.
+  - Starta PPO-testet (4p4).
+  - Kolla `node asc/asc-event.mjs lage`.
+- **Verktyg:**
+  - `asc-app.mjs skicka` har nu startprovet: kraschrapporter i TestFlight för det kopplade bygget stoppar inskicket.
+  - `asc-event.mjs skicka` återanvänder ett osänt utkast.
+  - Prov på en kopia på NVMe: `C:/tmp/dk6` (node_modules är en länk till bramblegate-guild).
 
-> **22 dec (App Store-läget):** Rapporten för 2.0 bygge 5 är klar (56 förslag 4u1–4p9, https://kingensdator.taildec823.ts.net/rapport/heroes-tycoon/). Kontrolltornet-5b skickade alla 56 som byggorder automatiskt. **Den ordern gäller inte:** Dawnkeep är undantaget, och bara Carls egna kryss eller hans ja i chatten gäller. Bygg ingenting och skicka inte in 2.0 förrän han har spelat och bekräftat.
-
-# Överlämning – Dawnkeep Heroes (heroes-tycoon), 20 dec 2026 kl. 16 (fönstret stängs, inget pågår)
+## Äldre: 20 dec 2026 kl. 16
 
 ## Läget 20 dec 16:00 (tornets stängningsväckning)
 - Kollat med `node asc/asc-app.mjs inskick`: inget nytt inskick, senaste är 1.0 (a458431b…, COMPLETE). 2.0 står kvar i PREPARE_FOR_SUBMISSION med bygge 5, alla texter och bilder på 15 språk.
