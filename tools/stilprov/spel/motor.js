@@ -118,7 +118,7 @@ export class Figur {
     this.stegAnsikte(0);
   }
   // hjältarnas proportioner (omritningen): större huvud, så att ansiktet syns i striden, och nättare axelskydd
-  forma() { if (this.monster) return; this.root.traverse((o) => { if (/^(axelskydd|axeldetalj|axelkedja|axelsigill)_/.test(o.name)) o.scale.multiplyScalar(0.80); else if (/^(ryggsack|ryggdetalj)/.test(o.name)) o.scale.multiplyScalar(0.92); }); }
+  forma() { if (this.monster) return; this.root.traverse((o) => { if (/kedja/.test(o.name)) o.visible = false; else if (/^(axelskydd|axeldetalj|axelsigill)_/.test(o.name)) o.scale.multiplyScalar(0.80); else if (/^(ryggsack|ryggdetalj)/.test(o.name)) o.scale.multiplyScalar(0.92); }); }
   storHuvud() { const h = this.ben.head; if (h && !this.monster) h.scale.setScalar(HUVUD); }
   uttryck(u, sek = 0.8) { if (this.uttryckLista.includes(u)) this.tillf = { u, t: sek }; }
   stegAnsikte(dt) { let u = this.basU;

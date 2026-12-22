@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 const [NAR = 'efter', DEL = 'varld', ROT = '.', FILTER = ''] = process.argv.slice(2), OUT = path.resolve('tools/out/omritning'); fs.mkdirSync(OUT, { recursive: true });
-const DELAR = ['varld', 'karta', 'strid', 'strid2', 'hjaltar', 'monster', 'uiny', 'ui1', 'ui2'], PORT = 8900 + DELAR.indexOf(DEL) * 2 + (NAR === 'fore' ? 1 : 0);
+const DELAR = ['varld', 'karta', 'strid', 'strid2', 'hjaltar', 'monster', 'uiny', 'ui1', 'ui2'], PORT = 9040 + DELAR.indexOf(DEL) * 2 + (NAR === 'fore' ? 1 : 0);
 const { startServer } = await import(pathToFileURL(path.resolve(ROT, 'tools/serve.mjs')).href), srv = await startServer(PORT);
 const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'sv-SE' }), pg = await ctx.newPage();

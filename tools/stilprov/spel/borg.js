@@ -59,7 +59,7 @@ export function byggBorg(W) { seed(11); const P = W.props;
   // gryningen: varm sol från vänster, rosa horisont och blåvioletta skuggor
   W.sun.color.set('#ffe9c0'); W.sun.intensity = 2.4; satStil(W.scene, W.sun, { skugga: '#8a86cc', ljus: '#ffeccb', rim: '#fff0d0', mark: '#5fa03e', mark2: '#8fc452', mark3: '#3f8444' }); stilFro(41);
   malaHimmel(W, { topp: '#3a78d0', mitt: '#8cc0ee', botten: '#ffe2c4', moln: '#fff8ea', molnSkugga: '#c0b6e0', antal: 11, berg: [[0.30, '#a9b8dc', 1], [0.20, '#90acc0', 0.8], [0.11, '#7fae88', 0.4]], sno: '#fff6ee', sol: [0.36, 0.46, 36, '#ffe0a0'] });
-  W.scene.fog = new THREE.Fog('#e2e0e0', 30, 92);
+  W.scene.fog = new THREE.Fog('#f2dcc8', 34, 130);
   const RUT = [-14, -14, 14, 18]; malaMark(W, { stig: '#d6bc8c', mask: stigMask(RUT, [[[0, 6], [0, 18]]], 2.1, [[0, 0, 7.1]]), rut: RUT });
   gardsplan(W);
 

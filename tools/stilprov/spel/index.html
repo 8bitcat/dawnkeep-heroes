@@ -10,7 +10,7 @@
 <!--IMPORTMAP--><script type="importmap">{"imports":{"three":"../vendor/three.module.js","three/addons/":"../vendor/addons/"}}</script><!--/IMPORTMAP-->
 <style>
 :root{--bg:#120d1f;--panel:#1f1730;--panel2:#2a1f3d;--kant:#6b5520;--guld:#f0c45a;--ink:#fff3dc;--dim:#c9b9d8;--knapp:#e8902a;--knappK:#ffe08a;--rod:#e0504a;--gron:#5ad87a;--bla:#5aa8ff;--hj:#ffd870;
-  --rub:"Cinzel",Georgia,"Times New Roman",serif;--txt:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+  --rub:"Cinzel","DawnIkon",Georgia,"Times New Roman",serif;--txt:"Nunito","DawnIkon",system-ui,-apple-system,"Segoe UI",sans-serif;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--txt);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 button{font-family:inherit;color:inherit;cursor:pointer}
@@ -56,7 +56,7 @@ h1,h2,h3{font-family:var(--rub);margin:0;letter-spacing:.02em}
 #prat.vink{font-size:20px;padding:4px 10px;animation:vink 1s ease-in-out infinite alternate}@keyframes vink{to{margin-top:-6px}}
 #prat{position:absolute;left:0;top:0;max-width:200px;padding:8px 12px;border-radius:14px;background:#fff8ec;color:#2a1c1e;font:700 14px/1.25 var(--txt);box-shadow:0 4px 12px #0008;pointer-events:none}#prat b{display:block;font-size:12px;color:#8a4a10}#prat::after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff8ec}
 #kartEtiketter .mardm{position:absolute;top:-6px;right:-8px;font-size:13px;filter:drop-shadow(0 1px 2px #000)}
-.vinterrad{background:linear-gradient(90deg,#2a4a6a55,transparent);border-radius:12px;padding-left:8px;padding-right:8px}.vinterrad b{color:#bfe4ff}.dag.vinter i::after{content:'❄';font-size:11px;margin-left:-4px;vertical-align:top}
+.vinterrad{background:linear-gradient(90deg,#2a4a6a55,transparent);border-radius:12px;padding-left:8px;padding-right:8px}.vinterrad b{color:#bfe4ff}.dag.vinter i::after{content:'\e019';font-size:11px;margin-left:-4px;vertical-align:top}
 #dagrad{position:absolute;left:10px;right:10px;bottom:calc(158px + var(--sb));display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px;pointer-events:none;max-width:500px;margin:0 auto}
 .dag{pointer-events:auto;position:relative;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:44px;padding:6px 8px;border-radius:999px;background:#1a1228e6;border:1.5px solid var(--kant);color:var(--ink);font:800 14.5px var(--txt);cursor:pointer;box-shadow:0 3px 10px #0008}
 .dag>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}.dag i{font-style:normal;font-size:18px;flex:none;display:inline-flex;align-items:flex-start;white-space:nowrap}.dag .rakn{position:absolute;top:-7px;right:2px;min-width:20px;height:20px;border-radius:10px;line-height:20px!important;background:#e8503a;color:#fff;font:900 12.5px/22px var(--txt);text-align:center;padding:0 5px}
@@ -111,7 +111,7 @@ h1,h2,h3{font-family:var(--rub);margin:0;letter-spacing:.02em}
 #modal .stang{z-index:3}
 #modal .inne h2:first-of-type{padding-right:50px;overflow-wrap:anywhere}#modal .inne h2.mitt:first-of-type{padding-left:50px}
 details.fall summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;font:800 15px var(--rub);color:var(--guld)}details.fall summary::-webkit-details-marker{display:none}
-details.fall summary::after{content:'▾';margin-left:auto;color:var(--dim)}details.fall[open] summary::after{content:'▴'}
+details.fall summary::after{content:'\e02d';margin-left:auto;color:var(--dim)}details.fall[open] summary::after{content:'\e02d'}
 .rad.tryck{cursor:pointer}.rad.tryck::after{content:'›';font:900 22px var(--txt);color:var(--dim);padding:0 4px}
 @keyframes upp{from{transform:translateY(30px);opacity:0}}
 #modal .stang{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--kant);background:#1a1228;font:900 20px var(--txt)}
@@ -130,6 +130,7 @@ details.fall summary::after{content:'▾';margin-left:auto;color:var(--dim)}deta
 .mitt{text-align:center}
 .knapprad{display:flex;gap:8px;margin-top:14px}.knapprad .btn{flex:1}
 .portr{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid var(--kant);background:#2a1f3d;flex:0 0 auto}
+
 .portr.mon{object-position:50% 50%;border-color:#8a3a3a;object-fit:cover}
 .mport{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;border:2px solid #8a3a3a;background:radial-gradient(circle at 40% 30%,#5a3a4a,#2a1626);flex:0 0 auto}
 .valj{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
@@ -141,7 +142,7 @@ details.fall summary::after{content:'▾';margin-left:auto;color:var(--dim)}deta
 #tidslinje{display:flex;gap:4px;flex:1;min-width:0;overflow:hidden}
 #tidslinje .t{width:34px;height:34px;flex:0 0 auto;border-radius:50%;overflow:hidden;border:2px solid #5aa8ff;background:#2a1f3d;display:grid;place-items:center;font-size:16px}
 #tidslinje .t.m{border-color:#e0504a}#tidslinje .t:first-child{width:44px;height:44px;border-width:3px;border-color:var(--guld)}
-#tidslinje img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}#tidslinje .t.m img{object-position:50% 50%;transform:scale(1.5)}
+#tidslinje img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}#tidslinje .t.m img{object-position:50% 50%}
 #vaginfo{text-align:right;font:800 12px var(--txt);text-shadow:0 1px 2px #000;line-height:1.35}
 #vaginfo b{font:800 14px var(--rub);color:var(--guld)}
 .sknapp{min-width:44px;min-height:44px;border-radius:12px;border:1.5px solid var(--kant);background:#1a1228e6;font:900 13px var(--txt)}
@@ -156,7 +157,7 @@ details.fall summary::after{content:'▾';margin-left:auto;color:var(--dim)}deta
 #hkort{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #tur{margin:0 auto 6px;width:max-content;max-width:100%;padding:4px 12px;border-radius:999px;background:#1a1228e6;border:1.5px solid var(--hj,var(--guld));font:800 13px var(--txt);color:var(--ink)}
 #tur b{color:var(--hj,var(--guld))}
-.hk .dw{position:relative;margin-left:13px}.hk .dw::before{content:'☀';position:absolute;left:-13px;top:-5px;font-size:10px;color:#ffe08a}
+.hk .dw{position:relative;margin-left:13px}.hk .dw::before{content:'\e004';position:absolute;left:-13px;top:-5px;font-size:10px;color:#ffe08a}
 .hk .dw.full i{animation:glod 1s ease-in-out infinite}
 .hk{position:relative;display:flex;gap:6px;align-items:center;padding:5px 6px;border-radius:12px;background:#1f1730e6;border:1.5px solid #3a2c52;min-height:58px;text-align:left}
 .hk img{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid var(--kant)}
@@ -227,6 +228,75 @@ details.fall summary::after{content:'▾';margin-left:auto;color:var(--dim)}deta
 .vaxel.pa{background:#8a5a14;border-color:var(--guld)}.vaxel.pa::after{left:21px;background:var(--guld)}
 .sprakval{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .sprakval .btn{min-height:46px;font-size:15px}
+/* ---------- omritningen (december 2026): målade paneler med guldlist, knappar med ljuskant och egna ikoner (tools/ikoner.py) ---------- */
+:root{--bg:#1a1236;--panel:#241a48;--panel2:#372a68;--kant:#a9793a;--guld:#ffd257;--ink:#fff6e4;--dim:#d3c6ea;--knapp:#f09a2c;--knappK:#ffe9a0;--mork:#2b1733}
+.ikon{width:24px;height:24px;border-radius:0;background:none!important;font-size:23px;line-height:1;font-style:normal}
+.pill{padding:4px 12px 4px 6px;background:linear-gradient(180deg,#3b2c6cf2,#231844f2);border:2px solid var(--kant);box-shadow:inset 0 1px 0 #ffffff2e,0 2px 0 #1a0f2a,0 4px 10px #1a0f2a66}
+.pill.rund{font-size:27px;padding:0}
+.panel{background:linear-gradient(180deg,#ffffff14,#ffffff00 40px),linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--kant);border-radius:16px;box-shadow:0 0 0 2px var(--mork),0 6px 0 1px #1a0f2a88,0 12px 28px #1a0f2a88,inset 0 0 0 1.5px #ffe9a033}
+#cta,#modal .ruta,.kodkort,#ark{background:linear-gradient(180deg,#ffffff14,#ffffff00 40px),linear-gradient(180deg,var(--panel2),var(--panel))}
+.btn{position:relative;border:2px solid #8a4312;border-radius:15px;background:linear-gradient(180deg,#ffe08a 0,#ffc24a 12%,#f7a534 52%,#ea8a24 54%,#e27c1e 100%);color:#3a1708;box-shadow:inset 0 2px 0 #fff3c4,inset 0 -3px 0 #b8591466,0 4px 0 #7a3a10,0 7px 14px #1a0f2a88;text-shadow:0 1px 0 #ffe9a088}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 #fff3c4,0 1px 0 #7a3a10}
+.btn.sek{border-color:#20143a;background:linear-gradient(180deg,#7a62c4 0,#5f49a4 50%,#523d92 52%,#48357f 100%);color:var(--ink);box-shadow:inset 0 2px 0 #b6a2f0,inset 0 -3px 0 #2a1c5466,0 4px 0 #20143a,0 7px 14px #1a0f2a88;text-shadow:0 1px 2px #20143a}
+.btn.sek:active{box-shadow:inset 0 2px 0 #b6a2f0,0 1px 0 #20143a}
+.topp{background:linear-gradient(180deg,#1a1236b8,#1a123600)}
+.topp .namn{flex:1 1 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:normal;hyphens:none;font-size:clamp(15px,4.6vw,20px);line-height:1.08;padding:3px;margin-left:-3px;-webkit-text-stroke:4px var(--mork);paint-order:stroke fill;text-shadow:0 2px 0 var(--mork)}
+#titel{background:linear-gradient(180deg,#1a123600 45%,#1a1236a8 74%,#1a1236)}
+#titel .logo{top:calc(4% + var(--st))}
+#titel .logo b{font-size:clamp(44px,14.2vw,84px);color:#ffdc62;-webkit-text-stroke:10px var(--mork);paint-order:stroke fill;text-shadow:0 5px 0 #8a4312,0 8px 0 var(--mork)}
+#titel .logo b::before{content:'\e004';display:block;font-size:1.05em;line-height:.9;margin-bottom:-.12em;-webkit-text-stroke:0;text-shadow:none;filter:drop-shadow(0 0 14px #ffe08a)}
+#titel .logo small{display:inline-block;margin-top:14px;padding:5px 14px 5px 20px;font-size:16px;background:#e4503f;border:2px solid var(--mork);box-shadow:inset 0 0 0 1.5px #ffd257,0 3px 0 var(--mork);clip-path:none;border-radius:8px;text-shadow:0 1px 0 #7a1f1a}
+#laddbar,.bar,.matare{background:#160d2c;border:1.5px solid var(--mork);box-shadow:inset 0 1px 2px #000}
+.bar i,.matare span,#laddbar i{border-radius:3px;box-shadow:inset 0 2px 0 #ffffff66}
+#meny{background:linear-gradient(180deg,#42337af7,#241a48fa 60%);border-top:2px solid var(--kant);box-shadow:0 -2px 0 var(--mork),inset 0 1.5px 0 #ffe9a044}
+#meny button{gap:1px;color:#d9cdf2}#meny button span{font-size:29px;line-height:1.02;transition:transform .15s}
+#meny button[aria-current=true]{background:radial-gradient(ellipse at 50% 30%,#ffd25744,#ffd25700 70%)}#meny button[aria-current=true] span{transform:translateY(-3px) scale(1.12)}
+.bygg{background:linear-gradient(180deg,#3b2c6cf2,#231844f2);border:2px solid var(--kant);box-shadow:0 0 0 1.5px var(--mork),0 4px 0 #1a0f2a88}
+.bygg .ny{top:-12px;right:-12px;box-shadow:0 2px 0 var(--mork)}
+#kartEtiketter .mardm{font-size:22px;top:-9px;right:-12px}
+.dag{background:linear-gradient(180deg,#3b2c6cf5,#231844f5);border:2px solid var(--kant);box-shadow:inset 0 1px 0 #ffffff2e,0 3px 0 #1a0f2aaa}.dag i{font-size:25px}.dag.vinter i::after{font-size:14px}
+.gkort{background:linear-gradient(180deg,#4a3a86,#30245c)}.gkort i{font-size:25px;line-height:1.1}.gkort em{font-size:18px;bottom:-9px}
+.uppg .ui{font-size:27px;line-height:1}
+#omraden button{background:linear-gradient(180deg,#3b2c6cf5,#231844f5);border:2px solid var(--kant);box-shadow:0 2px 0 #1a0f2aaa}#omraden button[aria-pressed=true]{background:linear-gradient(180deg,#b9741e,#7a4614);color:#fff3c4}
+#omrPil{background:linear-gradient(180deg,#3b2c6c,#231844)}.mardflik{font-size:17px;vertical-align:-1px}
+.nod{border:3px solid #ffd257;background:radial-gradient(circle at 38% 26%,#7a62c4,#3a2a70 60%,#281c50);box-shadow:0 0 0 2.5px var(--mork),inset 0 0 0 2px #8a4312,0 5px 0 2px #1a0f2a99;font-size:21px;-webkit-text-stroke:3px var(--mork);paint-order:stroke fill}
+.nod.boss{border-color:#ff7a5e;background:radial-gradient(circle at 38% 26%,#c4506a,#6a2150 60%,#40143c);font-size:36px;line-height:1;-webkit-text-stroke:0}
+.nod.mardkvar{box-shadow:0 0 0 2.5px var(--mork),0 0 0 5px #e8303a,0 5px 0 4px #1a0f2a99}
+.nod.last{filter:none;border-color:#8a80ac;background:radial-gradient(circle at 38% 26%,#6a6288,#3e3860 60%,#2c2748);color:#c9c0e0}
+.nod .stj{bottom:-17px;font-size:17px;letter-spacing:-2px;-webkit-text-stroke:0;text-shadow:none}
+.sida{background:linear-gradient(180deg,#2a1e56e8,#1a1236ec)}
+.sida>.topp{background:linear-gradient(180deg,#2a1e56 60%,#2a1e5600)!important}
+.hkort{border:2px solid var(--kant);background:linear-gradient(180deg,#46367e,#271c4e);box-shadow:0 0 0 1.5px var(--mork),0 4px 0 #120a26}
+.hkort .grp{background:linear-gradient(180deg,#ffc24a,#ea8a24)}.hkort .grp,.hkort .up,.hkort .las{border:1.5px solid var(--mork)}
+#modal .fot{background:#1d143c88}
+#modal .stang{background:linear-gradient(180deg,#5f49a4,#48357f);border:2px solid var(--mork);box-shadow:inset 0 0 0 1.5px #b6a2f088,0 2px 0 var(--mork);display:grid;place-items:center;font-size:21px;padding:0}
+details.fall summary::after{transform:rotate(90deg);font-size:18px}details.fall[open] summary::after{transform:rotate(-90deg)}
+.stats div{background:linear-gradient(180deg,#4a3a8688,#30245c88);box-shadow:inset 0 0 0 1px #ffe9a022}
+.stjarnor{font-size:62px;gap:4px}.stjarnor span,.stjarnor span.ja{color:inherit;text-shadow:none}.stjarnor span.ja{filter:drop-shadow(0 0 10px #ffc24a)}.stjarnor span:nth-child(2){font-size:1.25em;margin-top:-8px}
+.mport{border:0;background:none;font-size:36px;line-height:1}.mport:has(img){border:2px solid var(--kant)}
+.rad>.ikon{width:36px;height:36px;font-size:32px}
+.portr,.hk img,.valj img{box-shadow:0 0 0 1.5px var(--mork)}
+.valj button{background:linear-gradient(180deg,#3b2c6c,#231844)}.valj button[aria-pressed=true]{background:linear-gradient(180deg,#b9741e,#7a4614)}
+#strid .tl{background:linear-gradient(180deg,#1a1236c8,#1a123600)}
+#tidslinje{padding:2px;-webkit-mask-image:linear-gradient(90deg,#000 88%,#0000);mask-image:linear-gradient(90deg,#000 88%,#0000)}#tidslinje .t{box-shadow:0 0 0 1.5px var(--mork)}
+.sknapp{background:linear-gradient(180deg,#3b2c6cf2,#231844f2);border:2px solid var(--kant);box-shadow:0 0 0 1.5px var(--mork),0 3px 0 #1a0f2aaa}#bFly{font-size:24px;line-height:1;padding:0}
+.sknapp[aria-pressed=true]{background:linear-gradient(180deg,#b9741e,#7a4614);color:#fff3c4}
+.fetikett{background:linear-gradient(180deg,#4a2450ee,#2c1638ee);border:2px solid #c4505a;box-shadow:0 0 0 1.5px var(--mork)}.fetikett .bar{height:8px}.fetikett.vald{box-shadow:0 0 0 1.5px var(--mork),0 0 0 4px #ffd04088,0 0 16px #ffd04088}
+#nedre{background:linear-gradient(180deg,#1a123600,#1a1236e6 16%,#1a1236)}
+#tur{background:linear-gradient(180deg,#3b2c6c,#231844);border-width:2px}
+.hk{background:linear-gradient(180deg,#46367ef2,#271c4ef2);border:2px solid #5a4896;box-shadow:0 0 0 1.5px var(--mork)}.hk.aktiv{box-shadow:0 0 0 1.5px var(--mork),0 0 0 4px color-mix(in srgb,var(--hj) 45%,transparent)}
+.hk .bar{height:7px;border-width:1px}.hk .dw::before{font-size:13px;left:-15px;top:-6px}.hk .st{font-size:15px;letter-spacing:-2px;top:-9px}
+#handling button{border:2px solid var(--mork);background:linear-gradient(180deg,#7a62c4 0,#5f49a4 50%,#523d92 52%,#48357f 100%);box-shadow:inset 0 2px 0 #b6a2f0,inset 0 0 0 1px #ffffff14,0 3px 0 #120a26;gap:1px;text-shadow:0 1px 2px #20143a}
+#handling button span{font-size:27px}
+#bSlag{background:linear-gradient(180deg,#ffe08a 0,#ffc24a 12%,#f7a534 52%,#ea8a24 54%,#e27c1e 100%)!important;border-color:#8a4312!important;color:#3a1708!important;box-shadow:inset 0 2px 0 #fff3c4,0 3px 0 #7a3a10!important;text-shadow:0 1px 0 #ffe9a088!important}
+#vantar{background:#ffffff10}
+.instrad .ik{border:0;background:none;font-size:29px}
+.vaxel{background:#1a1236}.vaxel.pa{background:linear-gradient(180deg,#8ad86a,#4aa84a);border-color:var(--mork)}.vaxel.pa::after{background:#fff8ec}
+.marke{border:1.5px solid var(--mork)}
+.mynt{font-size:26px;text-shadow:none}
+.tal{-webkit-text-stroke:6px var(--mork);paint-order:stroke fill;text-shadow:0 3px 0 var(--mork);font-size:32px}.tal.krit{font-size:42px}.tal.text{font-size:17px;-webkit-text-stroke-width:4px}
+#banner b{-webkit-text-stroke:8px var(--mork);paint-order:stroke fill;text-shadow:0 4px 0 var(--mork),0 0 22px var(--f)}#banner small{-webkit-text-stroke:4px var(--mork);paint-order:stroke fill;font-size:14px}
+#prat.vink{font-size:34px;padding:0;background:none;box-shadow:none;line-height:1}#prat.vink::after{display:none}
 </style>
 </head>
 <body>
@@ -245,16 +315,16 @@ details.fall summary::after{content:'▾';margin-left:auto;color:var(--dim)}deta
 
 <!-- borgen -->
 <div id="borg" class="lager" hidden>
-  <div class="topp"><span class="namn" data-en="Dawnkeep">Gryningsborgen</span><span class="pill"><i class="ikon guld">●</i><span class="vGuld">0</span></span><span class="pill"><i class="ikon fjader">✦</i><span class="vFjader">0</span></span><button class="pill rund" id="bInst" aria-label="Inställningar" data-en-aria="Settings">⚙</button></div>
+  <div class="topp"><span class="namn" data-en="Dawnkeep">Gryningsborgen</span><span class="pill"><i class="ikon guld">&#xE001;</i><span class="vGuld">0</span></span><span class="pill"><i class="ikon fjader">&#xE002;</i><span class="vFjader">0</span></span><button class="pill rund" id="bInst" aria-label="Inställningar" data-en-aria="Settings">&#xE00D;</button></div>
   <div id="borgEtiketter"></div>
   <div id="prat" hidden></div>
-  <div id="dagrad"><button class="dag" id="bGava"><i>🎁</i><span data-en="Gift">Gåva</span><b class="prick" hidden></b></button><button class="dag" id="bUppg"><i>📜</i><span data-en="Tasks">Uppgifter</span><b class="rakn">3</b></button><button class="dag" id="bJakt" hidden><i>🎯</i><span data-en="Bounties">Jakter</span><b class="rakn">3</b></button></div>
+  <div id="dagrad"><button class="dag" id="bGava"><i>&#xE00E;</i><span data-en="Gift">Gåva</span><b class="prick" hidden></b></button><button class="dag" id="bUppg"><i>&#xE00F;</i><span data-en="Tasks">Uppgifter</span><b class="rakn">3</b></button><button class="dag" id="bJakt" hidden><i>&#xE010;</i><span data-en="Bounties">Jakter</span><b class="rakn">3</b></button></div>
   <div id="cta" class="panel"><div class="txt"><small data-en="Next quest">Nästa uppdrag</small><b id="ctaNamn">…</b></div><button class="btn" id="bCta" data-en="To the map">Till kartan</button></div>
 </div>
 
 <!-- kartan -->
 <div id="karta" class="lager" hidden>
-  <div class="topp"><span class="namn" id="kartNamn">Gröndalsängarna</span><span class="pill"><i class="ikon guld">●</i><span class="vGuld">0</span></span><span class="pill">★ <span id="vStj">0</span></span></div>
+  <div class="topp"><span class="namn" id="kartNamn">Gröndalsängarna</span><span class="pill"><i class="ikon guld">&#xE001;</i><span class="vGuld">0</span></span><span class="pill">&#xE014; <span id="vStj">0</span></span></div>
   <div id="omraden"></div><div id="omrPil" hidden aria-hidden="true">›</div>
   <div id="kartEtiketter"></div>
   <div id="kartinfo" class="panel dim" data-en="Tap a quest. Drag sideways to see the whole area.">Tryck på ett uppdrag. Dra åt sidan för att se hela området.</div>
@@ -262,7 +332,7 @@ details.fall summary::after{content:'▾';margin-left:auto;color:var(--dim)}deta
 
 <!-- hjältar -->
 <div id="hjaltar" class="sida" hidden>
-  <div class="topp" style="position:fixed;background:linear-gradient(180deg,#120d1f,#120d1f00)"><span class="namn" data-en="Heroes">Hjältar</span><span class="pill"><i class="ikon guld">●</i><span class="vGuld">0</span></span></div>
+  <div class="topp" style="position:fixed;background:linear-gradient(180deg,#120d1f,#120d1f00)"><span class="namn" data-en="Heroes">Hjältar</span><span class="pill"><i class="ikon guld">&#xE001;</i><span class="vGuld">0</span></span></div>
   <p class="dim" style="margin:0 0 10px;font-size:13px" data-en="Your party is the three who go into battle. Tap a hero for stats, gear and skills.">Gruppen är de tre som går ut i strid. Tryck på en hjälte för värden, utrustning och förmågor.</p>
   <div class="rutnat" id="hjalteLista"></div>
 </div>
@@ -277,13 +347,13 @@ details.fall summary::after{content:'▾';margin-left:auto;color:var(--dim)}deta
 </div>
 
 <div id="butik" class="sida" hidden>
-  <div class="topp" style="position:fixed;background:linear-gradient(180deg,#120d1f,#120d1f00)"><span class="namn" data-en="Shop">Butik</span><span class="pill"><i class="ikon guld">●</i><span class="vGuld">0</span></span><span class="pill"><i class="ikon fjader">✦</i><span class="vFjader">0</span></span></div>
+  <div class="topp" style="position:fixed;background:linear-gradient(180deg,#120d1f,#120d1f00)"><span class="namn" data-en="Shop">Butik</span><span class="pill"><i class="ikon guld">&#xE001;</i><span class="vGuld">0</span></span><span class="pill"><i class="ikon fjader">&#xE002;</i><span class="vFjader">0</span></span></div>
   <div id="butikLista"></div>
   </div>
 
 <!-- striden -->
 <div id="strid" class="lager" hidden>
-  <div class="tl"><div id="tidslinje"></div><div id="vaginfo"></div><button class="sknapp" id="bAuto" aria-pressed="false" data-en="Auto">Auto</button><button class="sknapp" id="bFart" aria-pressed="false">×1</button><button class="sknapp" id="bFly" aria-label="Fly" data-en-aria="Retreat">⚑</button></div>
+  <div class="tl"><div id="tidslinje"></div><div id="vaginfo"></div><button class="sknapp" id="bAuto" aria-pressed="false" data-en="Auto">Auto</button><button class="sknapp" id="bFart" aria-pressed="false">×1</button><button class="sknapp" id="bFly" aria-label="Fly" data-en-aria="Retreat">&#xE011;</button></div>
   <div id="fEtiketter"></div>
   <div id="prompt" class="panel" hidden><span id="promptText" data-en="Tap a hero">Tryck på en hjälte</span><button class="btn sek liten" id="bAvbryt" data-en="Cancel">Avbryt</button></div>
   <div id="nedre">
@@ -291,22 +361,22 @@ details.fall summary::after{content:'▾';margin-left:auto;color:var(--dim)}deta
     <div id="tur" hidden></div>
     <div id="hkort"></div>
     <div id="handling" hidden>
-      <button id="bSlag" data-en="Attack"><span>⚔</span>Slag</button>
-      <button id="bForm" data-en="Skills"><span>✦</span>Förmågor</button>
-      <button id="bSuper"><span>☀</span><b class="bn" data-en="Dawnburst">Superslag</b><small data-en="Fill the meter">Fyll mätaren</small></button>
-      <button id="bForsvar" data-en="Guard"><span>🛡</span>Försvar</button>
-      <button id="bForemal" data-en="Items"><span>🧪</span>Föremål</button>
+      <button id="bSlag" data-en="Attack"><span>&#xE005;</span>Slag</button>
+      <button id="bForm" data-en="Skills"><span>&#xE003;</span>Förmågor</button>
+      <button id="bSuper"><span>&#xE004;</span><b class="bn" data-en="Dawnburst">Superslag</b><small data-en="Fill the meter">Fyll mätaren</small></button>
+      <button id="bForsvar" data-en="Guard"><span>&#xE006;</span>Försvar</button>
+      <button id="bForemal" data-en="Items"><span>&#xE007;</span>Föremål</button>
     </div>
     <div id="vantar">…</div>
   </div>
 </div>
 
 <nav id="meny" hidden>
-  <button data-s="borg" data-en="Keep"><span>🏰</span>Borgen</button>
-  <button data-s="karta" data-en="Map"><span>🗺</span>Kartan</button>
-  <button data-s="hjaltar" data-en="Heroes"><span>⚔</span>Hjältar</button>
-  <button data-s="butik" data-en="Shop"><span>💎</span>Butik</button>
-  <button data-s="vanner" data-en="Friends"><span>👥</span>Vänner</button>
+  <button data-s="borg" data-en="Keep"><span>&#xE008;</span>Borgen</button>
+  <button data-s="karta" data-en="Map"><span>&#xE009;</span>Kartan</button>
+  <button data-s="hjaltar" data-en="Heroes"><span>&#xE00A;</span>Hjältar</button>
+  <button data-s="butik" data-en="Shop"><span>&#xE00B;</span>Butik</button>
+  <button data-s="vanner" data-en="Friends"><span>&#xE00C;</span>Vänner</button>
 </nav>
 <div id="modal" hidden><div class="ruta panel"></div></div>
 <div id="laddar" hidden><span id="laddarText" data-en="Loading …">Laddar …</span><div id="laddbar2" style="width:min(300px,70%);height:8px;border-radius:4px;background:#ffffff1a;overflow:hidden"><i style="display:block;height:100%;width:0;background:linear-gradient(90deg,var(--knapp),var(--guld))"></i></div></div>

@@ -27,8 +27,8 @@ const MORE = path.join(HAR, '..', '..', '..', 'img', 'more'); fs.rmSync(path.joi
 for (const f of fs.readdirSync(MORE)) if (f.endsWith('.jpg')) fs.copyFileSync(path.join(MORE, f), path.join(UT, 'img', 'more', f));
 const AJ = path.join(ROT, 'tools', 'blender', 'ansikten', 'jpg');
 for (const f of fs.readdirSync(AJ)) if (f.endsWith('.jpg')) fs.copyFileSync(path.join(AJ, f), path.join(UT, 'a', f));
-const BJ = path.join(ROT, 'shots', 'mockup');
-for (const f of fs.readdirSync(BJ)) if (/^(p|pg|f)-[a-z-]+\.jpg$/.test(f)) fs.copyFileSync(path.join(BJ, f), path.join(UT, 'b', f));
+const BJ = path.join(HAR, 'bilder');
+for (const f of fs.readdirSync(BJ)) if (/^(p|pg|f|m)-[a-z-]+\.jpg$/.test(f)) fs.copyFileSync(path.join(BJ, f), path.join(UT, 'b', f));
 
 let html = fs.readFileSync(path.join(HAR, 'index.html'), 'utf8');
 html = html.replace(/<!--IMPORTMAP-->[\s\S]*?<!--\/IMPORTMAP-->/, '');
