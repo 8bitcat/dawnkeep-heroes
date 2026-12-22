@@ -48,7 +48,7 @@ export const EVENTS = {
   // 2.0: hela spelet i 3D (rapporten 2p8). Tiderna sätts när 2.0 skickas in (Carl säger ja efter TestFlight): publish ≤ 14 dagar före start,
   // start när 2.0 är ute, högst 31 dagar. Skapa bara den här: node asc/asc-event.mjs skapa dawnkeep3d. Bilderna: kort.jpg och sida.jpg i app/store/event/dawnkeep3d/.
   dawnkeep3d: {
-    ref: 'Dawnkeep i 3D', lank: null, badge: 'MAJOR_UPDATE', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
+    ref: 'Dawnkeep i 3D', lank: 'dawnkeep://3d', badge: 'MAJOR_UPDATE', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
     publish: '2026-12-26T08:00:00Z', start: '2026-12-27T08:00:00Z', slut: '2027-01-26T08:00:00Z',
     text: {
       sv: ['Gryningsborgen i 3D', 'Hela spelet i 3D, med en ny hjälte', 'Borgen, kartan och striderna i 3D. Möt Brann, träna i arenan och ta dig an mardrömsuppdragen.'],
@@ -145,7 +145,8 @@ if (cmd === 'skicka') {
   const ev = (await finns()).find((x) => x.attributes.referenceName === E?.ref);
   if (!ev) throw new Error('händelsen finns inte');
   await steg(`${a1} → App Review`, async () => {
-    const sub = await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: APP } } } } });
+    const utk = (await alla(`/v1/reviewSubmissions?filter[app]=${APP}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=10`))[0];
+    const sub = utk ? { data: utk } : await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: APP } } } } });
     await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.data.id } }, appEvent: { data: { type: 'appEvents', id: ev.id } } } } });
     await call('PATCH', `/v1/reviewSubmissions/${sub.data.id}`, { data: { type: 'reviewSubmissions', id: sub.data.id, attributes: { submitted: true } } });
     return `inskickad (${sub.data.id})`;
