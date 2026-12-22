@@ -49,7 +49,7 @@ export const EVENTS = {
   // start när 2.0 är ute, högst 31 dagar. Skapa bara den här: node asc/asc-event.mjs skapa dawnkeep3d. Bilderna: kort.jpg och sida.jpg i app/store/event/dawnkeep3d/.
   dawnkeep3d: {
     ref: 'Dawnkeep i 3D', lank: null, badge: 'MAJOR_UPDATE', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
-    publish: null, start: null, slut: null,
+    publish: '2026-12-26T08:00:00Z', start: '2026-12-27T08:00:00Z', slut: '2027-01-26T08:00:00Z',
     text: {
       sv: ['Gryningsborgen i 3D', 'Hela spelet i 3D, med en ny hjälte', 'Borgen, kartan och striderna i 3D. Möt Brann, träna i arenan och ta dig an mardrömsuppdragen.'],
       en: ['Dawnkeep in 3D', 'The whole game rebuilt in 3D, with a new hero', 'The keep, the map and every battle in 3D. Meet Brann, train in the arena and take on Nightmare quests.'],
