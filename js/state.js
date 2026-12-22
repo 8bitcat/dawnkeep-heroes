@@ -93,7 +93,7 @@ export const xpNeed = (lvl) => Math.round(18 * Math.pow(lvl, 1.65));
 export const topLevel = () => (S.heroes.length ? Math.max(...S.heroes.map((h) => h.lvl)) : 1);
 export function addHero(cls, lvl = 1) {
   if (heroOfClass(cls)) return heroOfClass(cls);
-  const h = { id: S.nextId++, cls, name: CLASSES[cls].hero, lvl: Math.min(MAX_LVL, lvl), xp: 0, gear: { w: CLASSES[cls].wpn + '1', a: CLASSES[cls].arm + '1', c: '' }, ...LOOKS[cls], seenLvl: lvl, isNew: true };
+  const h = { id: S.nextId++, cls, name: CLASSES[cls].hero, lvl: Math.min(maxLvl(), lvl), xp: 0, gear: { w: CLASSES[cls].wpn + '1', a: CLASSES[cls].arm + '1', c: '' }, ...LOOKS[cls], seenLvl: lvl, isNew: true };
   S.heroes.push(h);
   persist();
   return h;
@@ -123,11 +123,11 @@ export function skillsOf(h) { return CLASSES[h.cls].skills.filter(([l]) => h.lvl
 export function nextSkill(h) { return CLASSES[h.cls].skills.find(([l]) => h.lvl < l) || null; }
 // erfarenhet → nivåer. → antal nya nivåer
 export function giveXp(h, xp) {
-  if (h.lvl >= MAX_LVL) return 0;
+  if (h.lvl >= maxLvl()) return 0;
   h.xp += Math.round(xp);
   let ups = 0;
-  while (h.lvl < MAX_LVL && h.xp >= xpNeed(h.lvl)) { h.xp -= xpNeed(h.lvl); h.lvl++; ups++; }
-  if (h.lvl >= MAX_LVL) h.xp = 0;
+  while (h.lvl < maxLvl() && h.xp >= xpNeed(h.lvl)) { h.xp -= xpNeed(h.lvl); h.lvl++; ups++; }
+  if (h.lvl >= maxLvl()) h.xp = 0;
   return ups;
 }
 
@@ -276,8 +276,9 @@ export function winRewards(res) {
   for (const h of party) { const from = h.lvl, u = giveXp(h, xp); if (u) out.ups.push({ id: h.id, from, to: h.lvl }); }
   S.gold += gold; out.gold = gold; out.xp = xp;
   S.stats.wins++; S.stats.kills += res.kills.length;
-  if (res.stars >= 3) { S.stats.threeStar++; bumpDaily('stars1'); }
-  bumpDaily('win3'); bumpDaily('kill15', res.kills.length);
+  // «Klara direkt» (3D-spelet, rapporten 4s1) räknas inte till dagens uppgifter
+  if (res.stars >= 3 && !res.direkt) { S.stats.threeStar++; bumpDaily('stars1'); }
+  if (!res.direkt) { bumpDaily('win3'); bumpDaily('kill15', res.kills.length); }
   if (!S.firstWin) S.firstWin = true;
   const t = today(); if (S.stats.today.d !== t) S.stats.today = { d: t, n: 0 }; S.stats.today.n++;
   persist();
@@ -303,12 +304,16 @@ export function randomItem(tier, party) {
 export const itemName = (L, id) => { const it = itemInfo(id); if (!it) return ''; return it.slot === 'c' ? L(CHARMS[it.type].n) : L(it.slot === 'w' ? WEAPONS[it.type] : ARMORS[it.type]); };
 
 // ---------- svit och dagens gåva ----------
-export function streakNow() { const t = today(), y = addDays(t, -1); return S.streak.last === t || S.streak.last === y ? S.streak.n : 0; }
+// nivåtaket: 30, eller 40 när uppvaknandet i kapellet är gjort (3D-spelet, rapporten 4s7). 1.0 sätter aldrig S.vakna.
+export const maxLvl = () => (S.vakna ? 40 : MAX_LVL);
+// sviten: en frysning räddar en missad dag (3D-spelet, rapporten 4s2). 1.0 ger aldrig några frysningar.
+export function streakNow() { const t = today(), y = addDays(t, -1); return S.streak.last === t || S.streak.last === y || (S.streak.last === addDays(t, -2) && (S.frys | 0) > 0) ? S.streak.n : 0; }
 // en vunnen strid om dagen håller sviten. → { n, milestone }
 export function bumpStreak() {
   const t = today(); if (S.streak.last === t) return { n: S.streak.n };
-  S.streak.n = S.streak.last === addDays(t, -1) ? S.streak.n + 1 : 1; S.streak.last = t; S.streak.best = Math.max(S.streak.best, S.streak.n); persist();
-  return { n: S.streak.n, milestone: [3, 7, 14, 30].includes(S.streak.n) ? S.streak.n : 0 };
+  let fryst = false; if (S.streak.last === addDays(t, -2) && (S.frys | 0) > 0) { S.frys--; fryst = true; }
+  S.streak.n = S.streak.last === addDays(t, -1) || fryst ? S.streak.n + 1 : 1; S.streak.last = t; S.streak.best = Math.max(S.streak.best, S.streak.n); persist();
+  return { n: S.streak.n, fryst, milestone: [3, 7, 14, 30].includes(S.streak.n) ? S.streak.n : 0 };
 }
 export const giftReady = () => S.gift.last !== today();
 export function takeGift() {
