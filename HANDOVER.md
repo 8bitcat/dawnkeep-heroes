@@ -5,7 +5,9 @@
 - Före och efter: https://kingensdator.taildec823.ts.net/rapport/heroes-tycoon-omritning/ (görs med `tools/omritning.mjs` och `tools/omr-sida.py`).
 - Prov: alla 30 uppdrag, `prov.mjs`, `prov3d.mjs --app` och texten på 14 språk i 375×667 (`tools/omr-sprak.mjs`) gav INGA FEL. Likhetskollen: högst 9 %.
 - Inte provat på en riktig iPhone: farten och färgikonerna i iOS WebKit. Titta på det först i TestFlight.
-- **När 2.0 är godkänd:** skicka omritningen som 2.1 med nya butiksbilder (`tools/stilprov/spel/storebilder3d.mjs`). De nuvarande bilderna visar den gamla grafiken.
+- **När 2.0 är godkänd: skicka in 2.1 direkt**, med omritningen och de 8 förslag som återstår i rapport 4 (listan `--vantar` nedan). Bygg förslagen till TestFlight under tiden, som 2.0 (8) och uppåt.
+  - 2.1 behöver nya butiksbilder (`tools/stilprov/spel/storebilder3d.mjs`). De nuvarande visar den gamla grafiken.
+  - 4p4 (PPO) görs i App Store Connect och 4p3 i de andra apparna, så de två följer inte med i själva bygget.
 
 ## Läget nu: 2.0 (bygge 6) väntar på App Review
 - **Inskicket:** 7654bb4c-fe74-465a-9181-b6b234f9c460, WAITING_FOR_REVIEW sedan 22 dec 12:19. Det släpps automatiskt när det är godkänt (AFTER_APPROVAL) i 174 länder utan Kina. Carl sa ja 22 dec 10:3x: «gör alla fixar för dawnkeep och skicka sedan in det».
@@ -20,7 +22,7 @@
 - **Under granskningen:**
   - Ingen självuppdatering får gå ut, och 3D-spelet går aldrig som självuppdatering.
   - Koppla inte om bygget och dra inte tillbaka inskicket.
-  - Nya ändringar byggs som 2.0 (7) till TestFlight: `bygg.sh dawnkeep 2.0 --3d` och sedan `asc-testflight.mjs`.
+  - 2.0 (7) med omritningen är uppladdad. Nya ändringar byggs som 2.0 (8) till TestFlight: `bygg.sh dawnkeep 2.0 --3d` och sedan `asc-testflight.mjs`.
 - **Kvar, märkt `--vantar` i tornet (rapporten heroes-tycoon, 48/56):**
   - 4s3 serverhändelser
   - 4s4 Game Center (`asc/asc-gamecenter.mjs` finns)
