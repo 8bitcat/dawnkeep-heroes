@@ -310,19 +310,17 @@ SCR.shop = (c) => {
   const a = area();
   c.fillStyle = vgrad(c, a.y, a.y + a.h, [PAL.natt3, PAL.natt4]); c.fillRect(0, a.y, V.W, a.h);
   const x = a.x + 6, w = a.w - 12, list = ORDER.filter(hasProduct);
-  const hOf = (k) => Math.max(58, 22 + wrap(productDesc(k), w - 116, 0.9).length * LINE * 0.9 + (k === 'starter' && offerLeft() > 0 ? 14 : 6));
+  const hOf = (k) => Math.max(58, 22 + wrap(productDesc(k), w - 116, 0.9).length * LINE * 0.9 + 6);
   const total = list.reduce((t, k) => t + hOf(k) + 8, 0) + 60;
   const off = scroll(c, 'shop', a.x, a.y, a.w, a.h, total);
   let y = a.y + 10 - off;
   list.forEach((k) => {
-    const rowH = hOf(k), own = PRODUCTS[k].once && owns(k), best = k === 'crown', pop = k === 'treasury';
+    const rowH = hOf(k), own = PRODUCTS[k].once && owns(k), best = k === 'crown';
     panel(c, x, y, w, rowH, best ? 'gold' : k === 'starter' && offerLeft() > 0 ? 'dawn' : 'pap');
     fillRR(c, x + 6, y + 10, 34, 34, 8, PAL.kontur); rr(c, x + 7, y + 11, 32, 32, 7); c.fillStyle = vgrad(c, y + 11, y + 43, [PAL.natt1, PAL.natt3]); c.fill();
     icon(c, SHOP_ICON[k], x + 11, y + 15, { size: 24 });
     { const nm = productName(k), nw = rowH >= 50 ? w - 58 : w - 120, ns = Math.max(0.85, Math.min(1, nw / textW(nm, 1, true))); text(c, fit(nm, nw, ns, true), x + 46, y + 7, { color: PAL.ink, bold: true, scale: ns }); }
     para(c, productDesc(k), x + 46, y + 19, w - 116, { color: PAL.ink2, scale: 0.9 });
-    if (best || pop) { const lab = best ? L(['Best value', 'Bäst värde']) : L(['Most popular', 'Populärast']); pill(c, x + w - textW(lab, 0.85, true) - 14, y - 5, lab, best ? PAL.rod2 : PAL.bla2); }
-    if (k === 'starter' && offerLeft() > 0 && !own) text(c, L(['Offer ends in {0}', 'Erbjudandet slutar om {0}'], fmtTime(offerLeft())), x + 46, y + rowH - 13, { color: PAL.rod2, scale: 0.85, bold: true });
     if (own) { icon(c, 'check', x + w - 30, y + rowH / 2 - 8); }
     else button(c, x + w - 64, y + rowH / 2 - 11, 58, 22, priceText(k), () => doBuy(k), { kind: best ? 'go' : 'gold' });
     R('buy_' + k, x + w - 64, y + rowH / 2 - 11, 58, 22);
@@ -370,14 +368,14 @@ SCR.friends = (c) => {
   button(c, x, y, w, 24, L(['Add a friend with a code', 'Lägg till vän med kod']), () => { fr.entering = true; fr.code = ''; }, { kind: 'teal', icon: 'plus' });
   y += 32;
   const list = fr.list || vanner.cachad?.()?.vanner || [];
-  if (!list.length) { para(c, fr.busy && !fr.list ? L(['Looking for your friends …', 'Letar efter dina vänner …']) : L(['No friends yet. Share your code and see how far your friends have come, how many days in a row they play and how many quests they won today.', 'Inga vänner än. Dela din kod och se hur långt dina vänner har kommit, hur många dagar i rad de spelar och hur många uppdrag de vann i dag.']), x + 8, y + 8, w - 16, { color: PAL.natt0, align: 'c' }); return; }
+  if (!list.length) { para(c, fr.busy && !fr.list ? L(['Looking for your friends …', 'Letar efter dina vänner …']) : L(['No friends yet. Share your code and see how far your friends have come and how many quests they won today.', 'Inga vänner än. Dela din kod och se hur långt dina vänner har kommit och hur många uppdrag de vann i dag.']), x + 8, y + 8, w - 16, { color: PAL.natt0, align: 'c' }); return; }
   const rowH = 34, off = scroll(c, 'friends', a.x, y, a.w, a.y + a.h - y, list.length * rowH);
   list.forEach((f, i) => {
     const yy = y + i * rowH - off;
     panel(c, x, yy, w, rowH - 4, 'pap');
     c.beginPath(); c.arc(x + 10, yy + 15, 3.4, 0, Math.PI * 2); c.fillStyle = f.inne ? PAL.gras1 : PAL.pap3; c.fill();
     text(c, fit(f.namn || '?', w - 110, 1, true), x + 20, yy + 5, { color: PAL.ink, bold: true });
-    text(c, L(['{0} stars', '{0} stjärnor'], f.rang | 0) + (f.streak ? ` · ${f.streak} ` + L(['days in a row', 'dagar i rad']) : ''), x + 20, yy + 17, { color: PAL.ink2, scale: 0.85 });
+    text(c, L(['{0} stars', '{0} stjärnor'], f.rang | 0) + (f.streak ? ` · ${f.streak} ` + L(['days played', 'dagar spelade']) : ''), x + 20, yy + 17, { color: PAL.ink2, scale: 0.85 });
     if (f.stjarnor) { icon(c, 'attack', x + w - 42, yy + 8, { size: 12 }); text(c, L(['{0} today', '{0} i dag'], f.stjarnor), x + w - 28, yy + 10, { color: PAL.ink2, scale: 0.85 }); }
   });
   endScroll(c);

@@ -1,5 +1,9 @@
 # Överlämning – Dawnkeep Heroes (heroes-tycoon), 22 dec 2026 kl. 12:30
 
+## Balansen (23 dec): klar på grenen `balans`, ska med i 2.1
+- `js/balans.js` har alla siffror. Mät om med balansagenten (`node agent.mjs dawnkeep --fron 3 --samtidigt 2`, sedan `node krav.mjs dawnkeep`) om något i `js/` ändras.
+- Slå ihop `balans` med master innan 2.1 byggs. Kör inte `tools/slapp.mjs` från den här koden.
+
 ## Omritningen (22 dec): klar, 2.0 (7) är VALID och IN_BETA_TESTING i TestFlight
 - All grafik är omritad i spelets 3D-stil: världen, hjältarna, monstren, ikonerna, menyerna, titeln och porträtten. Grenen `omritning` är sammanslagen i master.
 - Före och efter: https://kingensdator.taildec823.ts.net/rapport/heroes-tycoon-omritning/ (görs med `tools/omritning.mjs` och `tools/omr-sida.py`).

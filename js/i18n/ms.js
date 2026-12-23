@@ -699,4 +699,13 @@ export default {
   "Rising Sweep": "Sapuan naik",
   "Hammer Blow": "Hentaman tukul",
   "Shield Bash": "Hentaman perisai",
+  "Drill": "Latihan",
+  "More steps at the next level.": "Lebih banyak langkah pada tahap seterusnya.",
+  "Opens when a hero reaches level {0}.": "Dibuka apabila seorang wira mencapai tahap {0}.",
+  "Bounties give the most XP.": "Pemburuan memberi XP paling banyak.",
+  "{0} days played: +{1}% gold on the gift!": "{0} hari bermain: +{1}% emas pada hadiah!",
+  "{0} days played!": "{0} hari bermain!",
+  "days played": "hari bermain",
+  "Well fought! {0} It is always in the Shop.": "Pertarungan hebat! {0} Sentiasa ada di Kedai.",
+  "No friends yet. Share your code and see how far your friends have come and how many quests they won today.": "Belum ada rakan. Kongsi kod anda dan lihat sejauh mana rakan anda dan berapa misi yang mereka menang hari ini.",
 };

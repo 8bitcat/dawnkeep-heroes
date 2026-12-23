@@ -1,4 +1,4 @@
-// Guiden första gången: fem steg som pekar på de riktiga knapparna. Resten av skärmen tonas ner och den utpekade
+// Guiden första gången: sju korta steg (kartsteget hoppas oftast över) som pekar på de riktiga knapparna. Resten av skärmen tonas ner och den utpekade
 // knappen lyser. Guiden går vidare först när spelaren trycker på just den knappen (bara steg som enbart förklarar har
 // «Nästa», och en utpekad knapp som är grå får också «Nästa»). Den kan hoppas över och startas igen från inställningarna.
 // Rapporten 19 dec: guiden följer med när Till kartan öppnar uppdragsrutan direkt (2u3), sista lappen kommer när nästa
@@ -9,6 +9,9 @@ const NYCKEL = 'dk3d.guide', TIPSNYCKEL = 'dk3d.tips';
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 // mal: knappen som pekas ut · vanta: steget visas först när detta syns · hoppaOm: syns detta redan, hoppa över steget
 const STEG = [
+  // första belöningen direkt: skattkammaren har redan två timmars guld (js/balans.js startGuldTimmar)
+  { mal: '#borgEtiketter [data-k="treasury"]', nere: true, text: () => T('The <b>Treasury</b> earns gold every hour, even while you are away. Tap it.', '<b>Skattkammaren</b> tjänar guld varje timme, även när du är borta. Tryck på den.') },
+  { mal: '#bHamta', iRuta: true, text: () => T('Tap <b>Collect</b> to take the gold. Upgrade the Treasury for more gold an hour.', 'Tryck på <b>Hämta</b> för att ta guldet. Bygg ut skattkammaren för mer guld i timmen.') },
   { mal: '#bCta', text: () => T('This is <b>Dawnkeep</b>. Your heroes wait in the yard. Tap <b>To the map</b> to set out.', 'Det här är <b>Gryningsborgen</b>. Dina hjältar väntar på gården. Tryck på <b>Till kartan</b> för att ge dig ut.') },
   { mal: '#kartEtiketter .etikett.nasta', hoppaOm: '#modal:not([hidden]) #bStrid', text: () => T('The glowing quest is your next one. <b>Tap it.</b>', 'Uppdraget som lyser är ditt nästa. <b>Tryck på det.</b>') },
   { mal: '#bStrid', topp: true, text: () => T('Here you see the monsters and what they are weak to. Tap <b>Fight!</b>', 'Här ser du monstren och vad de är svaga mot. Tryck på <b>Till strid!</b>') },
@@ -32,6 +35,7 @@ const TIPS = {
 let flode = null, steg = -1, ov = null, hal = null, bubbla = null, tips = null;
 const lagra = (v) => { try { localStorage.setItem(NYCKEL, v); } catch { /* ok */ } };
 const sedda = () => { try { return JSON.parse(localStorage.getItem(TIPSNYCKEL) || '[]'); } catch { return []; } };
+const sett = (id) => { const s = sedda(); if (!s.includes(id)) try { localStorage.setItem(TIPSNYCKEL, JSON.stringify([...s, id])); } catch { /* ok */ } };
 export const guideKlar = () => { try { return localStorage.getItem(NYCKEL) === 'klar'; } catch { return false; } };
 export const guidePagar = () => steg >= 0;
 export const tipsSett = (id) => sedda().includes(id);
@@ -43,7 +47,7 @@ function bygg() {
   ov = document.createElement('div'); ov.id = 'guide'; ov.hidden = true;
   ov.innerHTML = `<div class="hal"></div><div class="bubbla panel"><p></p><div class="rad2"><button class="btn sek liten" data-g="hoppa">${T('Skip guide', 'Hoppa över')}</button><button class="btn liten" data-g="nasta">${T('Next', 'Nästa')}</button></div></div>`;
   document.body.append(ov); hal = ov.querySelector('.hal'); bubbla = ov.querySelector('.bubbla');
-  ov.addEventListener('click', (e) => { const g = e.target.closest('[data-g]')?.dataset.g; if (g === 'hoppa') { st8('guide_hoppad'); sluta(); } if (g === 'nasta') vidare(); });
+  ov.addEventListener('click', (e) => { const g = e.target.closest('[data-g]')?.dataset.g; if (g === 'hoppa') { st8('guide_hoppad'); sluta(); } if (g === 'nasta') { const ruta = !tips && flode[steg]?.iRuta; vidare(); if (ruta) document.querySelector('#modal .stang')?.click(); } });
   // ett tryck på den utpekade knappen för guiden vidare (trycket går fram till knappen som vanligt). pointerup räknas
   // också, eftersom superslaget hålls in och släpps.
   const tryck = (e) => { if (steg < 0) return; const m = flode[steg].mal; if (!m) return; const el = document.querySelector(m); if (el && el.contains(e.target)) { const s = steg; setTimeout(() => { if (steg === s) vidare(); }, 0); } };
@@ -55,16 +59,16 @@ function borja(f, t) { if (!ov) bygg(); flode = f; tips = t; steg = 0; ov.hidden
 export function startaGuide() { borja(STEG, null); lagra('pagar'); }
 // ett tips visas en gång, och aldrig mitt i guiden
 export function visaTips(id) { if (steg >= 0 || !TIPS[id] || !guideKlar()) return false; const s = sedda(); if (s.includes(id)) return false;
-  try { localStorage.setItem(TIPSNYCKEL, JSON.stringify([...s, id])); } catch { /* ok */ } borja(TIPS[id], id); st8('tips_' + id); return true; }
+  sett(id); borja(TIPS[id], id); st8('tips_' + id); return true; }
 function sluta() { if (!tips) { lagra('klar'); if (steg >= flode.length) st8('guide_klar'); } else efterTips?.(tips); steg = -1; flode = null; tips = null; if (ov) ov.hidden = true; }
-function vidare() { steg++; if (!tips) st8('guide_steg' + steg); if (steg >= flode.length) sluta(); }
+function vidare() { if (!tips && flode[steg].iRuta) sett('borgen'); steg++; if (!tips) st8('guide_steg' + steg); if (steg >= flode.length) sluta(); }
 
 // varje bildruta: lägg glorian över knappen (eller dölj guiden tills knappen syns)
 export function stegGuide() {
   if (steg < 0 || !ov) return;
   let S = flode[steg];
   if (S.hoppaOm && syns(S.hoppaOm)) { vidare(); if (steg < 0) return; S = flode[steg]; }
-  if (S.iRuta && document.querySelector('#modal')?.hidden && S.sett) { sluta(); return; } // rutan stängdes: tipset är slut (4m6)
+  if (S.iRuta && document.querySelector('#modal')?.hidden && S.sett) { S.sett = false; if (tips) sluta(); else vidare(); return; } // rutan stängdes: tipset är slut (4m6)
   const el = S.mal ? syns(S.mal) : null;
   if (el && S.iRuta) S.sett = true;
   if ((S.mal && !el) || (S.vanta && !syns(S.vanta))) { ov.style.visibility = 'hidden'; return; }

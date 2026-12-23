@@ -699,4 +699,13 @@ export default {
   "Rising Sweep": "Aufwärtsschwung",
   "Hammer Blow": "Hammerschlag",
   "Shield Bash": "Schildstoß",
+  "Drill": "Übung",
+  "More steps at the next level.": "Mehr Schritte auf der nächsten Stufe.",
+  "Opens when a hero reaches level {0}.": "Öffnet sich, wenn ein Held Stufe {0} erreicht.",
+  "Bounties give the most XP.": "Jagden geben die meiste Erfahrung.",
+  "{0} days played: +{1}% gold on the gift!": "{0} Tage gespielt: +{1} % Gold auf das Geschenk!",
+  "{0} days played!": "{0} Tage gespielt!",
+  "days played": "Tage gespielt",
+  "Well fought! {0} It is always in the Shop.": "Gut gekämpft! {0} Das gibt es immer im Laden.",
+  "No friends yet. Share your code and see how far your friends have come and how many quests they won today.": "Noch keine Freunde. Teile deinen Code und sieh, wie weit deine Freunde sind und wie viele Aufträge sie heute gewonnen haben.",
 };

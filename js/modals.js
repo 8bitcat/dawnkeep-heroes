@@ -363,7 +363,7 @@ M.pause = (c) => {
 // ---------- dagens gåva: sju kort, en missad dag tar inte bort något ----------
 M.gift = (c) => {
   const d = G.mdata || {}, sn = streakNow(), iw = innerW(W0());
-  const msg = sn >= 2 ? L(['{0} days in a row: +{1}% gold on the gift!', '{0} dagar i rad: +{1} % guld på gåvan!'], sn, Math.min(100, sn * 10)) : L(['A new card every day. Miss a day and you just continue where you were.', 'Ett nytt kort varje dag. Missar du en dag fortsätter du bara där du var.']);
+  const msg = sn >= 2 ? L(['{0} days played: +{1}% gold on the gift!', '{0} dagar spelade: +{1} % guld på gåvan!'], sn, Math.min(100, sn * 10)) : L(['A new card every day. Miss a day and you just continue where you were.', 'Ett nytt kort varje dag. Missar du en dag fortsätter du bara där du var.']);
   const got = d.res ? [d.res.gold ? `+${fmtN(d.res.gold + d.res.bonus)} ${L(['gold', 'guld'])}` : '', d.res.feather ? L(['+{0} Dawn Feather', '+{0} gryningsfjäder'], d.res.feather) : '', ...(d.res.items || []).map(fullItemName)].filter(Boolean).join(' · ') : '';
   const mh = paraH(msg, iw, 0.85), gh = got ? paraH(got, iw, 1, true) + 6 : 0;
   const r = modal(c, W0(), FRAME + 70 + mh + 8 + gh + 24 + 6, L(['Daily gift', 'Dagens gåva']), close, 'dawn');
@@ -419,7 +419,7 @@ function offerBox(c, k, title, body, onNo) {
   return r;
 }
 M.offer = (c) => {
-  offerBox(c, 'starter', productName('starter'), L(['Well fought! {0} Only for the next {1}.', 'Bra kämpat! {0} Bara de närmaste {1}.'], productDesc('starter'), fmtTime(offerLeft())));
+  offerBox(c, 'starter', productName('starter'), L(['Well fought! {0} It is always in the Shop.', 'Bra kämpat! {0} Det finns alltid i butiken.'], productDesc('starter')));
 };
 M.feathers = (c) => { offerBox(c, 'feathers', L(['Dawn Feathers', 'Gryningsfjädrar']), L(['You have {0}. {1}', 'Du har {0}. {1}'], S.feathers | 0, productDesc('feathers'))); };
 

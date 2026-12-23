@@ -699,4 +699,13 @@ export default {
   "Rising Sweep": "Wznoszący zamach",
   "Hammer Blow": "Cios młotem",
   "Shield Bash": "Uderzenie tarczą",
+  "Drill": "Ćwiczenia",
+  "More steps at the next level.": "Więcej stopni na następnym poziomie.",
+  "Opens when a hero reaches level {0}.": "Otworzy się, gdy bohater osiągnie poziom {0}.",
+  "Bounties give the most XP.": "Polowania dają najwięcej doświadczenia.",
+  "{0} days played: +{1}% gold on the gift!": "Dni gry: {0}, +{1}% złota do prezentu!",
+  "{0} days played!": "Dni gry: {0}!",
+  "days played": "dni gry",
+  "Well fought! {0} It is always in the Shop.": "Dobra walka! {0} Zawsze jest w sklepie.",
+  "No friends yet. Share your code and see how far your friends have come and how many quests they won today.": "Nie masz jeszcze znajomych. Podaj swój kod i zobacz, jak daleko zaszli znajomi i ile zadań dziś wygrali.",
 };

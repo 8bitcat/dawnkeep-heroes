@@ -699,4 +699,13 @@ export default {
   "Rising Sweep": "Nouseva pyyhkäisy",
   "Hammer Blow": "Vasaranisku",
   "Shield Bash": "Kilpi-isku",
+  "Drill": "Harjoitus",
+  "More steps at the next level.": "Lisää askelia seuraavalla tasolla.",
+  "Opens when a hero reaches level {0}.": "Avautuu, kun sankari saavuttaa tason {0}.",
+  "Bounties give the most XP.": "Jahdeista saa eniten kokemusta.",
+  "{0} days played: +{1}% gold on the gift!": "{0} päivää pelattu: +{1} % kultaa lahjaan!",
+  "{0} days played!": "{0} päivää pelattu!",
+  "days played": "päivää pelattu",
+  "Well fought! {0} It is always in the Shop.": "Hyvin taisteltu! {0} Se on aina kaupassa.",
+  "No friends yet. Share your code and see how far your friends have come and how many quests they won today.": "Ei vielä ystäviä. Jaa koodisi ja katso, kuinka pitkälle ystäväsi ovat päässeet ja montako tehtävää he voittivat tänään.",
 };

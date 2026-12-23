@@ -58,7 +58,7 @@ G.onWin = (res) => {
 // efter segerrutan: notisfrågan, startpaketet, betygsfrågan, sviten
 G.afterWin = (res) => {
   const st = G.lastStreak || {}; G.lastStreak = null;
-  if (st.milestone) { play('levelup'); G.show('reward', { icon: 'star', title: L(['{0} days in a row!', '{0} dagar i rad!'], st.milestone), body: L(['You have won a quest {0} days running. The whole town sings about Dawnkeep!', 'Du har vunnit ett uppdrag {0} dagar i rad. Hela staden sjunger om Dawnkeep!'], st.milestone) }); G.st8('svit_' + st.milestone); }
+  if (st.milestone) { play('levelup'); G.show('reward', { icon: 'star', title: L(['{0} days played!', '{0} dagar spelade!'], st.milestone), body: '' }); G.st8('svit_' + st.milestone); }
   if (S.stats.wins === 1 && canAsk()) { G.show('notis'); return; }
   // startpaketet: en gång, från tredje sessionen, efter en seger, i 72 timmar
   if (S.sessions >= 3 && !owns('starter') && !owns('crown') && !S.offer) { S.offer = now(); persist(); G.show('offer'); G.st8('startpaket_visat'); G.st8('erbjudande_visat'); return; }

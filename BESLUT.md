@@ -56,3 +56,10 @@
 - 2026-12-22 Porträtten tas med spelets motor (`tools/portratt.mjs` → `tools/stilprov/spel/bilder/`, nu i git) i stället för `shots/mockup`.
 - 2026-12-22 Upplösningen sänks i två steg om telefonen inte hinner 40 bilder i sekunden (bilden är cirka 10 % tyngre att rita än i bygge 6).
 - 2026-12-22 Går ut som TestFlight 2.0 (7). 2.0 (6) granskas och rörs inte. Till App Store går omritningen i nästa version (2.1), eftersom 3D-spelet aldrig släpps som självuppdatering. Då behövs också nya butiksbilder (`storebilder3d.mjs`).
+
+## 23 dec – balansen (grenen `balans`, för 2.1)
+- 2026-12-23 `krav.mjs dawnkeep`: I BALANS, 15 av 19 mål klaras och 4 är inte aktuella (det finns ingen byggtid att vänta på eller hoppa över). Alla siffror ligger i `js/balans.js`.
+- 2026-12-23 Före: allt klart dag 3, något nytt 10 av 14 dagar, 19,9 min mellan köpen, första belöningen efter 56 s. Efter: dag 23, 14 av 14 dagar, 2,3 min, 8 s.
+- 2026-12-23 Ändringarna: lägre erfarenhet och guld längre fram, uppdrag från område 2 kräver en hjälte två nivåer under den rekommenderade nivån, Övning (guld mot 0,5 % per steg), startguld i skattkammaren, lättare bossar, dagssviten nollas aldrig, startpaketet först och högst ett erbjudande per spelpass. «Populärast», «Bäst värde» och nedräkningen är borttagna.
+- 2026-12-23 Gamla sparfiler: de nya reglerna gäller bara områden som inte var öppna (`S.bal.r`). Frysningar blir gryningsfjädrar.
+- 2026-12-23 Går bara ut i App Store-version 2.1. 3D-spelet hämtar inga självuppdateringar, och `tools/slapp.mjs` ska inte köras från den här koden (2D-spelet saknar Övning och nivålåset i gränssnittet).

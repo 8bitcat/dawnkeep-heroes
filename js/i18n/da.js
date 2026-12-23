@@ -699,4 +699,13 @@ export default {
   "Rising Sweep": "Opadgående sving",
   "Hammer Blow": "Hammerslag",
   "Shield Bash": "Skjoldstød",
+  "Drill": "Øvelse",
+  "More steps at the next level.": "Flere trin på næste niveau.",
+  "Opens when a hero reaches level {0}.": "Åbner, når en helt når niveau {0}.",
+  "Bounties give the most XP.": "Jagterne giver mest erfaring.",
+  "{0} days played: +{1}% gold on the gift!": "{0} dage spillet: +{1} % guld på gaven!",
+  "{0} days played!": "{0} dage spillet!",
+  "days played": "dage spillet",
+  "Well fought! {0} It is always in the Shop.": "Godt kæmpet! {0} Det findes altid i butikken.",
+  "No friends yet. Share your code and see how far your friends have come and how many quests they won today.": "Ingen venner endnu. Del din kode, og se, hvor langt dine venner er nået, og hvor mange opgaver de har vundet i dag.",
 };

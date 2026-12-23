@@ -699,4 +699,13 @@ export default {
   "Rising Sweep": "Yükselen savuruş",
   "Hammer Blow": "Çekiç darbesi",
   "Shield Bash": "Kalkan darbesi",
+  "Drill": "Alıştırma",
+  "More steps at the next level.": "Sonraki seviyede daha fazla adım var.",
+  "Opens when a hero reaches level {0}.": "Bir kahraman {0}. seviyeye ulaşınca açılır.",
+  "Bounties give the most XP.": "En çok deneyimi avlar verir.",
+  "{0} days played: +{1}% gold on the gift!": "{0} gün oynandı: Hediyeye +%{1} altın!",
+  "{0} days played!": "{0} gün oynandı!",
+  "days played": "gün oynandı",
+  "Well fought! {0} It is always in the Shop.": "İyi savaştın! {0} Her zaman dükkânda.",
+  "No friends yet. Share your code and see how far your friends have come and how many quests they won today.": "Henüz arkadaşın yok. Kodunu paylaş, arkadaşlarının ne kadar ilerlediğini ve bugün kaç görev kazandığını gör.",
 };

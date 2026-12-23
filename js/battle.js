@@ -498,7 +498,7 @@ export function continueWithFeather() {
 export function retreat() {
   const B = BT.B;
   S.feathers = Math.max(0, (S.feathers | 0) - B.usedFea); B.usedFea = 0; persist();
-  const r = loseRewards({ kills: B.kills, party: B.heroes.map((u) => u.id) });
+  const r = loseRewards({ kills: B.kills, party: B.heroes.map((u) => u.id), q: B.q });
   BT.on = false;
   G.st8('reträtt');
   return r;

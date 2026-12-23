@@ -699,4 +699,13 @@ export default {
   "Rising Sweep": "Balayage montant",
   "Hammer Blow": "Coup de marteau",
   "Shield Bash": "Coup de bouclier",
+  "Drill": "Exercice",
+  "More steps at the next level.": "D'autres paliers au prochain niveau.",
+  "Opens when a hero reaches level {0}.": "S'ouvre quand un héros atteint le niveau {0}.",
+  "Bounties give the most XP.": "Les chasses donnent le plus d'XP.",
+  "{0} days played: +{1}% gold on the gift!": "{0} jours joués : +{1} % d'or sur le cadeau !",
+  "{0} days played!": "{0} jours joués !",
+  "days played": "jours joués",
+  "Well fought! {0} It is always in the Shop.": "Bien combattu ! {0} Il est toujours au bazar.",
+  "No friends yet. Share your code and see how far your friends have come and how many quests they won today.": "Pas encore d'amis. Partage ton code et vois jusqu'où sont allés tes amis et combien de quêtes ils ont gagnées aujourd'hui.",
 };

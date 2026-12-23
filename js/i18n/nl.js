@@ -699,4 +699,13 @@ export default {
   "Rising Sweep": "Opwaartse zwaai",
   "Hammer Blow": "Hamerslag",
   "Shield Bash": "Schildstoot",
+  "Drill": "Oefening",
+  "More steps at the next level.": "Meer stappen op het volgende niveau.",
+  "Opens when a hero reaches level {0}.": "Gaat open als een held niveau {0} bereikt.",
+  "Bounties give the most XP.": "Jachten geven de meeste XP.",
+  "{0} days played: +{1}% gold on the gift!": "{0} dagen gespeeld: +{1}% goud op het cadeau!",
+  "{0} days played!": "{0} dagen gespeeld!",
+  "days played": "dagen gespeeld",
+  "Well fought! {0} It is always in the Shop.": "Goed gevochten! {0} Het ligt altijd in de winkel.",
+  "No friends yet. Share your code and see how far your friends have come and how many quests they won today.": "Nog geen vrienden. Deel je code en zie hoe ver je vrienden zijn en hoeveel opdrachten ze vandaag hebben gewonnen.",
 };
