@@ -5,13 +5,13 @@ bold heading). Version 1.0 had no What's New; the block below is for 2.0 (the 3D
 
 **What's New** (max 4,000)
 ```
-Dawnkeep on nyt 3D:nä!
-• Kaikki sankarit, hirviöt ja valtakunnat sekä itse linna rakennettu uudelleen 3D:nä, uusin taisteluanimaatioin
-• Brann, kahdeksas sankari, liittyy joukkoon loppupomon jälkeen
-• Painajaistehtävät, Harjoituspihan areena ja sankarit, jotka puhuvat, kun napautat heitä
-• Päivän lahja, päivän puuhat ja jahdit suoraan linnanäkymässä
-• Talvitapahtuma: lunta kartalla ja Pakkassuden jahti 2. tammikuuta asti
-Sankarisi, kultasi ja ostoksesi siirtyvät mukana.
+Uutta: Harjoitus vahvistaa sankareitasi.
+• Harjoitus – käytä kultaa sankarin aseeseen ja haarniskaan askel kerrallaan
+• Aarrekammiossa on sinulle kultaa heti alusta
+• Jahdeista saa eniten kokemusta
+• Pelattujen päivien määrä ei koskaan nollaudu, vaikka yksi päivä jäisi väliin
+• Uusi ulkoasu: maailma, sankarit, hirviöt, kuvakkeet ja valikot on piirretty uudelleen samaan tyyliin
+Kaikki jo avaamasi pysyy avoinna.
 ```
 
 **Name** (max 30)

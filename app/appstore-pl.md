@@ -5,13 +5,13 @@ bold heading). Version 1.0 had no What's New; the block below is for 2.0 (the 3D
 
 **What's New** (max 4,000)
 ```
-Dawnkeep jest teraz w 3D!
-• Każdy bohater, potwór i kraina, a także sam zamek, na nowo w 3D, z nowymi animacjami walki
-• Brann, ósmy bohater, dołącza po pokonaniu finałowego bossa
-• Zadania Koszmar, arena na Placu ćwiczeń i bohaterowie, którzy mówią, gdy ich dotkniesz
-• Prezent dnia, cele dnia i polowania prosto na ekranie zamku
-• Wydarzenie zimowe: śnieg na mapie i polowanie na Mroźnego wilka do 2 stycznia
-Twoi bohaterowie, złoto i zakupy zostają z tobą.
+Nowość: Ćwiczenia wzmacniają twoich bohaterów.
+• Ćwiczenia – przeznaczaj złoto na broń i zbroję bohatera, krok po kroku
+• Skarbiec ma dla ciebie złoto od samego początku
+• Polowania dają najwięcej doświadczenia
+• Licznik dni gry nigdy się nie zeruje, nawet jeśli opuścisz dzień
+• Nowa grafika: świat, bohaterowie, potwory, ikony i menu narysowane od nowa w jednym stylu
+Wszystko, co już odblokowano, pozostaje otwarte.
 ```
 
 **Name** (max 30)

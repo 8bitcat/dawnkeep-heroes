@@ -5,13 +5,13 @@ bold heading). Version 1.0 had no What's New; the block below is for 2.0 (the 3D
 
 **What's New** (max 4,000)
 ```
-Dawnkeep kini hadir dalam 3D!
-• Semua pahlawan, monster, kerajaan, dan kastel itu sendiri dibangun ulang dalam 3D, dengan animasi pertarungan baru
-• Brann, pahlawan kedelapan, bergabung setelah bos terakhir
-• Misi Mimpi Buruk, arena di Lapangan Latihan, dan pahlawan yang bicara saat kamu mengetuknya
-• Hadiah harian, tugas harian, dan perburuan langsung di layar kastel
-• Event musim dingin: salju di peta dan perburuan Serigala Es sampai 2 Januari
-Pahlawan, emas, dan pembelianmu tetap terbawa.
+Baru: Latihan membuat para pahlawanmu lebih kuat.
+• Latihan – gunakan emas untuk senjata dan zirah pahlawan, selangkah demi selangkah
+• Perbendaharaan sudah berisi emas untukmu sejak awal
+• Perburuan memberi XP paling banyak
+• Jumlah hari bermainmu tidak pernah kembali ke nol, meski kamu melewatkan satu hari
+• Tampilan baru: dunia, pahlawan, monster, ikon, dan menu digambar ulang dalam satu gaya
+Semua yang sudah kamu buka tetap terbuka.
 ```
 
 **Name** (max 30)

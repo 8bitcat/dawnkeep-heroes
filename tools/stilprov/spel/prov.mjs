@@ -8,6 +8,8 @@ const OUT = new URL('../../../shots/spel3d/', import.meta.url).pathname.replace(
 const PORT = +(process.env.PORT || 8987), srv = await startServer(PORT);
 const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const pg = await br.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: false });
+// vännerservern tar inte emot anrop från 127.0.0.1 (CORS), så den svarar här med ett låtsassvar
+await pg.route('**/dawnkeep.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"kod":"482915","vanner":[]}' }));
 const errs = []; pg.on('pageerror', (e) => errs.push('pageerror: ' + e.message)); pg.on('console', (c) => { if (c.type() === 'error') errs.push(c.text()); });
 const bild = (n) => pg.screenshot({ path: OUT + n + '.jpg', quality: 82, type: 'jpeg' });
 const vanta = (ms) => pg.waitForTimeout(ms);

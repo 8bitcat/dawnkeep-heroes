@@ -5,13 +5,13 @@ bold heading). Version 1.0 had no What's New; the block below is for 2.0 (the 3D
 
 **What's New** (max 4,000)
 ```
-Dawnkeep kini dalam 3D!
-• Semua wira, raksasa dan kerajaan serta istana itu sendiri dibina semula dalam 3D, dengan animasi pertempuran baharu
-• Brann, wira kelapan, menyertai selepas bos terakhir
-• Misi Mimpi Ngeri, arena Padang Latihan dan wira yang bercakap apabila anda mengetuknya
-• Hadiah harian, tugas harian dan pemburuan terus di skrin istana
-• Acara musim sejuk: salji di peta dan pemburuan Serigala Ais hingga 2 Januari
-Wira, emas dan pembelian anda dibawa bersama.
+Baharu: Latihan menjadikan wira anda lebih kuat.
+• Latihan – gunakan emas untuk senjata dan baju besi wira, selangkah demi selangkah
+• Perbendaharaan sudah ada emas untuk anda dari mula
+• Pemburuan memberi XP paling banyak
+• Jumlah hari bermain anda tidak pernah kembali kepada sifar, walaupun anda terlepas satu hari
+• Rupa baharu: dunia, wira, raksasa, ikon dan menu dilukis semula dalam satu gaya
+Semua yang sudah anda buka kekal terbuka.
 ```
 
 **Name** (max 30)

@@ -5,13 +5,13 @@ bold heading). Version 1.0 had no What's New; the block below is for 2.0 (the 3D
 
 **What's New** (max 4,000)
 ```
-Dawnkeep artık 3D!
-• Tüm kahramanlar, canavarlar, diyarlar ve kalenin kendisi yeni savaş animasyonlarıyla 3D olarak yeniden yapıldı
-• Sekizinci kahraman Brann, son bosstan sonra katılıyor
-• Kâbus görevleri, Talim Alanı'ndaki arena ve dokununca konuşan kahramanlar
-• Günlük hediye, günün işleri ve avlar doğrudan kale ekranında
-• Kış etkinliği: haritada kar ve 2 Ocak'a kadar Buz Kurdu avı
-Kahramanların, altının ve satın aldıkların seninle kalıyor.
+Yeni: Alıştırma kahramanlarını güçlendirir.
+• Alıştırma – bir kahramanın silahına ve zırhına adım adım altın harca
+• Hazine'de en baştan senin için altın var
+• En çok deneyimi avlar verir
+• Oynadığın günlerin sayısı bir gün kaçırsan bile asla sıfırlanmaz
+• Yeni görünüm: dünya, kahramanlar, canavarlar, simgeler ve menüler tek bir tarzda yeniden çizildi
+Daha önce açtığın her şey açık kalır.
 ```
 
 **Name** (max 30)

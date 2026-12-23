@@ -5,13 +5,13 @@ bold heading). Version 1.0 had no What's New; the block below is for 2.0 (the 3D
 
 **What's New** (max 4,000)
 ```
-Dawnkeep ora è in 3D!
-• Tutti gli eroi, i mostri e i regni, e il castello stesso, rifatti in 3D, con nuove animazioni di battaglia
-• Brann, l'ottavo eroe, si unisce dopo il boss finale
-• Missioni Incubo, l'arena della Piazza d'armi ed eroi che parlano quando li tocchi
-• Regalo del giorno, sfide di oggi e cacce direttamente nella schermata del castello
-• Evento invernale: neve sulla mappa e la caccia al Lupo di gelo fino al 2 gennaio
-I tuoi eroi, il tuo oro e i tuoi acquisti restano con te.
+Novità: l'Esercizio rende più forti i tuoi eroi.
+• Esercizio: investi oro nell'arma e nell'armatura di un eroe, un passo alla volta
+• La Tesoreria ha dell'oro per te fin dall'inizio
+• Le cacce danno più esperienza
+• Il conto dei giorni giocati non si azzera mai, anche se salti un giorno
+• Nuova grafica: mondo, eroi, mostri, icone e menu ridisegnati in un unico stile
+Tutto ciò che hai già sbloccato resta aperto.
 ```
 
 **Name** (max 30)

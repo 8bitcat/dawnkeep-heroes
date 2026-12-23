@@ -23,12 +23,15 @@ export const cam = new THREE.PerspectiveCamera(42, 1, 0.1, 300);
 const pass = new RenderPass(new THREE.Scene(), cam), comp = new EffectComposer(ren, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); comp.addPass(pass);
 const linjer = new LinjePass(pass.scene, cam); comp.addPass(linjer);
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.34, 0.55, 1.35); comp.addPass(bloom); comp.addPass(new OutputPass());
-// orkar telefonen inte hålla ~40 bilder i sekunden sänks upplösningen i två steg (1,75 → 1,45 → 1,2); den höjs aldrig igen, så att bilden inte pendlar
-const TAKT = { sist: 0, sum: 0, n: 0 };
-function anpassa() { const nu = performance.now(), d = nu - TAKT.sist; TAKT.sist = nu; if (TEST || d > 120 || document.hidden) return; TAKT.sum += d; if (++TAKT.n < 90) return; const snitt = TAKT.sum / TAKT.n, pr = ren.getPixelRatio(); TAKT.sum = TAKT.n = 0;
-  if (snitt > 25 && pr > 1.2) { const ny = pr > 1.45 ? 1.45 : 1.2; ren.setPixelRatio(ny); comp.setPixelRatio(ny); } }
+// orkar telefonen inte hålla ~40 bilder i sekunden sänks upplösningen i två steg (1,75 → 1,45 → 1,2); den höjs aldrig igen, så att bilden inte pendlar.
+// Bara den inre ytan (comp) ändras. Ändras själva dukens storlek under spel slutar Safaris motor att visa hela 3D-världen (APPLE-FEL.md, 22 dec)
+const TAKT = { sist: 0, sum: 0, n: 0, pr: ren.getPixelRatio() };
+function anpassa() { const nu = performance.now(), d = nu - TAKT.sist; TAKT.sist = nu; if (TEST || d > 120 || document.hidden) return; TAKT.sum += d; if (++TAKT.n < 90) return; const snitt = TAKT.sum / TAKT.n, pr = TAKT.pr; TAKT.sum = TAKT.n = 0;
+  if (snitt > 25 && pr > 1.2) { TAKT.pr = pr > 1.45 ? 1.45 : 1.2; comp.setPixelRatio(TAKT.pr); } }
 export function rendera(scene) { anpassa(); anvandStil(scene, cam); pass.scene = scene; linjer.scene = scene; comp.render(); }
-export function storlek(W, H) { ren.setSize(W, H, false); comp.setSize(W, H); cam.aspect = W / H; cam.updateProjectionMatrix(); }
+// duken får sin storlek en gång; ändras fönstret (iPad) sträcker CSS den, och kameran och den inre ytan följer det nya måttet
+let dukSatt = false;
+export function storlek(W, H) { if (!W || !H) return; if (!dukSatt) { ren.setSize(W, H, false); dukSatt = true; } comp.setSize(W, H); cam.aspect = W / H; cam.updateProjectionMatrix(); }
 
 // en värld = en egen scen med himmel, sol och fyllnadsljus
 export function nyVarld({ sol = '#fff0d0', solI = 2.0, himmelLjus = '#fff4e0', mark = '#4a6a3a', hemiI = 0.95, solPos = [-7, 12, 5], skugga = 12, stil = {} } = {}) {

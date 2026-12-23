@@ -5,13 +5,13 @@ bold heading). Version 1.0 had no What's New; the block below is for 2.0 (the 3D
 
 **What's New** (max 4,000)
 ```
-Dawnkeep passe en 3D !
-• Tous les héros, monstres et royaumes, et le château lui-même, refaits en 3D, avec de nouvelles animations de combat
-• Brann, le huitième héros, vous rejoint après le boss final
-• Quêtes Cauchemar, l'arène de la Cour d'armes et des héros qui parlent quand vous les touchez
-• Cadeau du jour, tâches du jour et chasses directement sur l'écran du château
-• Événement d'hiver : de la neige sur la carte et la chasse au Loup de givre jusqu'au 2 janvier
-Vos héros, votre or et vos achats sont conservés.
+Nouveau : l'Exercice rend vos héros plus forts.
+• Exercice – investissez de l'or dans l'arme et l'armure d'un héros, étape par étape
+• Le Trésor contient de l'or pour vous dès le début
+• Les chasses donnent le plus d'XP
+• Votre total de jours joués ne repart jamais à zéro, même si vous manquez un jour
+• Nouveaux graphismes : monde, héros, monstres, icônes et menus redessinés dans un même style
+Tout ce que vous avez déjà débloqué reste ouvert.
 ```
 
 **Name** (max 30)

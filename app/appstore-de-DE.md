@@ -5,13 +5,13 @@ bold heading). Version 1.0 had no What's New; the block below is for 2.0 (the 3D
 
 **What's New** (max 4,000)
 ```
-Dawnkeep ist jetzt in 3D!
-• Alle Helden, Monster und Reiche und die Burg selbst neu in 3D gebaut, mit neuen Kampfanimationen
-• Brann, der achte Held, schließt sich nach dem Endboss an
-• Albtraum-Aufträge, die Arena auf dem Übungsplatz und Helden, die sprechen, wenn du sie antippst
-• Tagesgeschenk, Tagesaufgaben und Jagden direkt auf dem Burgbildschirm
-• Winter-Event: Schnee auf der Karte und die Jagd auf den Frostwolf bis 2. Januar
-Deine Helden, dein Gold und deine Käufe bleiben erhalten.
+Neu: Übung macht deine Helden stärker.
+• Übung – investiere Gold in Waffe und Rüstung eines Helden, Schritt für Schritt
+• Die Schatzkammer hat von Anfang an Gold für dich
+• Jagden geben die meiste Erfahrung
+• Deine gespielten Tage zählen immer weiter, auch wenn du einen Tag auslässt
+• Neue Grafik: Welt, Helden, Monster, Symbole und Menüs sind in einem Stil neu gestaltet
+Alles, was du schon freigeschaltet hast, bleibt offen.
 ```
 
 **Name** (max 30)

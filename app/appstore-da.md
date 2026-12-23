@@ -5,13 +5,13 @@ bold heading). Version 1.0 had no What's New; the block below is for 2.0 (the 3D
 
 **What's New** (max 4,000)
 ```
-Dawnkeep er nu i 3D!
-• Alle helte, monstre og riger og selve borgen bygget om i 3D, med nye kampanimationer
-• Brann, den ottende helt, slutter sig til efter slutbossen
-• Mareridtsopgaver, arenaen på Øvelsespladsen og helte, der taler, når du trykker på dem
-• Dagsgave, dagens ærinder og jagter direkte på borgskærmen
-• Vinterbegivenhed: sne på kortet og jagten på Frostulven indtil 2. januar
-Dine helte, dit guld og dine køb følger med.
+Nyt: Øvelse gør dine helte stærkere.
+• Øvelse – brug guld på en helts våben og rustning, trin for trin
+• Skatkammeret har guld til dig fra starten
+• Jagterne giver mest erfaring
+• Dit antal spilledage starter aldrig forfra, heller ikke hvis du springer en dag over
+• Ny grafik: verdenen, heltene, monstrene, ikonerne og menuerne er tegnet om i samme stil
+Alt, hvad du allerede har låst op, er stadig åbent.
 ```
 
 **Name** (max 30)

@@ -5,13 +5,13 @@ bold heading). Version 1.0 had no What's New; the block below is for 2.0 (the 3D
 
 **What's New** (max 4,000)
 ```
-Dawnkeep is nu in 3D!
-• Alle helden, monsters en rijken en de burcht zelf opnieuw gebouwd in 3D, met nieuwe gevechtsanimaties
-• Brann, de achtste held, sluit zich aan na de eindbaas
-• Nachtmerrie-opdrachten, de arena op het Oefenplein en helden die praten als je op ze tikt
-• Dagcadeau, dagtaken en jachten direct op het burchtscherm
-• Winterevenement: sneeuw op de kaart en de jacht op de Vorstwolf tot 2 januari
-Je helden, goud en aankopen gaan mee.
+Nieuw: Oefening maakt je helden sterker.
+• Oefening – steek goud in het wapen en het harnas van een held, stap voor stap
+• De Schatkamer heeft vanaf het begin goud voor je
+• Jachten geven de meeste XP
+• Je aantal gespeelde dagen begint nooit opnieuw, ook niet als je een dag mist
+• Nieuwe graphics: wereld, helden, monsters, iconen en menu's zijn opnieuw getekend in één stijl
+Alles wat je al had vrijgespeeld blijft open.
 ```
 
 **Name** (max 30)

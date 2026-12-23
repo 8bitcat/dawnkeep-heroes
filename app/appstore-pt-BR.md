@@ -5,13 +5,13 @@ bold heading). Version 1.0 had no What's New; the block below is for 2.0 (the 3D
 
 **What's New** (max 4,000)
 ```
-Dawnkeep agora é 3D!
-• Todos os heróis, monstros e reinos, e o próprio castelo, refeitos em 3D, com novas animações de batalha
-• Brann, o oitavo herói, entra depois do chefe final
-• Missões Pesadelo, a arena do Pátio de Treino e heróis que falam quando você toca neles
-• Presente diário, tarefas do dia e caçadas direto na tela do castelo
-• Evento de inverno: neve no mapa e a caçada ao Lobo de gelo até 2 de janeiro
-Seus heróis, seu ouro e suas compras continuam com você.
+Novidade: o Treino deixa seus heróis mais fortes.
+• Treino: invista ouro na arma e na armadura de um herói, passo a passo
+• O Tesouro tem ouro para você desde o início
+• As caçadas dão mais experiência
+• Sua contagem de dias jogados nunca zera, mesmo que você perca um dia
+• Novo visual: mundo, heróis, monstros, ícones e menus redesenhados em um só estilo
+Tudo o que você já desbloqueou continua aberto.
 ```
 
 **Name** (max 30)

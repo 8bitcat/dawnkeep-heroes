@@ -10,11 +10,13 @@ const { chromium } = require('playwright');
 const { startServer } = await import('./serve.mjs');
 const OUT = path.resolve(process.argv[2] || 'shots/prov3d'); fs.mkdirSync(OUT, { recursive: true });
 const SPRAK = process.argv[3] || 'en', LAGE = process.argv[4] || 'ny', APP = process.argv.includes('--app');
-const PORT = 8970 + Math.floor(Math.random() * 20);
+const PORT = +(process.env.PORT || 8970 + Math.floor(Math.random() * 20));
 const srv = await startServer(PORT);
 const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.5, locale: SPRAK });
 await ctx.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
+// vännerservern tar inte emot anrop från 127.0.0.1 (CORS), så den svarar här med ett låtsassvar
+await ctx.route('**/dawnkeep.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"kod":"482915","vanner":[]}' }));
 const KEY = APP ? 'dawnkeep.save' : 'dawnkeep3d:dawnkeep.save', GK = APP ? 'dk3d.guide' : 'dawnkeep3d:dk3d.guide';
 if (LAGE === 'lang') await ctx.addInitScript(([KEY, GK]) => {
   if (localStorage.getItem(KEY)) return; const nu = Date.now();

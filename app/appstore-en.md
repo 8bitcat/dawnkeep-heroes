@@ -4,17 +4,17 @@ Read by `node asc/asc-app.mjs` (the code blocks under each bold heading). The Sw
 Written 2026-12-17 from the plan (ASC agent), before the game was finished. The game session corrects **Description**
 and **Notes** if the real button names and screens turn out different, then runs `node asc/asc-app.mjs version` and
 `granskning`. The 13 other languages (`app/appstore-<locale>.md`) are translated from this file. There is no
-**What's New** is for 2.0 (the 3D game, Apple refuses it on the first version).
+**What's New** is for 2.1 (the balance and the redrawn graphics; Apple refuses it on the first version).
 
 **What's New** (max 4,000)
 ```
-Dawnkeep is now in 3D!
-• Every hero, monster and realm and the keep itself rebuilt in 3D, with new battle animations
-• Brann, the eighth hero, joins after the final boss
-• Nightmare quests, the Training Yard arena and heroes who talk when you tap them
-• Daily gift, daily tasks and bounties right on the keep screen
-• Winter event: snow on the map and the Frostwolf hunt until 2 January
-Your heroes, gold and purchases carry over.
+New: Drill makes your heroes stronger.
+• Drill – spend gold on a hero's weapon and armor, step by step
+• The Treasury has gold for you from the start
+• Bounties give the most XP
+• Your count of days played never breaks, even if you miss a day
+• New look: the world, heroes, monsters, icons and menus are redrawn in one style
+Everything you have already unlocked stays open.
 ```
 
 **Name** (max 30)
@@ -94,7 +94,7 @@ https://8bitcat.github.io/dawnkeep-heroes/
 ```
 1) No account or login. On first launch the game opens in the keep. A short guide points at the real buttons and can be skipped; it can be opened again at any time from the settings (the gear icon at the top right) → "How to play".
 
-2) How to play (portrait, one hand): on the KEEP tab, tap Fight! on the story card (or pick one of Today's bounties), check the monsters and your party of three, and tap Fight! Battles are turn-based in side view with the turn order at the top. On a hero's turn choose Attack (then tap a monster), Skills (spells and skills that cost MP), Guard or Items. When a hero's Dawnburst meter is full a special attack is available. Winning gives gold, experience and gear; heroes heal fully after every quest, so there is no waiting and no energy. The tab bar at the bottom has KEEP, HEROES (equip weapons, armour and charms), MAP (five realms, a boss at the end of each), SHOP and FRIENDS. Buildings in the keep (Treasury, Forge, Chapel, Training Yard) are upgraded with gold at once, without timers. Auto and x2 buttons are available for quests already cleared.
+2) How to play (portrait, one hand): on the KEEP tab, tap Fight! on the story card (or pick one of Today's bounties), check the monsters and your party of three, and tap Fight! Battles are turn-based in side view with the turn order at the top. On a hero's turn choose Attack (then tap a monster), Skills (spells and skills that cost MP), Guard or Items. When a hero's Dawnburst meter is full a special attack is available. Winning gives gold, experience and gear; heroes heal fully after every quest, so there is no waiting and no energy. From the second realm on, a quest opens when one hero has reached the level shown on its card; Today's bounties give the most experience until then. Drill in a hero's window raises weapon and armor values for gold. The tab bar at the bottom has KEEP, HEROES (equip weapons, armour and charms), MAP (five realms, a boss at the end of each), SHOP and FRIENDS. Buildings in the keep (Treasury, Forge, Chapel, Training Yard) are upgraded with gold at once, without timers. Auto and x2 buttons are available for quests already cleared.
 
 3) Purpose and audience: a turn-based fantasy RPG for a general audience. Battles against cartoon monsters are the core of the game (frequent cartoon fantasy violence, no blood or gore). No chat, no user generated content, no gambling, no loot boxes or random draws, no ads.
 

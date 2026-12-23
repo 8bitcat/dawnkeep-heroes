@@ -3,17 +3,17 @@
 Läses av `node asc/asc-app.mjs` (kodblocken under varje fetstilt rubrik). Engelska sidan (huvudspråk) är
 `app/appstore-en.md`, där också granskningsnoterna står. Skriven 2026-12-17 ur planen (ASC-agenten), innan spelet var
 klart. Spelsessionen rättar byggnads-, flik- och trollformelnamnen om spelets svenska blir andra, och kör sedan
-`node asc/asc-app.mjs version`. **What's New**-blocket gäller 2.0 (3D-spelet); version 1.0 hade inget (Apple nekar det på första versionen).
+`node asc/asc-app.mjs version`. **What's New**-blocket gäller 2.1 (balansen och den omritade grafiken); version 1.0 hade inget (Apple nekar det på första versionen).
 
 **What's New** (max 4,000)
 ```
-Dawnkeep finns nu i 3D!
-• Alla hjältar, monster och riken och själva borgen ombyggda i 3D, med nya stridsanimationer
-• Brann, den åttonde hjälten, ansluter efter slutbossen
-• Mardrömsuppdrag, arenan på Övningsgården och hjältar som pratar när du trycker på dem
-• Dagens gåva, dagens uppgifter och jakter direkt på borgskärmen
-• Vinterhändelse: snö på kartan och jakten på Frostvargen till 2 januari
-Dina hjältar, ditt guld och dina köp följer med.
+Nytt: Övning gör dina hjältar starkare.
+• Övning – lägg guld på en hjältes vapen och rustning, steg för steg
+• Skattkammaren har guld till dig från start
+• Jakterna ger mest erfarenhet
+• Din svit av speldagar bryts aldrig, även om du missar en dag
+• Ny grafik: världen, hjältarna, monstren, ikonerna och menyerna är omritade i samma stil
+Allt du redan har låst upp är fortfarande öppet.
 ```
 
 **Name** (max 30)
