@@ -32,6 +32,8 @@ for (const f of fs.readdirSync(BJ)) if (/^(p|pg|f|m)-[a-z-]+\.jpg$/.test(f)) fs.
 
 let html = fs.readFileSync(path.join(HAR, 'index.html'), 'utf8');
 html = html.replace(/<!--IMPORTMAP-->[\s\S]*?<!--\/IMPORTMAP-->/, '');
+// köpskyddet (js/kopskydd.js) först av alla skript: köp som blir klara innan spelet lyssnar, priserna och «Försök igen»
+if (APP) html = html.replace('<meta charset="utf-8">', () => '<meta charset="utf-8"><script>' + fs.readFileSync(path.join(ROT, 'js', 'kopskydd.js'), 'utf8').replace(/<\/script/gi, '<\\/script') + '</script>');
 html = html.replace(/<!--SKRIPT-->[\s\S]*?<!--\/SKRIPT-->/, () => `<script>window.MODELLER='m/';window.ANSIKTEN='a/';window.BILDER='b/';window.MODELL_B64=${!APP};${APP ? 'window.SPEL3D_APP=true;' : ''}window.MODELL_LISTA=${JSON.stringify(modeller)};</script>\n<script type="module">${kod}</script>`);
 fs.writeFileSync(path.join(UT, 'index.html'), html);
 const storl = (d) => fs.readdirSync(path.join(UT, d)).reduce((a, f) => a + fs.statSync(path.join(UT, d, f)).size, 0) / 1e6;
