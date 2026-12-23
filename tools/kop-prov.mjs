@@ -2,13 +2,15 @@
 //   node app/build.mjs --3d && node tools/kop-prov.mjs [utmapp för bilder]
 // Köper varje vara i butiken och från varje annat ställe där den säljs (skattkammaren, erbjudandet efter segern,
 // förlustrutan, arenan med Aurelia), och provar avbrutet köp, fel, väntande köp, omstart och Återställ köp.
+// Köpskyddet (js/kopskydd.js): felrutan med Försök igen, sena köp som bara räknas en gång och priser som hämtas igen.
 // Kollar vad spelaren faktiskt fick, inte bara att rutan säger tack. Slutar med INGA FEL eller exit 1.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
+import net from 'node:net';
 import path from 'node:path';
 import { startServer } from './serve.mjs';
 const UT = path.resolve(process.argv[2] || 'shots/kop-prov'); fs.mkdirSync(UT, { recursive: true });
-const PORT = 9100 + Math.floor(Math.random() * 280), srv = await startServer(PORT);
+const PORT = await new Promise((r) => { const t = net.createServer().listen(0, '127.0.0.1', () => { const p = t.address().port; t.close(() => r(p)); }); }), srv = await startServer(PORT);   // en ledig port
 const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const fel = []; let antal = 0;
 const koll = (namn, ok, visa = '') => { antal++; console.log(`${ok ? '✓' : '✗'} ${namn}${visa !== '' ? ` (${visa})` : ''}`); if (!ok) fel.push(namn); };
@@ -17,10 +19,12 @@ const koll = (namn, ok, visa = '') => { antal++; console.log(`${ok ? '✓' : '�
 function butik() {
   const P = 'io.eightbitcat.dawnkeep.', PRIS = { crown: 249, treasury: 59, sunlancer: 35, starter: 25, feathers: 12 };
   const las = () => JSON.parse(localStorage.getItem('__apple') || '[]');
-  window.__lage = 'ok'; window.__anrop = [];
+  window.__lage = 'ok'; window.__anrop = []; let prisfel = +(localStorage.getItem('__prisfel') || 0);
+  const lyssnare = []; window.__skicka = (tx) => lyssnare.forEach((f) => f(tx));
   const NativePurchases = {
-    addListener: async () => ({ remove() {} }),
-    getProducts: async (o) => ({ products: o.productIdentifiers.map((id) => ({ identifier: id, price: PRIS[id.slice(P.length)], currencyCode: 'SEK', priceString: PRIS[id.slice(P.length)] + ',00 kr' })) }),
+    // köp som blev klara när appen var stängd skickas direkt till den första som lyssnar och är sedan avslutade hos Apple
+    addListener: (namn, f) => { if (namn === 'transactionUpdated') { lyssnare.push(f); const sena = JSON.parse(localStorage.getItem('__sena') || '[]'); localStorage.removeItem('__sena'); sena.forEach((tx) => f(tx)); } return Promise.resolve({ remove() {} }); },
+    getProducts: async (o) => { window.__prisanrop = (window.__prisanrop | 0) + 1; if (prisfel-- > 0) return { products: [] }; return { products: o.productIdentifiers.map((id) => ({ identifier: id, price: PRIS[id.slice(P.length)], currencyCode: 'SEK', priceString: PRIS[id.slice(P.length)] + ',00 kr' })) }; },
     purchaseProduct: async (o) => { window.__anrop.push(o); await new Promise((r) => setTimeout(r, 60));
       if (window.__lage === 'avbrutet') throw new Error('User cancelled the purchase'); if (window.__lage === 'fel') throw new Error('Network connection lost'); if (window.__lage === 'vantar') throw new Error('Transaction pending');
       const tx = { productIdentifier: o.productIdentifier, transactionId: 't' + Date.now() + Math.random(), purchaseDate: new Date().toISOString() };
@@ -53,6 +57,8 @@ const js = (pg, s) => pg.evaluate((q) => { const e = document.querySelector(q); 
 const S = (pg) => pg.evaluate(() => ({ guld: window.spel.S.gold, fj: window.spel.S.feathers | 0, hj: window.spel.S.heroes.map((h) => ({ cls: h.cls, lvl: h.lvl, w: h.gear.w, a: h.gear.a })), kop: JSON.parse(localStorage.getItem('dawnkeep.kop') || localStorage.getItem(Object.keys(localStorage).find((k) => /kop$/.test(k)) || '') || '{}'), anrop: window.__anrop.length, toast: document.querySelector('#toast')?.textContent || '' }));
 const oppna = async (pg) => { await js(pg, '#meny [data-s="butik"]'); await pg.waitForTimeout(500); };
 const tryck = async (pg, k, lage = 'ok') => { await pg.evaluate((l) => { window.__lage = l; }, lage); const r = await js(pg, `#butikLista [data-kop="${k}"]`); await pg.waitForTimeout(500); return r; };
+const ruta = (pg) => pg.evaluate(() => document.querySelector('#kopskydd')?.innerText.replace(/\n+/g, ' | ') || '');
+const svara = async (pg, vad) => { const r = await js(pg, `#kopskydd [data-kopskydd="${vad}"]`); await pg.waitForTimeout(400); return r; };
 const agd = (s, k) => !!s.kop.own?.[k];
 
 // 1. butiken: priserna, avbrutet, fel och väntande ger ingenting, köpet ger varan, och den finns kvar efter omstart
@@ -61,7 +67,10 @@ for (const k of ['starter', 'crown', 'treasury', 'sunlancer', 'feathers']) {
   const pris = await pg.evaluate((q) => document.querySelector(`#butikLista [data-kop="${q}"]`)?.textContent.trim(), k); koll(`${k}: App Stores pris på knappen`, /kr|SEK/.test(pris || ''), pris);
   if (k === 'starter') await pg.screenshot({ path: path.join(UT, 'butik.png') });
   for (const lage of ['avbrutet', 'fel', 'vantar']) {
-    const tryckt = await tryck(pg, k, lage), s = await S(pg);
+    const tryckt = await tryck(pg, k, lage), text = await ruta(pg);
+    koll(`${k}: ${lage} köp ${lage === 'fel' ? 'visar rutan med Försök igen' : 'visar ingen felruta'}`, lage === 'fel' ? /Try again/.test(text) && /Close/.test(text) : !text, text);
+    if (lage === 'fel') { if (k === 'starter') await pg.screenshot({ path: path.join(UT, 'felruta.png') }); await svara(pg, 'igen'); koll(`${k}: Försök igen frågar App Store på nytt`, /Try again/.test(await ruta(pg))); await svara(pg, 'stang'); }
+    const s = await S(pg);
     koll(`${k}: ${lage} köp ger inget och knappen går att trycka igen`, tryckt && s.anrop > 0 && !agd(s, k) && s.fj === fore.fj && s.guld === fore.guld && await pg.evaluate((q) => document.querySelector(`#butikLista [data-kop="${q}"]`)?.disabled === false, k), lage === 'avbrutet' ? '' : s.toast);
   }
   await tryck(pg, k); let s = await S(pg);
@@ -82,6 +91,20 @@ for (const k of ['starter', 'crown', 'treasury', 'sunlancer', 'feathers']) {
   }
   await pg.context().close();
 }
+// 1b. sena köp: klara när appen var stängd, eller mitt i spelet. De räknas en gång, även om Apple skickar dem igen
+for (const k of ['feathers', 'starter']) {
+  const pg = await ny(), fore = await S(pg), tx = { productIdentifier: 'io.eightbitcat.dawnkeep.' + k, transactionId: 'sent-' + k, purchaseDate: '2027-01-11T10:00:00Z' };
+  await pg.evaluate((t) => localStorage.setItem('__sena', JSON.stringify([t])), tx); await starta(pg); await pg.waitForTimeout(3000); const s = await S(pg);
+  koll(`${k}: ett sent köp kommer in vid nästa start`, s.fj === fore.fj + 5 && (k === 'feathers' || (agd(s, k) && s.guld >= fore.guld + 1500)), `fjädrar ${fore.fj}→${s.fj}, guld ${fore.guld}→${s.guld}`);
+  await pg.evaluate((t) => window.__skicka(t), tx); await pg.waitForTimeout(500); await pg.evaluate((t) => localStorage.setItem('__sena', JSON.stringify([t])), tx); await starta(pg); await pg.waitForTimeout(3000); const s2 = await S(pg);
+  koll(`${k}: samma köp igen räknas inte en gång till`, s2.fj === s.fj && s2.guld === s.guld, `fjädrar ${s2.fj}, guld ${s2.guld}`);
+  await oppna(pg); await pg.evaluate((t) => window.__skicka({ ...t, transactionId: 'sent-2' }), { ...tx, productIdentifier: 'io.eightbitcat.dawnkeep.feathers' }); await pg.waitForTimeout(500); const s3 = await S(pg);
+  koll(`${k}: ett köp som godkänns mitt i spelet kommer in direkt`, s3.fj === s2.fj + 5); await pg.context().close();
+}
+// 1c. App Store svarar inte vid starten: inget påhittat pris, och det rätta kommer utan omstart
+{ const pg = await ny(); await pg.evaluate(() => localStorage.setItem('__prisfel', '3')); await starta(pg); await oppna(pg); const text = () => pg.evaluate(() => document.querySelector('#butikLista [data-kop="starter"]')?.textContent.trim());
+  const forst = await text(); await pg.waitForFunction(() => /kr/.test(document.querySelector('#butikLista [data-kop="starter"]')?.textContent || ''), null, { timeout: 40000 }).catch(() => {});
+  const sen = await text(); koll('priserna hämtas igen när App Store svarar', /kr/.test(sen || '') && !/\$/.test(forst || ''), `«${forst}» → «${sen}», ${await pg.evaluate(() => window.__prisanrop)} försök`); await pg.context().close(); }
 // 2. de andra ställena
 const strid = async (pg, start) => { await start(); await pg.waitForFunction(() => window.spel.lage().strid?.val, null, { timeout: 90000 }); };
 const klart = async (pg) => { await pg.evaluate(() => { window.spel.auto(true); window.spel.fart(3); }); await pg.waitForFunction(() => window.spel.lage().strid?.over && window.spel.lage().modal, null, { timeout: 240000 }); await pg.waitForTimeout(1500); };

@@ -29,7 +29,7 @@ function sparfil() {
     heroes: hj.map(([cls, name, w, a, lvl], i) => ({ id: i + 1, cls, name, lvl, xp: 40, gear: { w: w + '4', a: a + '4', c: i < 3 ? 'ring3' : 'boots3' }, skin: 0, hair: 1, seenLvl: lvl, isNew: false })),
     prog: [[3, 3, 3, 3, 3, 3], [3, 3, 3, 3, 3, 3], [3, 3, 2, 3, 3, 0], [], []], b: { treasury: 4, forge: 4, chapel: 3, yard: 3 }, treasuryT: nu - 3 * 3600e3, yardT: nu,
     firstWin: true, sessions: 9, lastSeen: nu - 3600e3, offer: nu, stats: { wins: 30, losses: 2, bursts: 12, kills: 160, bosses: 2, threeStar: 20, bounties: 3, today: { d: '', n: 0 } } }));
-  localStorage.setItem('dk3d.guide', 'klar'); localStorage.setItem('dk3d.tips', JSON.stringify(['borgen', 'superslag']));
+  localStorage.setItem('dk3d.guide', 'klar'); localStorage.setItem('dk3d.tips', JSON.stringify(['borgen', 'superslag', 'trana']));
 }
 
 async function ettSet(lang, enh) {
@@ -66,7 +66,10 @@ async function ettSet(lang, enh) {
     if (await pg.evaluate(() => window.spel.BT.val?.u?.cls === 'mage' && !document.querySelector('#bSuper').disabled)) break; await fyll(); await pg.click('#bSlag').catch(() => {}); }
   const b = await pg.locator('#bSuper').boundingBox();
   if (b) { await pg.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await pg.mouse.down(); await pg.waitForTimeout(1600); await pg.mouse.up(); if (process.env.TIDER) { for (const t of [300, 400, 400, 400, 400, 400]) { await pg.waitForTimeout(t); await pg.screenshot({ path: path.join(mapp, `tid-${Date.now()}.png`) }); } } else { // laddningens «NIVÅ 2» bleknar just då och ser ut som en dubbeltext i en stillbild – dölj den bara i bilden
-      await pg.addStyleTag({ content: '.tal.niva{visibility:hidden!important}' }); await ta(1); } }
+      // bilden tas när slaget träffar (ljuset och skadan syns). Av siffrorna som ligger ovanpå varandra i en stillbild behålls en stor och en text.
+      await pg.addStyleTag({ content: '.tal.niva,.tal[data-dold]{visibility:hidden!important}' }); await pg.waitForFunction(() => document.querySelector('.tal.krit'), null, { timeout: 20000, polling: 'raf' });
+      await pg.evaluate(() => { const rensa = () => { document.querySelectorAll('.tal').forEach((e) => { const typ = ['krit', 'text'].find((t) => e.classList.contains(t)); if (!typ || document.querySelector('.tal.' + typ) !== e) e.dataset.dold = 1; }); requestAnimationFrame(rensa); }; rensa(); });
+      await pg.screenshot({ path: path.join(mapp, `${enh}-1.png`) }); } }
   // 6 segern
   await pg.evaluate(() => { window.spel.auto(true); window.spel.fart(3); });
   await pg.waitForFunction(() => window.spel.lage().strid?.over, null, { timeout: 400000 });
