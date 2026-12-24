@@ -1,4 +1,25 @@
-# Överlämning – Dawnkeep Heroes (heroes-tycoon), 22 dec 2026 kl. 12:30
+# Överlämning – Dawnkeep Heroes (heroes-tycoon), 24 dec 2026
+
+## 2.1 förberedd för App Store (24 dec, grenen `balans`): bygge 9, inte inskickad
+- **2.0 (bygge 6) är ute.** 2.1 innehåller balansen, omritningen, köpfixen och en rättning av 3D-världen. 3D-spelet går aldrig ut som självuppdatering. Kör inte `tools/slapp.mjs`.
+- **3D-världen försvann i Safaris motor** när spelet sänkte upplösningen på en långsam telefon. Felet fanns i bygge 7 och 8 (bara TestFlight) och är rättat i `tools/stilprov/spel/motor.js`. Provat i Playwrights WebKit, inte på en riktig iPhone.
+- **TestFlight:** 2.1 (9) är VALID och IN_BETA_TESTING, Carl är INSTALLED, inga kraschrapporter 24 dec.
+- **Köpfixen** (`js/kopskydd.js` version 3, cherry-pick av 841a2ac) är med. `js/stats8.js` är kvar i version 1 med flit. Version 1 tar bara emot händelsens namn, så `kop_fel` kommer fram utan vara och utan Apples feltext tills version 2 är med.
+- **Balansen:** I BALANS, 15 av 19 mål klaras och 4 är inte aktuella (mätt 2026-12-23 23:49 UTC, efter köpfixen).
+- **Prov:** `tools/kop-prov.mjs` (låtsad App Store mot app/www, 70 kontroller), `prov.mjs`, `prov3d.mjs --app` och `omr-sprak.mjs` gav INGA FEL. Inget riktigt köp i TestFlight är gjort.
+- **Texterna:** What's New för 2.1 på 15 språk i `app/appstore*.md`.
+- **Butiksbilderna:** 15 språk, iPhone 6,9" och iPad 13", i `app/store/skarmbilder-3d/` (ligger inte i git). Görs om med `node tools/stilprov/spel/storebilder3d.mjs` efter `node app/build.mjs --3d`.
+- **Kvar till inskicket, i den här mappen:**
+  1. `node asc/asc-app.mjs nyversion --version 2.1`
+  2. `node asc/asc-app.mjs version`
+  3. `node asc/asc-app.mjs granskning`
+  4. `node asc/asc-app.mjs bilder --om --mapp skarmbilder-3d`, och en gång till: alla rader ska då säga «redan samma 6 bilder» (läget COMPLETE och rätt kontrollsumma).
+  5. `node asc/asc-app.mjs bygge` (ska säga bygge 9)
+  6. `node asc/asc-app.mjs koll` (Kina ska vara avstängt)
+  7. `node asc/asc-app.mjs skicka` (startprovet ingår, släpps automatiskt efter godkännande)
+  8. `node asc/asc-app.mjs inskick`
+- Alla fem köpen är APPROVED och inget nytt köp följer med.
+- När 2.1 är inskickad: slå ihop `balans` med master.
 
 ## Balansen (23 dec): klar på grenen `balans`, ska med i 2.1
 - `js/balans.js` har alla siffror. Mät om med balansagenten (`node agent.mjs dawnkeep --fron 3 --samtidigt 2`, sedan `node krav.mjs dawnkeep`) om något i `js/` ändras.
@@ -13,7 +34,7 @@
   - 2.1 behöver nya butiksbilder (`tools/stilprov/spel/storebilder3d.mjs`). De nuvarande visar den gamla grafiken.
   - 4p4 (PPO) görs i App Store Connect och 4p3 i de andra apparna, så de två följer inte med i själva bygget.
 
-## Läget nu: 2.0 (bygge 6) väntar på App Review
+## Äldre: 2.0 (bygge 6) väntade på App Review (22 dec, nu ute)
 - **Inskicket:** 7654bb4c-fe74-465a-9181-b6b234f9c460, WAITING_FOR_REVIEW sedan 22 dec 12:19. Det släpps automatiskt när det är godkänt (AFTER_APPROVAL) i 174 länder utan Kina. Carl sa ja 22 dec 10:3x: «gör alla fixar för dawnkeep och skicka sedan in det».
 - **Bygge 6** innehåller 48 av 56 förslag i rapport 4 (alla 4u, 4m och 4a, 4s1, 4s2, 4s7, 4s8, 4p1, 4p2, 4p5, 4p6, 4p7 och 4p8) och de 74 nya texterna på 13 språk.
   - Commits f00a634 … 90cef54.

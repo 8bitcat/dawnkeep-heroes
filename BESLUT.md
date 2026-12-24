@@ -63,3 +63,9 @@
 - 2026-12-23 Ändringarna: lägre erfarenhet och guld längre fram, uppdrag från område 2 kräver en hjälte två nivåer under den rekommenderade nivån, Övning (guld mot 0,5 % per steg), startguld i skattkammaren, lättare bossar, dagssviten nollas aldrig, startpaketet först och högst ett erbjudande per spelpass. «Populärast», «Bäst värde» och nedräkningen är borttagna.
 - 2026-12-23 Gamla sparfiler: de nya reglerna gäller bara områden som inte var öppna (`S.bal.r`). Frysningar blir gryningsfjädrar.
 - 2026-12-23 Går bara ut i App Store-version 2.1. 3D-spelet hämtar inga självuppdateringar, och `tools/slapp.mjs` ska inte köras från den här koden (2D-spelet saknar Övning och nivålåset i gränssnittet).
+
+## 24 dec – 2.1 till App Store (grenen `balans`)
+- 2026-12-24 Köpfixen är med i 2.1 utan stats8 version 2, enligt huvudsessionen.
+- 2026-12-24 Ritytans storlek sätts en gång. Lägre kvalitet ändrar bara efterbehandlingens upplösning, eftersom 3D-världen annars försvann i Safaris motor.
+- 2026-12-24 What's New nämner den nya grafiken, eftersom 2.0 i App Store (bygge 6) inte har omritningen.
+- 2026-12-24 `krav.mjs dawnkeep` efter köpfixen: I BALANS, 15 av 19 mål klaras, 4 inte aktuella.
