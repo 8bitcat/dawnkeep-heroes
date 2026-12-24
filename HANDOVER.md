@@ -1,6 +1,6 @@
 # Överlämning – Dawnkeep Heroes (heroes-tycoon), 24 dec 2026
 
-## 2.1 förberedd för App Store (24 dec, grenen `balans`): bygge 9, inte inskickad
+## 2.1 inskickad till App Review 24 dec kl. 09:12 (bygge 9, inskick 56e672f5, släpps själv efter godkännandet)
 - **2.0 (bygge 6) är ute.** 2.1 innehåller balansen, omritningen, köpfixen och en rättning av 3D-världen. 3D-spelet går aldrig ut som självuppdatering. Kör inte `tools/slapp.mjs`.
 - **3D-världen försvann i Safaris motor** när spelet sänkte upplösningen på en långsam telefon. Felet fanns i bygge 7 och 8 (bara TestFlight) och är rättat i `tools/stilprov/spel/motor.js`. Provat i Playwrights WebKit, inte på en riktig iPhone.
 - **TestFlight:** 2.1 (9) är VALID och IN_BETA_TESTING, Carl är INSTALLED, inga kraschrapporter 24 dec.
@@ -19,7 +19,7 @@
   7. `node asc/asc-app.mjs skicka` (startprovet ingår, släpps automatiskt efter godkännande)
   8. `node asc/asc-app.mjs inskick`
 - Alla fem köpen är APPROVED och inget nytt köp följer med.
-- När 2.1 är inskickad: slå ihop `balans` med master.
+- Grenen `balans` är ihopslagen med master (24 dec).
 
 ## Balansen (23 dec): klar på grenen `balans`, ska med i 2.1
 - `js/balans.js` har alla siffror. Mät om med balansagenten (`node agent.mjs dawnkeep --fron 3 --samtidigt 2`, sedan `node krav.mjs dawnkeep`) om något i `js/` ändras.
